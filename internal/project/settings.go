@@ -190,6 +190,15 @@ func (d *Document) context(baseEnv []string) (Context, Environment, error) {
 	return c, env, nil
 }
 
+// InspectionContext works before a publication/proof has been configured.
+// It binds the same explicit environment and path rules used by Resolve.
+func (d *Document) InspectionContext(baseEnv []string) (Context, Environment, error) {
+	if err := d.validatePaths(); err != nil {
+		return Context{}, Environment{}, err
+	}
+	return d.context(baseEnv)
+}
+
 func (d *Document) validatePaths() error {
 	s := d.Settings()
 	base := filepath.Dir(d.filename)

@@ -1,7 +1,8 @@
 # OINK integration implementation plan: chapter-2 assembly
 
 **Status:** P0 qualified for the explicit local-replacement context in section 7.
-P1 is implemented and checked as recorded in section 8. P2–P6 have not started.
+P1 and P2 are implemented and checked as recorded in sections 8–9.
+P3–P6 have not started. The CLI will use **urfave/cli v3**.
 
 **Date:** 2026-12-03.
 
@@ -11,8 +12,9 @@ P1 is implemented and checked as recorded in section 8. P2–P6 have not started
 orders the work and defines when the first milestone is complete.
 
 P0 has experimental evidence from disposable fixtures; P1 now supplies the
-adapter foundation. The retained P0 prototype listings remain documentation,
-not an installed integration package. P2–P6 remain future work.
+adapter foundation, and P2 supplies configuration inspection. The retained P0
+prototype listings remain documentation, not an installed integration package.
+P3–P6 remain future work.
 Neither Hugo nor the original example site was changed.
 
 ## 1. Milestone and scope
@@ -32,7 +34,7 @@ its existence, fonts, and layout behavior are not acceptance claims.
 
 At the start of P0 this checkout contained only a README and design documents.
 P1 has since added the Go module and the `contract`, `project`, and `workspace`
-internal packages; the other package names below remain proposals, and no
+internal packages; P2 adds `hugo`. The other package names below remain proposals, and no
 integration assets are installed. P0 exercised Hugo `v0.170.1+withdeploy` against a private copy of the
 cached OINK `v1.7.0` source, selected through an explicit local replacement.
 The declared module-resolution path is not yet qualified: the site's Go
@@ -145,9 +147,9 @@ not a requirement to redesign those modules.
 | P5 | One-shot validation and retained assembly package | P2–P4 | Only a current validated generation can be promoted |
 | P6 | Complete CLI and milestone acceptance run | P1–P5 | Author workflow passes the acceptance matrix below |
 
-**P0 is complete within the qualified context in section 7; P1 is complete
-within the implementation scope in section 8; P2–P6 are not started.** Their
-gates describe evidence still required. A failed gate remains
+**P0 is complete within the qualified context in section 7; P1 and P2 are
+complete within the implementation scopes in sections 8–9. P3–P6 are not
+started.** Their gates describe evidence still required. A failed gate remains
 incomplete; later conveniences must not hide that failure. P0's experimental
 builds do not satisfy the production implementation gates in later phases.
 
@@ -227,6 +229,9 @@ storage guarantees, and the boundary with P2–P6.
    replacing a previously valid reference.
 
 ### P2 — Inspect Hugo through a supervised external process
+
+**Outcome:** Implemented for the qualified base context; see section 9 for
+acceptance evidence, coverage limits, and the P4 composition prerequisite.
 
 **Work and deliverables:**
 
@@ -382,6 +387,9 @@ Hugo template function or create a second normalization implementation.
 
 **Work and deliverables:**
 
+- Use [urfave/cli v3](https://github.com/urfave/cli), selected by the user on
+  2026-12-03. Add the dependency with the CLI; keep semantic operations in the
+  internal packages. No CLI framework dependency is needed for P2.
 - Expose the operations through the commands in design section 11.4, including
   `configure site/publication/proof/use/show`, `inspect`, `hugo plan`,
   `hugo plan show PLAN_ID`, `hugo apply PLAN_ID`, `assemble`, and `status`.
@@ -811,8 +819,8 @@ The YAML editor preserves unrelated keys, order, and comments in supported
 documents; it may normalize formatting. Duplicate keys, unknown fields,
 multi-document input, nulls, scalar type coercion, aliases/anchors, and merge
 keys are rejected instead of silently rewritten. The input limit is 1 MiB.
-This strict schema applies to **adapter settings**. P2 must use a separate,
-lossless/extensible representation for Hugo's own configuration and probe output.
+This strict schema applies to **adapter settings**. P2 now uses a separate,
+extensible representation retaining Hugo source and raw probe evidence (section 9).
 
 Identity roles are now explicit:
 
@@ -837,8 +845,8 @@ assigned strings are values, not unset instructions. Conflicting instructions
 for a name are errors. The caller supplies the inherited environment snapshot;
 resolution never silently reads a different `os.Environ()` later. Captured values
 stay in memory, and environment JSON/formatting is redacted. Explicit overrides
-are intentionally saved in YAML; inherited credentials are not. P2 must decide
-how to reestablish a bound execution context without exporting private values.
+are intentionally saved in YAML; inherited credentials are not. P2's explicit
+environment rebinding and private-evidence policy are recorded in section 9.3.
 
 ### 8.3 Manifest/normalization contract carried forward from P0
 
@@ -918,8 +926,197 @@ race-enabled tests, and vet passed. The original site's 438-file inventory was
 rechecked against the P1 baseline; no Hugo, original-site, or theme changes were
 made. The only build products are temporary Go cache/test files.
 
-P2 can now implement inspection on top of these contracts and storage
-primitives. It still needs its own `InspectionSnapshot`, supervised Hugo runner,
+At P1 completion, P2 remained to implement inspection on these contracts and storage
+primitives. It needed its own `InspectionSnapshot`, supervised Hugo runner,
 capability and source inventory, mount-stream decoder, provenance/freshness
 rules, and private execution-context policy. None of those operations is
 represented as implemented or successful by P1.
+
+## 9. P2 implementation record — external Hugo inspection
+
+Implemented on 2026-12-03 in `internal/hugo`. P2 inspects configuration; it
+does not render a publication, generate/apply an overlay, or provide a CLI.
+The API works before an active publication/proof has been configured, through
+`project.Document.InspectionContext`. The user's choice of **urfave/cli v3**
+is recorded for P6; the dependency has not been added prematurely.
+
+### 9.1 Process and invocation boundary
+
+`ProcessRunner` launches an explicit executable, argument vector, working
+directory, and captured environment with no shell and no implicit environment
+inheritance. It bounds retained stdout and stderr independently, records total
+byte counts and truncation, and preserves private output and underlying exit
+status. Launch failure, nonzero exit, timeout, cancellation, excess output, and
+incomplete descendant cleanup are distinct unsuccessful results.
+
+On Darwin/Linux the child runs in a new process group. Cancellation or timeout
+signals the group, escalates to killing it after a grace period, and reaps the
+leader. Even a zero-exit leader is unsuccessful if it leaves same-group
+descendants or inherited pipes behind. Tests exercise both pipe-holding and
+disk-writing descendants. This supervises ordinary Hugo/Go children; it is not
+an OS sandbox or a guarantee against processes deliberately escaping their
+group. Other platforms currently refuse process launch. Source-only inspection
+does not need the runner.
+
+The inspector resolves the executable from the **captured** PATH (or explicit
+path), hashes its bytes with a streaming file hash, and checks its release and
+required command capabilities. Full probes are qualified for Hugo **0.170.1**:
+
+```text
+hugo version
+hugo config --help
+hugo config mounts --help
+hugo config <common context> --format json --printZero [--lang LANGUAGE]
+hugo config mounts <common context>
+```
+
+The common context explicitly supplies source, ordered config filenames,
+config directory, Hugo environment, adapter-owned cache, and an external
+destination; optional fixed clock and base URL are shared. Mount probes do not
+receive unsupported format/language flags. Enabled language views are queried
+separately. Arbitrary semantic/build flags are rejected until their inspection
+mapping is qualified; they are never silently dropped. Environment overrides
+are checked separately and captured unchanged for every child.
+
+Full inspection initializes/opens the owned workspace and uses `cache/hugo`
+there. Existing cache symlinks and workspace overlap with observed external
+mount/module inputs are refused. Hugo's own lock behavior is retained. The
+adapter runs no dependency repair, download, or update command. It does not
+silently replace the user's environment to force success.
+
+### 9.2 Source evidence, effective values, and provenance
+
+Source inventory records selected files, excluded/default discovery candidates,
+missing candidate paths, configuration-directory membership, Go module/workspace
+inputs, vendor presence, explicit local module roots/configurations, and mount
+source existence/canonical paths. YAML/JSON source bytes and declaration
+line/column locations are retained separately from effective values. Source
+spelling, including arbitrary parameter-key casing, is preserved. Locations
+are **candidate declarations**, not claims about which declaration won.
+
+`golang.org/x/mod v0.30.0` parses `go.mod` without launching Go, so the site's
+newer declared Go version does not force a toolchain download merely to inspect
+its dependency declaration. The declared module path/version remains separate
+from Hugo's resolved path/version/directory/owner. A local OINK replacement has
+an empty resolved version; that is not rewritten into a claimed resolved
+`v1.7.0` identity. Future package verification must bind actual package bytes.
+
+Hugo config is decoded as an object, and mount output as a **stream of objects**,
+not an array or JSONL. Raw object values retain unknown fields, large integers,
+array order, and absent/null/zero distinctions. Required known fields and
+duplicate keys are checked. Unsupported output shapes fail effective inspection.
+
+The report projects enabled languages, selected-language outputs, module
+ownership, and project/imported mounts. For project mounts, `files`,
+`disablewatch`, and `sites` come from full config because the stream omits them.
+Membership/order must agree between the two probes before planning is allowed.
+Imported mount options remain in their source evidence; the adapter does not
+invent effective defaults absent from the stream. Project origins distinguish
+matching declarations, P0-qualified component defaults, and unknown origins.
+Unknown/untracked ownership, missing module resolution, or contradictory mount
+views prevents planning. Removed `includeFiles`, `excludeFiles`, and `lang`
+mount fields are detected from source before launch, even though a Hugo config
+probe alone can accept them.
+
+### 9.3 Coverage, freshness, and private storage
+
+The snapshot separates `source_inventory`, `effective_resolution`,
+`can_plan_overlay`, and `input_consistency`. `Inspect` returns useful partial
+evidence plus `ErrIncomplete` on full-inspection failure. Source-only inspection
+launches nothing and creates no workspace; it cannot report effective values
+or planning capability. A fully resolved but unsupported planning context may
+return nil error with `can_plan_overlay: false`.
+
+Successful full inspection rechecks source inventories and executable bytes
+after the probes. Changes invalidate effective resolution with `ErrStale`.
+`CheckFreshness` subsequently rebinds the caller's document/environment/options
+and rechecks observed configuration/module inputs, absent-path membership,
+mount-source presence, and executable identity. It does not rerun Hugo or
+upgrade coverage. Failed probes retain `not-rechecked` consistency rather than
+claiming a verified stable result.
+
+This is an observed configuration check, **not an atomic source snapshot**.
+Markdown bytes, all template/asset bytes, page membership, template lookup,
+and resources are outside P2's freshness claim. P3/P4/P5 still own package
+digests, candidate verification, and assembly input/output validation.
+
+`Report()`, JSON, and formatting expose a safe projection: environment identity,
+source paths/digests, capability facts, and generic diagnostics. Parameter
+values, raw process messages, full config, and source bytes are available only
+through the explicit `Evidence()` API/private retention. Raw version banners
+are private too; the report exports the recognized numeric release. The captured
+environment **map is never serialized**. Values which Hugo echoes into config
+or process output can still occur in private evidence; that evidence must not
+be treated as a sanitized export. Paths and configuration key names remain
+visible in reports.
+
+`Retain` writes `report.json` and `private-evidence.json` into an immutable,
+private-permission inspection artifact. A semantic inspection ID excludes
+observation time and process duration. A separate random observation ID makes
+repeated observations retainable without immutable-file collisions. Loading a
+report does not restore authority to execute: callers must provide the
+environment again and pass freshness/capability gates. Private source/config
+evidence can contain secrets and is not the eventual CLI's public JSON output.
+
+### 9.4 Qualified scope and plan refinements
+
+The first full-inspection path deliberately qualifies **one explicitly named
+YAML/JSON root config**, local module imports/replacements, and explicitly
+disabled Go/Hugo workspaces. This covers the chapter-2 base context. English
+as the only enabled language is required for automatic planning. Other enabled
+language views can be observed without extending that planning claim.
+
+TOML, automatic/ambiguous config discovery, multiple config-file composition,
+nonempty config-directory composition, source aliases/merge keys, vendoring,
+legacy theme/directory selection, unqualified environment overrides/import
+options, and ordinary remote/module-cache resolution currently yield partial
+evidence with diagnostics. Missing local modules do likewise. Existing source
+bytes are still retained; no failure is repaired automatically. File/directory
+inventory sizes and process output are bounded.
+
+**P4 prerequisite added:** extend the inventory/capability gate to the ordered
+base-plus-overlay config list and qualify its candidate mount composition before
+using this inspector to certify generated overlays. The P0 multiple-file and
+config-directory precedence experiments remain the evidence to test against.
+Do not bypass the P2 gate or copy source-only observations into a verified plan.
+Broader TOML/config-directory/ordinary module-resolution support can be added
+without changing the snapshot's distinction between observation and capability.
+
+No diagnostic CLI was needed for P2. The opt-in Go integration test exercises
+the production inspector directly; P6 remains responsible for command syntax,
+JSON schema policy, exit codes, and urfave/cli v3 wiring.
+
+### 9.5 Acceptance evidence
+
+| P2 gate | Evidence |
+| --- | --- |
+| Qualified Hugo/OINK inspection | Real Hugo 0.170.1, copied site config, copied OINK source: English; home `html`, `rss`, `markdown`, `llms`; seven project mounts; five imported mounts; declared `github.com/pgsty/oink v1.7.0` separated from the local replacement |
+| Deliberate source-only mode | Tests use an unavailable dependency and a runner that must never be called; no workspace created; only source coverage reported |
+| Bound context and freshness | Tests change inherited environment, replacement, project/module config, executable, mount-source presence, and previously absent config-directory files; changes between probes return `ErrStale` |
+| Conservative capability handling | Unknown release, malformed mount stream, removed fields, semantic flags, untracked module ownership, contradictory mounts, and unqualified input composition cannot permit planning |
+| Supervised failures | Real helper processes test exact argv/cwd/environment, launch/nonzero failures, timeout, cancellation, bounded output, and descendant writers/pipes |
+| Private/immutable evidence | Report redaction, explicit private evidence, no captured environment-map persistence, defensive copies, stable semantic IDs, distinct observation retention, and symlink/overlap refusal tested |
+
+The real test is opt-in. Set absolute paths to the installed Hugo executable
+and an **already available** OINK directory; optionally provide the example
+site's `hugo.yaml` as a read-only input:
+
+```sh
+GOTOOLCHAIN=local GOWORK=off GOPROXY=off GOSUMDB=off \
+  TYSE_P2_HUGO=/absolute/path/to/hugo \
+  TYSE_P2_OINK=/absolute/path/to/oink \
+  TYSE_P2_SITE_CONFIG=/absolute/path/to/tyse-docs/hugo.yaml \
+  go test ./internal/hugo -run '^TestRealHugoInspection$' -v -count=1
+```
+
+The test copies the config and theme to a temporary directory, creates a fixture
+module declaration and private Go/Hugo caches, and invokes configuration probes
+only against that copy. It does not copy/render the original content or launch
+Hugo with the original site as its source. Its child environment disables
+dependency downloads and uses the explicit copied-theme replacement, matching
+P0's qualified route. This is inspection acceptance, not chapter-2 assembly.
+
+Validation used Go 1.25.6: build, race-enabled tests, vet, and the opt-in real
+Hugo test passed. The original site's 438-file inventory was rechecked without
+changes. No Git operations were performed; Git remains the user's responsibility.
+P3 is the next implementation phase.

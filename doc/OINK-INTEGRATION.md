@@ -2504,9 +2504,10 @@ current proof must check that field as well as the exit status.
 
 The CLI should call shared configuration, inspection, planning, application,
 and assembly operations in the Go module. It should not invoke its own commands
-through shell scripts to connect stages. The exact parser/UI library, JSON
-schema details, environment snapshot storage, and eventual convenience commands
-remain implementation decisions. No TUI, watcher, typesetter command, or PDF
+through shell scripts to connect stages. **Decision (2026-12-03): use
+[urfave/cli v3](https://github.com/urfave/cli) for the CLI when P6 is implemented.**
+JSON schema details, environment snapshot storage, and eventual convenience
+commands remain implementation decisions. No TUI, watcher, typesetter command, or PDF
 server is needed to validate this initial interface.
 
 ## 12. Output listener and PDF preview lifecycle

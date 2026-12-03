@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"regexp"
 )
 
@@ -26,6 +27,16 @@ const MemberDOMV1 NormalizationProfile = "member-dom-v1"
 // Empty FileRevision means that the file must not yet exist.
 func FileHash(data []byte) FileRevision         { return FileRevision(hash("file", data)) }
 func EnvironmentHash(data []byte) EnvironmentID { return EnvironmentID(hash("env", data)) }
+
+// FileHashReader computes the same identity without retaining a large binary.
+func FileHashReader(r io.Reader) (FileRevision, error) {
+	h := sha256.New()
+	h.Write([]byte("tyse-hugo/file/v1\x00"))
+	if _, err := io.Copy(h, r); err != nil {
+		return "", err
+	}
+	return FileRevision("file-" + hex.EncodeToString(h.Sum(nil))), nil
+}
 
 func hash(domain string, data []byte) string {
 	h := sha256.New()

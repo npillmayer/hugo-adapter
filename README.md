@@ -2,11 +2,13 @@
 
 TySE's Hugo integration is being implemented in phases. P0 qualified the
 Hugo/OINK integration using disposable fixtures; P1 supplies settings,
-contracts, and managed storage. There is no CLI or Hugo runner yet.
+contracts, and managed storage. P2 adds supervised external Hugo inspection.
+There is no CLI yet; P6 will use **urfave/cli v3**.
 
 Use Go 1.25 or newer. The adapter's toolchain requirement is independent of
-the example site's Go 1.27.4 requirement. Its only direct external dependency
-at this stage is `gopkg.in/yaml.v3 v3.0.1`; there are no renderer dependencies.
+the example site's Go 1.27.4 requirement. Direct dependencies are
+`gopkg.in/yaml.v3 v3.0.1` and `golang.org/x/mod v0.30.0` (module-file parsing).
+There are no Hugo-library or renderer dependencies.
 
 ```sh
 GOTOOLCHAIN=local GOWORK=off go build ./...
@@ -14,8 +16,10 @@ GOTOOLCHAIN=local GOWORK=off go test -race ./...
 GOTOOLCHAIN=local GOWORK=off go vet ./...
 ```
 
-Tests use temporary directories and do not launch Hugo or access the example
-site. Persistent project state is not created by the build/test commands.
+Ordinary tests use temporary directories and helper processes; they do not
+launch Hugo or access the example site. An explicitly enabled integration test
+copies its inputs before invoking Hugo. Persistent project state is not created
+by the build/test commands.
 
 The internal packages provide these boundaries:
 
@@ -25,6 +29,8 @@ The internal packages provide these boundaries:
   types, exact JSON contracts, and deterministic member anchors.
 - `internal/workspace`: ownership checks, inventory-verified artifacts, fresh
   generations, atomic file/reference replacement, and writer locks.
+- `internal/hugo`: source inventory, supervised processes, version-qualified
+  config/mount probes, redacted reports, private evidence, and freshness checks.
 
 Start settings with `project.New`, or read an existing file with `project.Load`.
 `EditSite`, `EditPublication`, `EditProof`, and `Use` return new documents;
@@ -40,6 +46,25 @@ only identify stored artifacts: they do not imply that a plan was verified or
 an assembly passed validation. Writes provide atomic visibility with synced
 new file contents; power-loss durability and recovery remain separate work.
 
-See [the phased plan](doc/OINK-INTEGR-PLAN.md), particularly section 8 for P1
-decisions and limitations, and [the integration design](doc/OINK-INTEGRATION.md)
-for the larger pipeline.
+`hugo.Inspector.Inspect` accepts a settings document, explicit inherited
+environment, and inspection options. It works before configuring an active
+proof. Source-only mode launches nothing and creates no storage. Full inspection
+uses the captured environment for every probe and an owned workspace for its
+Hugo cache. Inspect `Coverage` even after a nil error: resolved configuration
+can still be unsuitable for automatic overlay planning. A partial failure
+returns a snapshot plus `ErrIncomplete` or `ErrStale`.
+
+Snapshot JSON and formatting expose the redacted report. `Evidence()` explicitly
+returns private source/probe data; `Retain()` stores both in an owned workspace.
+The captured environment map is not serialized; Hugo may echo environment
+values into private config/log evidence. `CheckFreshness` compares configuration
+inputs and context; it neither reruns Hugo nor certifies content/template bytes.
+
+P2's full probes currently qualify Hugo 0.170.1, one explicit YAML/JSON config,
+and explicit local module replacements with Go/Hugo workspaces disabled.
+TOML, config-directory composition, ordinary Go module resolution, and arbitrary
+build flags return partial evidence rather than triggering dependency repairs.
+English-only planning matches the initial milestone. See section 9 of
+[the phased plan](doc/OINK-INTEGR-PLAN.md) for precise limits and the opt-in
+real-Hugo test; [the integration design](doc/OINK-INTEGRATION.md) describes the
+larger pipeline.
