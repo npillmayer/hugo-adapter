@@ -2,12 +2,14 @@
 
 TySE's Hugo integration is being implemented in phases. P0 qualified the
 Hugo/OINK integration using disposable fixtures; P1 supplies settings,
-contracts, and managed storage. P2 adds supervised external Hugo inspection.
+contracts, and managed storage. P2 adds supervised external Hugo inspection;
+P3 supplies the external OINK assembly package and member DOM normalization.
 There is no CLI yet; P6 will use **urfave/cli v3**.
 
 Use Go 1.25 or newer. The adapter's toolchain requirement is independent of
 the example site's Go 1.27.4 requirement. Direct dependencies are
-`gopkg.in/yaml.v3 v3.0.1` and `golang.org/x/mod v0.30.0` (module-file parsing).
+`gopkg.in/yaml.v3 v3.0.1`, `golang.org/x/mod v0.30.0` (module-file parsing),
+and `golang.org/x/net v0.49.0` (HTML parsing).
 There are no Hugo-library or renderer dependencies.
 
 ```sh
@@ -17,8 +19,8 @@ GOTOOLCHAIN=local GOWORK=off go vet ./...
 ```
 
 Ordinary tests use temporary directories and helper processes; they do not
-launch Hugo or access the example site. An explicitly enabled integration test
-copies its inputs before invoking Hugo. Persistent project state is not created
+launch Hugo or access the example site. Explicitly enabled integration tests
+copy their inputs before invoking Hugo. Persistent project state is not created
 by the build/test commands.
 
 The internal packages provide these boundaries:
@@ -31,6 +33,10 @@ The internal packages provide these boundaries:
   generations, atomic file/reference replacement, and writer locks.
 - `internal/hugo`: source inventory, supervised processes, version-qualified
   config/mount probes, redacted reports, private evidence, and freshness checks.
+- `internal/integration`: versioned local package inventory, compatibility,
+  upstream bindings, claimed paths, and format/locator metadata.
+- `internal/assembly`: member DOM normalization only so far; plan-driven
+  assembly execution, resource capture, and result promotion remain P5 work.
 
 Start settings with `project.New`, or read an existing file with `project.Load`.
 `EditSite`, `EditPublication`, `EditProof`, and `Use` return new documents;
@@ -68,3 +74,24 @@ English-only planning matches the initial milestone. See section 9 of
 [the phased plan](doc/OINK-INTEGR-PLAN.md) for precise limits and the opt-in
 real-Hugo test; [the integration design](doc/OINK-INTEGRATION.md) describes the
 larger pipeline.
+
+The [OINK package](integration/oink/README.md) contains dedicated HTML/manifest
+templates, a shared selection resolver, scoped compatibility dispatchers, and
+minimal CSS. `integration.Load` verifies its descriptor and file inventory;
+`BindUpstream` binds the actual local OINK source. After successful Hugo output,
+`assembly.NormalizeMembers` namespaces IDs/references and resolves links from
+each source page's URL, returning new HTML with separate raw/final hashes.
+This operation does not certify resource closure or publish an assembly result.
+
+P3's opt-in real build test uses only disposable copies:
+
+```sh
+GOTOOLCHAIN=local GOWORK=off GOPROXY=off GOSUMDB=off \
+  TYSE_P3_HUGO=/absolute/path/to/hugo \
+  TYSE_P3_SITE=/absolute/path/to/tyse-docs \
+  TYSE_P3_OINK=/absolute/path/to/oink \
+  go test ./internal/integration -run '^TestRealOINKAssembly$' -v -count=1
+```
+
+See section 10 of [the plan](doc/OINK-INTEGR-PLAN.md) for the controls and scope.
+The test's overlay composition is fixture code, not a production planner.

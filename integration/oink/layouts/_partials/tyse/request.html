@@ -1,0 +1,45 @@
+{{- /* Validate the wire request before resolving any page. Go validates the
+     same contract before planning; this also guards hand-written overlays. */ -}}
+{{- $r := . -}}
+{{- $keys := slice "schema_version" "config_revision" "publication_id" "proof_id" "root" "language" "order" "include_root_content" "selection" "page_template" "chapter_numbers" "toc" "omitted_references" -}}
+{{- range $keys -}}
+  {{- if not (isset $r .) }}{{ errorf "TYSE request: missing %s" . }}{{ end -}}
+{{- end -}}
+{{- range $key, $value := $r -}}
+  {{- if not (in $keys $key) }}{{ errorf "TYSE request: unknown field %s" $key }}{{ end -}}
+{{- end -}}
+{{- if ne (printf "%v" $r.schema_version) "1" }}{{ errorf "TYSE request: unsupported schema" }}{{ end -}}
+{{- if not (in (slice "int" "int64" "float64") (printf "%T" $r.schema_version)) }}{{ errorf "TYSE request: schema must be numeric" }}{{ end -}}
+{{- range slice "config_revision" "publication_id" "proof_id" "root" "language" "order" "page_template" "chapter_numbers" "omitted_references" -}}
+  {{- $v := index $r . -}}
+  {{- if ne (printf "%T" $v) "string" }}{{ errorf "TYSE request: %s must be a string" . }}{{ end -}}
+  {{- if findRE `[\x00-\x1f\x7f]` (printf "%v" $v) }}{{ errorf "TYSE request: control character in %s" . }}{{ end -}}
+{{- end -}}
+{{- range slice "include_root_content" "toc" -}}
+  {{- if ne (printf "%T" (index $r .)) "bool" }}{{ errorf "TYSE request: %s must be boolean" . }}{{ end -}}
+{{- end -}}
+{{- if not (findRE `^config-[0-9a-f]{64}$` $r.config_revision) }}{{ errorf "TYSE request: invalid revision" }}{{ end -}}
+{{- range slice "publication_id" "proof_id" -}}
+  {{- if not (findRE `^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$` (index $r .)) }}{{ errorf "TYSE request: invalid %s" . }}{{ end -}}
+{{- end -}}
+{{- if not (findRE `^[A-Za-z][A-Za-z0-9-]*$` $r.language) }}{{ errorf "TYSE request: invalid language" }}{{ end -}}
+{{- if or (ne $r.order "navigation") (ne $r.chapter_numbers "authored") (ne $r.omitted_references "website") }}{{ errorf "TYSE request: unsupported policy" }}{{ end -}}
+{{- if or (not (strings.HasPrefix $r.root "/")) (ne (path.Clean $r.root) $r.root) (findRE `[\\?#]` $r.root) }}{{ errorf "TYSE request: invalid root" }}{{ end -}}
+{{- $s := $r.selection -}}
+{{- range $key, $value := $s -}}
+  {{- if not (in (slice "mode" "paths") $key) }}{{ errorf "TYSE request: unknown selection field %s" $key }}{{ end -}}
+{{- end -}}
+{{- if eq $s.mode "all" -}}
+  {{- if isset $s "paths" }}{{ errorf "TYSE request: all must omit paths" }}{{ end -}}
+{{- else if eq $s.mode "include" -}}
+  {{- if not (reflect.IsSlice $s.paths) }}{{ errorf "TYSE request: include needs a paths array" }}{{ end -}}
+  {{- if not $s.paths }}{{ errorf "TYSE request: empty selection" }}{{ end -}}
+  {{- $seen := slice -}}
+  {{- range $s.paths -}}
+    {{- if ne (printf "%T" .) "string" }}{{ errorf "TYSE request: path must be a string" }}{{ end -}}
+    {{- if or (not (strings.HasPrefix . "/")) (ne (path.Clean .) .) (findRE `[\\?#\x00-\x1f\x7f]` .) }}{{ errorf "TYSE request: invalid selection path" }}{{ end -}}
+    {{- if in $seen . }}{{ errorf "TYSE request: duplicate selection %s" . }}{{ end -}}
+    {{- $seen = $seen | append . -}}
+  {{- end -}}
+{{- else -}}{{ errorf "TYSE request: unsupported selection mode" }}{{- end -}}
+{{- return $r -}}

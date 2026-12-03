@@ -1,8 +1,8 @@
 # OINK integration implementation plan: chapter-2 assembly
 
 **Status:** P0 qualified for the explicit local-replacement context in section 7.
-P1 and P2 are implemented and checked as recorded in sections 8–9.
-P3–P6 have not started. The CLI will use **urfave/cli v3**.
+P1–P3 are implemented and checked as recorded in sections 8–10.
+P4–P6 have not started. The CLI will use **urfave/cli v3**.
 
 **Date:** 2026-12-03.
 
@@ -12,9 +12,9 @@ P3–P6 have not started. The CLI will use **urfave/cli v3**.
 orders the work and defines when the first milestone is complete.
 
 P0 has experimental evidence from disposable fixtures; P1 now supplies the
-adapter foundation, and P2 supplies configuration inspection. The retained P0
-prototype listings remain documentation, not an installed integration package.
-P3–P6 remain future work.
+adapter foundation, P2 supplies configuration inspection, and P3 supplies the
+versioned external package under `integration/oink/`. The retained P0 prototype
+listings remain historical documentation. P4–P6 remain future work.
 Neither Hugo nor the original example site was changed.
 
 ## 1. Milestone and scope
@@ -34,8 +34,9 @@ its existence, fonts, and layout behavior are not acceptance claims.
 
 At the start of P0 this checkout contained only a README and design documents.
 P1 has since added the Go module and the `contract`, `project`, and `workspace`
-internal packages; P2 adds `hugo`. The other package names below remain proposals, and no
-integration assets are installed. P0 exercised Hugo `v0.170.1+withdeploy` against a private copy of the
+internal packages; P2 adds `hugo`, and P3 adds `integration` plus the normalization
+part of `assembly`. The external integration assets now exist in this module;
+none are installed in the original site. P0 exercised Hugo `v0.170.1+withdeploy` against a private copy of the
 cached OINK `v1.7.0` source, selected through an explicit local replacement.
 The declared module-resolution path is not yet qualified: the site's Go
 `1.27.4` requirement exceeds the installed Go `1.25.6`. Section 7 records the
@@ -147,8 +148,8 @@ not a requirement to redesign those modules.
 | P5 | One-shot validation and retained assembly package | P2–P4 | Only a current validated generation can be promoted |
 | P6 | Complete CLI and milestone acceptance run | P1–P5 | Author workflow passes the acceptance matrix below |
 
-**P0 is complete within the qualified context in section 7; P1 and P2 are
-complete within the implementation scopes in sections 8–9. P3–P6 are not
+**P0 is complete within the qualified context in section 7; P1–P3 are
+complete within the implementation scopes in sections 8–10. P4–P6 are not
 started.** Their gates describe evidence still required. A failed gate remains
 incomplete; later conveniences must not hide that failure. P0's experimental
 builds do not satisfy the production implementation gates in later phases.
@@ -264,6 +265,9 @@ acceptance evidence, coverage limits, and the P4 composition prerequisite.
    an operation falsely marked successful.
 
 ### P3 — Supply the external OINK assembly package
+
+**Outcome:** Implemented and exercised through disposable real builds; see
+section 10 for package boundaries, acceptance evidence, and remaining P4/P5 work.
 
 **Work and deliverables:**
 
@@ -1119,4 +1123,193 @@ P0's qualified route. This is inspection acceptance, not chapter-2 assembly.
 Validation used Go 1.25.6: build, race-enabled tests, vet, and the opt-in real
 Hugo test passed. The original site's 438-file inventory was rechecked without
 changes. No Git operations were performed; Git remains the user's responsibility.
-P3 is the next implementation phase.
+P3 was the next implementation phase at P2 completion; its record follows.
+
+## 10. P3 implementation record — external OINK assembly package
+
+Implemented on 2026-12-03. P3 supplies a versioned external Hugo package and the
+shared `member-dom-v1` normalization pass. The real-build tests construct their
+own disposable overlays. There is still no production planner, apply operation,
+assembly coordinator, resource collector, CLI, or PDF output.
+
+### 10.1 Package and module boundaries
+
+`integration/oink/` is the explicit local package directory. Its schema-v1
+`package.json` identifies **tyse-oink 0.1.0**, Hugo **0.170.1**, and the declared
+OINK dependency **github.com/pgsty/oink v1.7.0**. It records ten package files
+with domain-separated file hashes, the two complete output-format definitions,
+the physical artifact locator, `static-basic-v1`, `member-dom-v1`, and three
+upstream compatibility requirements. The descriptor's own bytes determine the
+package ID; it does not include itself in its inventory.
+
+`internal/integration.Load` checks descriptor/schema/compatibility, exact file
+membership and bytes, and refuses symlink/nonregular entries. `BindUpstream`
+checks the actual resolved OINK files for the code-block hook, `book-toc`
+shortcode, and `book/pages.html` navigation entry point. It also inventories
+and hashes the entire local upstream tree, covering transitive navigation and
+rendering dependencies. The declared version, actual directory, and source
+digest remain distinct facts. Nothing installs, downloads, or updates a theme.
+
+Two additional file mounts expose the resolved original hook/shortcode at
+`layouts/_partials/tyse/upstream/…`. `AdditionalMounts` returns the external
+layout/style mounts and these aliases; it does **not** compose or replace the
+site's existing mounts. Package virtual paths are derived from the verified
+inventory and alias requirements. `CheckProjectClaims` rejects project files
+colliding with those paths, upstream compatibility entry points, or reserved
+TySE namespaces. P4 must supply the complete project virtual-file inventory,
+including nonstandard mounts, and verify precedence through Hugo.
+
+`internal/assembly.NormalizeMembers` is the production transformation used by
+the P3 tests and intended for reuse by P5. It reads no source Markdown, launches
+no process, writes no files, and returns no validated/promotable assembly state.
+Its direct parser dependency is `golang.org/x/net/html v0.49.0`, as qualified in
+P0, with no sibling renderer-module dependencies.
+
+### 10.2 Selection, source rendering, and ordinary output
+
+The standalone home HTML/JSON templates share `tyse/resolve.html`. The resolver
+validates required request fields, revision/policies, selection shape, and
+matching language/root. It obtains the navigation sequence from OINK's existing
+`book/pages.html`, removes the root from `eligible_paths`, excludes `no_print`
+members, and filters in canonical order. Root content is a separate choice.
+Missing, ineligible, duplicate, or empty selections fail with Hugo errors.
+The assembly does not redefine the shared OINK navigation partial.
+
+The qualified eligible sequence is:
+
+```text
+/book/01-preview
+/book/02-structure
+/book/03-customize
+/book/04-deploy
+```
+
+The manifest includes the exact request, complete eligible sequence, selected
+member sequence, authored numbers, source filenames and URLs, roles/titles,
+contract anchors, and HTML/style URLs. The member anchor implementation in Hugo
+uses the same UTF-8 hex encoding as `contract.Anchor`; it does not reuse P0's
+readable slash-to-dash prototype.
+
+The render scope includes publication, language, and request revision. Each
+member's **own page** renders through `.Markup(scope).Render.Content`. Within
+that scope the code-block hook emits escaped static `pre/code`; the contents
+shortcode emits nothing. The assembly's contents partial emits exactly one
+selected list when `toc` is true. Both dispatchers delegate to the aliased OINK
+original outside the TySE scope, without setting OINK page-store flags.
+
+The raw HTML wrappers carry matching logical path, source filename/URL, role,
+authored number, and member anchor. Minimal CSS is local and has no external
+imports/fonts/scripts. `book-a5` remains requested metadata, not a proven page
+layout or font choice. Physical outputs remain:
+
+```text
+_tyse/document.html
+_tyse/manifest.json
+tyse/print.css
+```
+
+With `baseURL=https://example.test/manual/`, emitted URLs include `/manual/`;
+the physical destination paths do not. This case is included in every P3 real
+build, so later URL-to-file mapping cannot assume a root-only publication.
+
+### 10.3 Normalization contract now exercised
+
+Normalization requires strict manifest shape and matching member wrappers in
+the same order under `main`, plus a raw normalization marker. Source URLs come
+from the manifest/wrappers, never from guessed logical-path-to-URL conversions.
+It namespaces local IDs with `<member-anchor>--`, rewrites supported ID-reference
+attributes, turns selected-page links/fragments into internal anchors, and
+resolves omitted-page links against their originating website URLs. Relative
+image sources are resolved from that same source context. No network fetch or
+resource copy occurs.
+
+Duplicate IDs within a member, unresolved selected fragments/ID references,
+ambiguous member URLs, wrapper disagreement, and accidental repeated
+normalization fail explicitly. Identical original IDs in different members are
+allowed and become distinct. Literal code text containing `id=`, `href=`, and
+escaped tags is unchanged. The real chapter-2 test checks all directory-listing
+text as supplied by Hugo's code-hook `Inner`; Hugo itself omits its final
+fence-adjacent newline. The Go pass checks code text again after serialization.
+
+The initial transform accepts explicitly balanced static HTML. Duplicate
+attributes, parser-driven element-tree repair, scripts, SVG, iframes, inline
+styles/events, `srcset`, unsafe URL schemes, ambiguous encoded path separators,
+and resources outside the publication fail. HTML with optional tags removed by
+minification is not qualified. This is intentionally narrower than all HTML or
+all OINK features; unsupported cases must not be silently promoted later.
+
+Raw HTML remains untouched. The result carries the normalization profile and
+separate raw/final file digests; only the new bytes contain the normalized
+marker. This does **not** establish complete `static-basic-v1` coverage. P5 must
+still bind manifest/request/metadata to a verified plan, validate the complete
+DOM and resource closure, handle CSS dependencies, map URLs to contained files,
+capture bytes, and decide promotion eligibility. It must reuse this pass rather
+than implement a second fragment-rewriting algorithm.
+
+### 10.4 Disposable fixtures and measured outcomes
+
+`TestRealOINKAssembly` copies the original site without `.git`, existing
+`public/`, or its Hugo lock, and copies the already available OINK tree into a
+temporary directory. All caches, overlays, raw output, normalized output, and
+mutation controls are external temporary files. Go/Hugo workspaces, proxies,
+and automatic toolchain downloads are disabled; the copied OINK tree is selected
+through the explicit local replacement qualified in P0.
+
+The fixture uses the same fixed clock, development environment, and base URL
+for baseline and assembly builds. **Fixture-only adjustment:**
+`--enableGitInfo=false` avoids requiring or copying repository history. The
+original config is unchanged; this qualifies website preservation under that
+explicit fixture context, not Git-derived last-modification metadata. No Git
+command is run. Hugo's own lock behavior is retained; warnings are not promoted
+to panics or suppressed.
+
+| P3 control | Observed result |
+| --- | --- |
+| Chapter 2 | One member and one contents link; title `Understand the Structure`, number `2`; all three headings namespaced; exact rendered listing text; no root/other chapter body |
+| Full book | Root plus all four chapters, in canonical order; five matching contents links; no authored/unfiltered `book-toc` list |
+| Chapters 3/2 requested | Canonical chapters 2/3 emitted, authored numbers retained, two matching contents links |
+| Contents disabled | Chapter 2 emitted with no generated contents list |
+| Ordinary website | All **145** baseline output files byte-identical in each of the four successful assembly controls |
+| Manifest/HTML/resources | Strict manifest decode; exact request and eligible sequence; wrapper and contents targets match; base-path URL mapping and exact package CSS verified |
+| Ineligible members | Missing path, root requested as chapter, unrelated section, `no_print` chapter, and draft-excluded chapter all produce nonzero Hugo results |
+| Malformed requests | Duplicate selection, missing boolean, string boolean/schema, invalid revision, and unknown field all produce nonzero Hugo results |
+| Package controls | Modified/extra/symlinked files and unsupported descriptor rejected; project collisions rejected; changed upstream shortcode digest rejected |
+| DOM controls | Duplicate/ambiguous IDs, unresolved references, malformed/repaired structures, unsupported embeds/attributes/URLs, wrapper mismatch, and repeated transformation rejected; cross-member links and literal code preserved |
+
+The tested package ID is
+`file-83fdcab6f8d561dedbe98a535e501e5a911cbd0b286f04c3cb2eb61302490e93`;
+the copied upstream inventory ID is
+`file-062ff05f8d9acb40f3972f493103639840ec97596a88e0e77f2db90809b8d95d`.
+These are observed source identities, not portable absolute paths or proof of
+ordinary unreplaced module resolution. Output digests appear in verbose test
+results; generated websites and executables are not stored in the repository.
+
+Run the real acceptance test explicitly with available local inputs:
+
+```sh
+GOTOOLCHAIN=local GOWORK=off GOPROXY=off GOSUMDB=off \
+  TYSE_P3_HUGO=/absolute/path/to/hugo \
+  TYSE_P3_SITE=/absolute/path/to/tyse-docs \
+  TYSE_P3_OINK=/absolute/path/to/oink \
+  go test ./internal/integration -run '^TestRealOINKAssembly$' -v -count=1
+```
+
+Ordinary `go test` runs package/normalization tests without Hugo or the original
+site; this test skips unless all three inputs are provided. Build, race-enabled
+tests, vet, and the real-Hugo acceptance test passed with Go 1.25.6. Before/after
+inventories matched **438 original site files** and **1,303 cached OINK files**.
+Hugo and the original site/theme were unchanged, and no Git operations occurred.
+
+### 10.5 Remaining phases
+
+P3's five acceptance gates are satisfied for the qualified English starter-book
+context. **P4 is next:** extend P2's inspection to ordered base-plus-overlay
+configuration, consume the verified package descriptor/binding, preserve existing
+mounts and output settings, reject project/format/locator collisions, verify the
+candidate through Hugo, and apply exact immutable artifacts. The test-local
+overlay builder is not that planner and must not become an unverified shortcut.
+
+P5 must coordinate successful process completion, normalization, complete
+validation/capture, freshness checks, and promotion. P6 remains responsible for
+the urfave/cli v3 command interface. The chapter-2 **end-to-end milestone** is
+therefore still open despite successful P3 fixture assemblies.

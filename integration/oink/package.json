@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "name": "tyse-oink",
+  "version": "0.1.0",
+  "hugo_version": "0.170.1",
+  "module": "github.com/pgsty/oink",
+  "module_version": "v1.7.0",
+  "validation_profile": "static-basic-v1",
+  "normalization_profile": "member-dom-v1",
+  "formats": {
+    "tyse": {
+      "mediaType": "text/html",
+      "baseName": "document",
+      "path": "_tyse",
+      "isHTML": true,
+      "isPlainText": false,
+      "notAlternative": true,
+      "permalinkable": false
+    },
+    "tysemanifest": {
+      "mediaType": "application/json",
+      "baseName": "manifest",
+      "path": "_tyse",
+      "isHTML": false,
+      "isPlainText": true,
+      "notAlternative": true,
+      "permalinkable": false
+    }
+  },
+  "locator": {
+    "html": "_tyse/document.html",
+    "manifest": "_tyse/manifest.json",
+    "styles": [
+      "tyse/print.css"
+    ]
+  },
+  "files": {
+    "README.md": "file-61aecc3cfba1c1cb74fa96940c0520c2c6c63821b75162a8baff0a491fbe7c10",
+    "layouts/_markup/render-codeblock.html": "file-09be4c332849a3e6e330ad8d2c4179064a2087cb12168441083c6759fec5b9c0",
+    "layouts/_partials/tyse/contents.html": "file-4d0f743d62dd101ef0e8142dfdec9764a0813e29ced94c2a5d3d75897e46af7b",
+    "layouts/_partials/tyse/member.html": "file-644e7d41943aee96a675c31ecb9721844ef88fae729ff4973184460fb5654eb3",
+    "layouts/_partials/tyse/request.html": "file-41b2663701835e2772e41b9f1e4cf749d9a6418fc92df3a94725c1ec49260121",
+    "layouts/_partials/tyse/resolve.html": "file-0ad8d2c08038a08122b7863f4648066ed84ac5952129fba76a8a456659e44aec",
+    "layouts/_shortcodes/book-toc.html": "file-16a39e465941f5ef7d5cf5c6769f971489122358e416d21d10049611e0070d13",
+    "layouts/home.tyse.html": "file-75f4709e21eafe72f96d51f2c2882bafdfb6363a2bcda7cafb4b200c9f3bce80",
+    "layouts/home.tysemanifest.json": "file-5d010877174f5280d91a6f52be4bc8d0fe6b89ce3a1950be4d873b7505f0ce7b",
+    "static/tyse/print.css": "file-d32796b337fbcecfd8baf06661142dd5dd5e48d1ee56a938a4fecc15ac1885d1"
+  },
+  "upstream": [
+    {
+      "source": "layouts/_markup/render-codeblock.html",
+      "alias": "layouts/_partials/tyse/upstream/render-codeblock.html",
+      "digest": "file-f53dd86079137f198afe15af9568de22a4d7ec3f1e0b65618633d806328d886c"
+    },
+    {
+      "source": "layouts/_shortcodes/book-toc.html",
+      "alias": "layouts/_partials/tyse/upstream/book-toc.html",
+      "digest": "file-795c119556995036235dea8543f6d94d77ba577dd9ef585f71ad80316f21e55a"
+    },
+    {
+      "source": "layouts/_partials/book/pages.html",
+      "alias": "",
+      "digest": "file-0f6a947aea2c53f4bd9696d37de5d6c76f4a5030071a406717b0aa59647c59da"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{{- $ctx := partial "tyse/resolve.html" . -}}
+{{- $members := slice -}}
+{{- range $ctx.members -}}
+  {{- $members = $members | append (dict "path" .path "source" .source "source_url" .source_url
+    "role" .role "title" .title "number" .number "anchor" .anchor) -}}
+{{- end -}}
+{{- dict "schema_version" 1 "request" $ctx.request "resolution" (dict "eligible_paths" $ctx.eligible_paths)
+  "html" (.OutputFormats.Get "tyse").RelPermalink "styles" (slice ("tyse/print.css" | relURL)) "members" $members | jsonify -}}

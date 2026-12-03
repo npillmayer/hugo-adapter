@@ -1,0 +1,3 @@
+<nav aria-label="Contents" data-tyse-toc="true"><ul class="tyse-toc">
+{{ range .members }}<li><a href="#{{ .anchor }}">{{ with .number }}{{ . }}. {{ end }}{{ .title }}</a></li>{{ end }}
+</ul></nav>

@@ -1,0 +1,14 @@
+{{- $ctx := partial "tyse/resolve.html" . -}}
+<!doctype html>
+<html lang="{{ $ctx.request.language }}">
+<head><meta charset="utf-8">
+<title>{{ $ctx.root.Title }} — {{ $ctx.request.proof_id }}</title>
+<meta name="tyse-config-revision" content="{{ $ctx.request.config_revision }}">
+<meta name="tyse-page-template" content="{{ $ctx.request.page_template }}">
+<meta name="tyse-normalization" content="raw">
+<link rel="stylesheet" href="{{ "tyse/print.css" | relURL }}">
+</head>
+<body data-tyse-publication="{{ $ctx.request.publication_id }}">
+{{ if $ctx.request.toc }}{{ partial "tyse/contents.html" $ctx }}{{ end }}
+<main>{{ range $ctx.members }}{{ partial "tyse/member.html" (dict "member" . "scope" $ctx.scope) }}{{ end }}</main>
+</body></html>

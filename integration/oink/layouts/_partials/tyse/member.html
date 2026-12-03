@@ -1,0 +1,5 @@
+{{- $m := .member -}}
+<section id="{{ $m.anchor }}" data-tyse-source="{{ $m.path }}" data-tyse-source-file="{{ $m.source }}" data-tyse-source-url="{{ $m.source_url }}" data-tyse-role="{{ $m.role }}" data-tyse-number="{{ $m.number }}">
+<h1>{{ with $m.number }}{{ . }}. {{ end }}{{ $m.title }}</h1>
+{{ ($m.page.Markup .scope).Render.Content }}
+</section>

@@ -1,0 +1,35 @@
+{{- $req := partial "tyse/request.html" .Site.Params.tyse.request -}}
+{{- if ne .Site.Language.Lang $req.language }}{{ errorf "TYSE language: request must match output site" }}{{ end -}}
+{{- $root := .Site.GetPage $req.root -}}
+{{- if not $root }}{{ errorf "TYSE root: missing publication root %s" $req.root }}{{ end -}}
+{{- if or (not $root.IsSection) (ne $root.Type "book") (ne $root.Path $req.root) }}{{ errorf "TYSE root: expected exact book section" }}{{ end -}}
+{{- if and $req.include_root_content (eq $root.Params.no_print true) }}{{ errorf "TYSE root: no_print excludes root content" }}{{ end -}}
+{{- $eligible := slice -}}{{- $paths := slice -}}
+{{- /* OINK remains the sole authority for navigation order and membership. */ -}}
+{{- range partial "book/pages.html" $root -}}
+  {{- if and (ne . $root) (ne .Params.no_print true) -}}
+    {{- if in $paths .Path }}{{ errorf "TYSE navigation: duplicate member %s" .Path }}{{ end -}}
+    {{- $eligible = $eligible | append . -}}{{- $paths = $paths | append .Path -}}
+  {{- end -}}
+{{- end -}}
+{{- if eq $req.selection.mode "include" -}}
+  {{- range $req.selection.paths -}}
+    {{- if not (in $paths .) }}{{ errorf "TYSE selection: ineligible member %s" . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $pages := slice -}}
+{{- if $req.include_root_content }}{{ $pages = $pages | append $root }}{{ end -}}
+{{- range $eligible -}}
+  {{- if or (eq $req.selection.mode "all") (in $req.selection.paths .Path) }}{{ $pages = $pages | append . }}{{ end -}}
+{{- end -}}
+{{- if not $pages }}{{ errorf "TYSE selection: no rendered members" }}{{ end -}}
+{{- $members := slice -}}
+{{- range $pages -}}
+  {{- if not .File }}{{ errorf "TYSE member: source file unavailable for %s" .Path }}{{ end -}}
+  {{- $number := "" -}}{{- if isset .Params "book_number" }}{{ $number = printf "%v" .Params.book_number }}{{ end -}}
+  {{- $members = $members | append (dict "page" . "path" .Path "source" .File.Path
+      "source_url" .RelPermalink "role" (cond (eq . $root) "root" "chapter")
+      "title" .Title "number" $number "anchor" (printf "tyse-%x-%x" $req.language .Path)) -}}
+{{- end -}}
+{{- return (dict "request" $req "root" $root "members" $members "eligible_paths" $paths
+  "scope" (printf "tyse:%s:%s:%s" $req.publication_id $req.language $req.config_revision)) -}}

@@ -1,0 +1,5 @@
+{{- if strings.HasPrefix hugo.Context.MarkupScope "tyse:" -}}
+  {{- /* The assembly supplies one selected contents list when requested. */ -}}
+{{- else -}}
+  {{- partial "tyse/upstream/book-toc.html" . -}}
+{{- end -}}
