@@ -1,0 +1,86 @@
+{
+   "path": "project",
+   "version": "",
+   "time": "0001-01-01T00:00:00Z",
+   "owner": "",
+   "dir": "/tmp/tyse-p0-qomy0ugb/site-custom",
+   "mounts": [
+      {
+         "source": "site-layouts",
+         "target": "layouts"
+      },
+      {
+         "source": "public-files",
+         "target": "static"
+      },
+      {
+         "source": "../figures",
+         "target": "static/figures"
+      },
+      {
+         "source": "/private/tmp/tyse-p0-qomy0ugb/integration/layouts",
+         "target": "layouts"
+      },
+      {
+         "source": "/private/tmp/tyse-p0-qomy0ugb/integration/static/tyse",
+         "target": "static/tyse"
+      },
+      {
+         "source": "/private/tmp/tyse-p0-qomy0ugb/cache/modules/filecache/modules/pkg/mod/github.com/pgsty/oink@v1.7.0/layouts/_markup/render-codeblock.html",
+         "target": "layouts/_partials/tyse/upstream/render-codeblock.html"
+      },
+      {
+         "source": "/private/tmp/tyse-p0-qomy0ugb/cache/modules/filecache/modules/pkg/mod/github.com/pgsty/oink@v1.7.0/layouts/_shortcodes/book-toc.html",
+         "target": "layouts/_partials/tyse/upstream/book-toc.html"
+      },
+      {
+         "source": "content",
+         "target": "content"
+      },
+      {
+         "source": "data",
+         "target": "data"
+      },
+      {
+         "source": "i18n",
+         "target": "i18n"
+      },
+      {
+         "source": "archetypes",
+         "target": "archetypes"
+      },
+      {
+         "source": "assets",
+         "target": "assets"
+      }
+   ]
+}
+{
+   "path": "/tmp/tyse-p0-qomy0ugb/cache/modules/filecache/modules/pkg/mod/github.com/pgsty/oink@v1.7.0",
+   "version": "",
+   "time": "0001-01-01T00:00:00Z",
+   "owner": "project",
+   "dir": "/tmp/tyse-p0-qomy0ugb/cache/modules/filecache/modules/pkg/mod/github.com/pgsty/oink@v1.7.0/",
+   "mounts": [
+      {
+         "source": "assets",
+         "target": "assets"
+      },
+      {
+         "source": "data",
+         "target": "data"
+      },
+      {
+         "source": "i18n",
+         "target": "i18n"
+      },
+      {
+         "source": "layouts",
+         "target": "layouts"
+      },
+      {
+         "source": "static",
+         "target": "static"
+      }
+   ]
+}

@@ -1,0 +1,1562 @@
+{
+  "baseurl": "https://example.org/",
+  "builddrafts": false,
+  "buildexpired": false,
+  "buildfuture": false,
+  "copyright": "",
+  "defaultcontentlanguage": "en",
+  "defaultcontentlanguageinsubdir": false,
+  "defaultcontentrole": "guest",
+  "defaultcontentroleinsubdir": false,
+  "defaultcontentversion": "",
+  "defaultcontentversioninsubdir": false,
+  "defaultoutputformat": "html",
+  "disabledefaultlanguageredirect": false,
+  "disabledefaultsiteredirect": false,
+  "disablealiases": false,
+  "disablepathtolower": false,
+  "disablekinds": null,
+  "disablelanguages": [
+    "fr",
+    "zh"
+  ],
+  "rendersegments": null,
+  "disablehugogeneratorinject": false,
+  "disablelivereload": false,
+  "enableemoji": true,
+  "mainsections": null,
+  "enablerobotstxt": true,
+  "enablegitinfo": true,
+  "templatemetrics": false,
+  "templatemetricshints": false,
+  "nobuildlock": false,
+  "ignorelogs": null,
+  "ignorefiles": null,
+  "ignorecache": false,
+  "enablemissingtranslationplaceholders": false,
+  "paniconwarning": false,
+  "environment": "development",
+  "locale": "en-US",
+  "hascjklanguage": false,
+  "pluralizelisttitles": true,
+  "capitalizelisttitles": true,
+  "canonifyurls": false,
+  "relativeurls": false,
+  "removepathaccents": false,
+  "printunusedtemplates": false,
+  "printi18nwarnings": false,
+  "printpathwarnings": false,
+  "reflinksnotfoundurl": "",
+  "reflinkserrorlevel": "",
+  "sectionpagesmenu": "",
+  "summarylength": 70,
+  "title": "Project Name",
+  "theme": null,
+  "timeout": "60s",
+  "timezone": "UTC",
+  "titlecasestyle": "AP",
+  "newcontenteditor": "",
+  "notimes": false,
+  "nochmod": false,
+  "ignorevendorpaths": "",
+  "themesdir": "themes",
+  "publishdir": "/tmp/tyse-p0-qomy0ugb/outputs/config-local",
+  "resourcedir": "resources",
+  "workingdir": "/tmp/tyse-p0-qomy0ugb/site-full",
+  "cachedir": "/tmp/tyse-p0-qomy0ugb/cache/",
+  "contentdir": "content",
+  "datadir": "data",
+  "layoutdir": "layouts",
+  "i18ndir": "i18n",
+  "archetypedir": "archetypes",
+  "assetdir": "assets",
+  "staticdir": [
+    "static"
+  ],
+  "staticdir0": null,
+  "staticdir1": null,
+  "staticdir2": null,
+  "staticdir3": null,
+  "staticdir4": null,
+  "staticdir5": null,
+  "staticdir6": null,
+  "staticdir7": null,
+  "staticdir8": null,
+  "staticdir9": null,
+  "staticdir10": null,
+  "author": {},
+  "social": null,
+  "build": {
+    "useresourcecachewhen": "fallback",
+    "buildstats": {
+      "enable": false,
+      "disabletags": false,
+      "disableclasses": false,
+      "disableids": false
+    },
+    "nojsconfiginassets": false,
+    "cachebusters": [
+      {
+        "source": "(postcss|tailwind)\\.config\\.(js|mjs|cjs)",
+        "target": "(css|styles|scss|sass)"
+      }
+    ],
+    "cleandestinationdir": {
+      "enable": false,
+      "keepfiles": [
+        "{**/,}.{git,gitignore,gitattributes}"
+      ],
+      "keepdirs": [
+        "{**/,}.*"
+      ]
+    }
+  },
+  "caches": {
+    "assets": {
+      "maxage": -1,
+      "dir": ":resourceDir/_gen"
+    },
+    "getresource": {
+      "maxage": -1,
+      "dir": ":cacheDir/:project"
+    },
+    "images": {
+      "maxage": -1,
+      "dir": ":resourceDir/_gen"
+    },
+    "misc": {
+      "maxage": -1,
+      "dir": ":cacheDir/:project"
+    },
+    "modulegitinfo": {
+      "maxage": "24h",
+      "dir": ":cacheDir/modules"
+    },
+    "modulequeries": {
+      "maxage": "24h",
+      "dir": ":cacheDir/modules"
+    },
+    "modules": {
+      "maxage": -1,
+      "dir": ":cacheDir/modules"
+    }
+  },
+  "httpcache": {
+    "respectcachecontrolnostoreinrequest": true,
+    "respectcachecontrolnostoreinresponse": false,
+    "cache": {
+      "for": {
+        "excludes": [
+          "**"
+        ],
+        "includes": null
+      }
+    },
+    "polls": [
+      {
+        "low": "0s",
+        "high": "0s",
+        "for": {
+          "excludes": null,
+          "includes": [
+            "**"
+          ]
+        },
+        "disable": true
+      }
+    ]
+  },
+  "markup": {
+    "defaultmarkdownhandler": "goldmark",
+    "highlight": {
+      "style": "monokai",
+      "codefences": true,
+      "wrapperclass": "highlight",
+      "noclasses": false,
+      "linenos": null,
+      "linenumbersintable": true,
+      "anchorlinenos": false,
+      "lineanchors": "",
+      "linenostart": 1,
+      "hl_lines": "",
+      "hl_inline": false,
+      "tabwidth": 4,
+      "guesssyntax": false
+    },
+    "tableofcontents": {
+      "startlevel": 2,
+      "endlevel": 3,
+      "ordered": false
+    },
+    "goldmark": {
+      "renderer": {
+        "hardwraps": false,
+        "xhtml": false,
+        "unsafe": true
+      },
+      "parser": {
+        "autoheadingid": true,
+        "autodefinitiontermid": false,
+        "autoidtype": "github",
+        "attribute": {
+          "title": true,
+          "block": true
+        },
+        "wrapstandaloneimagewithinparagraph": false
+      },
+      "extensions": {
+        "typographer": {
+          "disable": false,
+          "leftsinglequote": "\u0026lsquo;",
+          "rightsinglequote": "\u0026rsquo;",
+          "leftdoublequote": "\u0026ldquo;",
+          "rightdoublequote": "\u0026rdquo;",
+          "endash": "\u0026ndash;",
+          "emdash": "\u0026mdash;",
+          "ellipsis": "\u0026hellip;",
+          "leftanglequote": "\u0026laquo;",
+          "rightanglequote": "\u0026raquo;",
+          "apostrophe": "\u0026rsquo;"
+        },
+        "footnote": {
+          "enable": true,
+          "enableautoidprefix": false,
+          "backlinkhtml": "\u0026#x21a9;\u0026#xfe0e;"
+        },
+        "definitionlist": true,
+        "extras": {
+          "delete": {
+            "enable": false
+          },
+          "insert": {
+            "enable": false
+          },
+          "mark": {
+            "enable": false
+          },
+          "subscript": {
+            "enable": false
+          },
+          "superscript": {
+            "enable": false
+          }
+        },
+        "passthrough": {
+          "enable": false,
+          "delimiters": {
+            "inline": [],
+            "block": []
+          }
+        },
+        "table": true,
+        "strikethrough": true,
+        "linkify": true,
+        "linkifyprotocol": "https",
+        "tasklist": true,
+        "cjk": {
+          "enable": false,
+          "eastasianlinebreaks": false,
+          "eastasianlinebreaksstyle": "simple",
+          "escapedspace": false
+        }
+      },
+      "duplicateresourcefiles": false,
+      "renderhooks": {
+        "image": {
+          "enabledefault": null,
+          "useembedded": "fallback"
+        },
+        "link": {
+          "enabledefault": null,
+          "useembedded": "fallback"
+        }
+      }
+    },
+    "asciidocext": {
+      "backend": "html5",
+      "extensions": [],
+      "attributes": {},
+      "noheaderorfooter": true,
+      "safemode": "unsafe",
+      "sectionnumbers": false,
+      "verbose": false,
+      "trace": false,
+      "failurelevel": "fatal",
+      "workingfoldercurrent": false,
+      "preservetoc": false
+    },
+    "rst": {
+      "syntaxhighlight": "long"
+    }
+  },
+  "contenttypes": {
+    "text/asciidoc": {},
+    "text/html": {},
+    "text/markdown": {},
+    "text/org": {},
+    "text/pandoc": {},
+    "text/rst": {}
+  },
+  "mediatypes": {
+    "application/json": {
+      "delimiter": ".",
+      "suffixes": [
+        "json"
+      ]
+    },
+    "application/manifest+json": {
+      "delimiter": ".",
+      "suffixes": [
+        "webmanifest"
+      ]
+    },
+    "application/octet-stream": {
+      "delimiter": "."
+    },
+    "application/pdf": {
+      "delimiter": ".",
+      "suffixes": [
+        "pdf"
+      ]
+    },
+    "application/rss+xml": {
+      "delimiter": ".",
+      "suffixes": [
+        "xml",
+        "rss"
+      ]
+    },
+    "application/source-map": {
+      "delimiter": ".",
+      "suffixes": [
+        "map"
+      ]
+    },
+    "application/toml": {
+      "delimiter": ".",
+      "suffixes": [
+        "toml"
+      ]
+    },
+    "application/wasm": {
+      "delimiter": ".",
+      "suffixes": [
+        "wasm"
+      ]
+    },
+    "application/xml": {
+      "delimiter": ".",
+      "suffixes": [
+        "xml"
+      ]
+    },
+    "application/yaml": {
+      "delimiter": ".",
+      "suffixes": [
+        "yaml",
+        "yml"
+      ]
+    },
+    "font/otf": {
+      "delimiter": ".",
+      "suffixes": [
+        "otf"
+      ]
+    },
+    "font/ttf": {
+      "delimiter": ".",
+      "suffixes": [
+        "ttf"
+      ]
+    },
+    "font/woff": {
+      "suffixes": [
+        "woff"
+      ]
+    },
+    "font/woff2": {
+      "suffixes": [
+        "woff2"
+      ]
+    },
+    "image/avif": {
+      "delimiter": ".",
+      "suffixes": [
+        "avif"
+      ]
+    },
+    "image/bmp": {
+      "delimiter": ".",
+      "suffixes": [
+        "bmp"
+      ]
+    },
+    "image/gif": {
+      "delimiter": ".",
+      "suffixes": [
+        "gif"
+      ]
+    },
+    "image/heic": {
+      "delimiter": ".",
+      "suffixes": [
+        "heic"
+      ]
+    },
+    "image/heif": {
+      "delimiter": ".",
+      "suffixes": [
+        "heif"
+      ]
+    },
+    "image/jpeg": {
+      "delimiter": ".",
+      "suffixes": [
+        "jpg",
+        "jpeg",
+        "jpe",
+        "jif",
+        "jfif"
+      ]
+    },
+    "image/png": {
+      "delimiter": ".",
+      "suffixes": [
+        "png"
+      ]
+    },
+    "image/svg+xml": {
+      "delimiter": ".",
+      "suffixes": [
+        "svg"
+      ]
+    },
+    "image/tiff": {
+      "delimiter": ".",
+      "suffixes": [
+        "tif",
+        "tiff"
+      ]
+    },
+    "image/webp": {
+      "delimiter": ".",
+      "suffixes": [
+        "webp"
+      ]
+    },
+    "text/asciidoc": {
+      "delimiter": ".",
+      "suffixes": [
+        "adoc",
+        "asciidoc",
+        "ad"
+      ]
+    },
+    "text/calendar": {
+      "delimiter": ".",
+      "suffixes": [
+        "ics"
+      ]
+    },
+    "text/css": {
+      "delimiter": ".",
+      "suffixes": [
+        "css"
+      ]
+    },
+    "text/csv": {
+      "delimiter": ".",
+      "suffixes": [
+        "csv"
+      ]
+    },
+    "text/html": {
+      "delimiter": ".",
+      "suffixes": [
+        "html",
+        "htm"
+      ]
+    },
+    "text/javascript": {
+      "delimiter": ".",
+      "suffixes": [
+        "js",
+        "jsm",
+        "mjs"
+      ]
+    },
+    "text/jsx": {
+      "delimiter": ".",
+      "suffixes": [
+        "jsx"
+      ]
+    },
+    "text/markdown": {
+      "delimiter": ".",
+      "suffixes": [
+        "md",
+        "mdown",
+        "markdown"
+      ]
+    },
+    "text/org": {
+      "delimiter": ".",
+      "suffixes": [
+        "org"
+      ]
+    },
+    "text/pandoc": {
+      "delimiter": ".",
+      "suffixes": [
+        "pandoc",
+        "pdc"
+      ]
+    },
+    "text/plain": {
+      "delimiter": ".",
+      "suffixes": [
+        "txt"
+      ]
+    },
+    "text/rst": {
+      "delimiter": ".",
+      "suffixes": [
+        "rst"
+      ]
+    },
+    "text/tsx": {
+      "delimiter": ".",
+      "suffixes": [
+        "tsx"
+      ]
+    },
+    "text/typescript": {
+      "delimiter": ".",
+      "suffixes": [
+        "ts"
+      ]
+    },
+    "text/x-gotmpl": {
+      "delimiter": ".",
+      "suffixes": [
+        "gotmpl"
+      ]
+    },
+    "text/x-sass": {
+      "delimiter": ".",
+      "suffixes": [
+        "sass"
+      ]
+    },
+    "text/x-scss": {
+      "delimiter": ".",
+      "suffixes": [
+        "scss"
+      ]
+    },
+    "video/3gpp": {
+      "delimiter": ".",
+      "suffixes": [
+        "3gpp",
+        "3gp"
+      ]
+    },
+    "video/mp4": {
+      "delimiter": ".",
+      "suffixes": [
+        "mp4"
+      ]
+    },
+    "video/mpeg": {
+      "delimiter": ".",
+      "suffixes": [
+        "mpg",
+        "mpeg"
+      ]
+    },
+    "video/ogg": {
+      "delimiter": ".",
+      "suffixes": [
+        "ogv"
+      ]
+    },
+    "video/webm": {
+      "delimiter": ".",
+      "suffixes": [
+        "webm"
+      ]
+    },
+    "video/x-msvideo": {
+      "delimiter": ".",
+      "suffixes": [
+        "avi"
+      ]
+    }
+  },
+  "imaging": {
+    "resamplefilter": "box",
+    "anchor": "smart",
+    "bgcolor": "ffffff",
+    "firstframeonly": false,
+    "exif": {
+      "includefields": "",
+      "excludefields": "GPS|Exif|Exposure[M|P|B]|Contrast|Resolution|Sharp|JPEG|Metering|Sensing|Saturation|ColorSpace|Flash|WhiteBalance",
+      "disabledate": false,
+      "disablelatlong": false
+    },
+    "meta": {
+      "fields": [
+        "! *{GPS,Exif,Exposure[MPB],Contrast,Resolution,Sharp,JPEG,Metering,Sensing,Saturation,ColorSpace,Flash,WhiteBalance}*"
+      ],
+      "sources": [
+        "exif",
+        "iptc"
+      ]
+    },
+    "jpeg": {
+      "quality": 75
+    },
+    "webp": {
+      "quality": 75,
+      "compression": "lossy",
+      "hint": "photo",
+      "usesharpyuv": false,
+      "method": 2
+    },
+    "avif": {
+      "quality": 60,
+      "compression": "lossy",
+      "hint": "photo",
+      "encoderspeed": 10
+    }
+  },
+  "outputformats": {
+    "404": {
+      "mediatype": "text/html",
+      "path": "",
+      "basename": "",
+      "rel": "",
+      "protocol": "",
+      "isplaintext": false,
+      "ishtml": true,
+      "nougly": false,
+      "ugly": true,
+      "notalternative": true,
+      "root": false,
+      "permalinkable": true,
+      "weight": 0
+    },
+    "alias": {
+      "mediatype": "text/html",
+      "path": "",
+      "basename": "",
+      "rel": "",
+      "protocol": "",
+      "isplaintext": false,
+      "ishtml": true,
+      "nougly": false,
+      "ugly": true,
+      "notalternative": false,
+      "root": false,
+      "permalinkable": false,
+      "weight": 0
+    },
+    "amp": {
+      "mediatype": "text/html",
+      "path": "amp",
+      "basename": "index",
+      "rel": "amphtml",
+      "protocol": "",
+      "isplaintext": false,
+      "ishtml": true,
+      "nougly": false,
+      "ugly": false,
+      "notalternative": false,
+      "root": false,
+      "permalinkable": true,
+      "weight": 0
+    },
+    "bookmanifest": {
+      "mediatype": "application/json",
+      "path": "",
+      "basename": "book",
+      "rel": "alternate",
+      "protocol": "",
+      "isplaintext": true,
+      "ishtml": false,
+      "nougly": false,
+      "ugly": false,
+      "notalternative": true,
+      "root": false,
+      "permalinkable": false,
+      "weight": 0
+    },
+    "calendar": {
+      "mediatype": "text/calendar",
+      "path": "",
+      "basename": "index",
+      "rel": "alternate",
+      "protocol": "webcal://",
+      "isplaintext": true,
+      "ishtml": false,
+      "nougly": false,
+      "ugly": false,
+      "notalternative": false,
+      "root": false,
+      "permalinkable": false,
+      "weight": 0
+    },
+    "css": {
+      "mediatype": "text/css",
+      "path": "",
+      "basename": "styles",
+      "rel": "stylesheet",
+      "protocol": "",
+      "isplaintext": true,
+      "ishtml": false,
+      "nougly": false,
+      "ugly": false,
+      "notalternative": true,
+      "root": false,
+      "permalinkable": false,
+      "weight": 0
+    },
+    "csv": {
+      "mediatype": "text/csv",
+      "path": "",
+      "basename": "index",
+      "rel": "alternate",
+      "protocol": "",
+      "isplaintext": true,
+      "ishtml": false,
+      "nougly": false,
+      "ugly": false,
+      "notalternative": false,
+      "root": false,
+      "permalinkable": false,
+      "weight": 0
+    },
+    "gotmpl": {
+      "mediatype": "text/x-gotmpl",
+      "path": "",
+      "basename": "",
+      "rel": "",
+      "protocol": "",
+      "isplaintext": true,
+      "ishtml": false,
+      "nougly": false,
+      "ugly": false,
+      "notalternative": true,
+      "root": false,
+      "permalinkable": false,
+      "weight": 0
+    },
+    "html": {
+      "mediatype": "text/html",
+      "path": "",
+      "basename": "index",
+      "rel": "canonical",
+      "protocol": "",
+      "isplaintext": false,
+      "ishtml": true,
+      "nougly": false,
+      "ugly": false,
+      "notalternative": false,
+      "root": false,
+      "permalinkable": true,
+      "weight": 10
+    },
+    "json": {
+      "mediatype": "application/json",
+      "path": "",
+      "basename": "index",
+      "rel": "alternate",
+      "protocol": "",
+      "isplaintext": true,
+      "ishtml": false,
+      "nougly": false,
+      "ugly": false,
+      "notalternative": false,
+      "root": false,
+      "permalinkable": false,
+      "weight": 0
+    },
+    "llms": {
+      "mediatype": "text/plain",
+      "path": "",
+      "basename": "llms",
+      "rel": "alternate",
+      "protocol": "",
+      "isplaintext": true,
+      "ishtml": false,
+      "nougly": false,
+      "ugly": false,
+      "notalternative": true,
+      "root": false,
+      "permalinkable": false,
+      "weight": 0
+    },
+    "llmsfull": {
+      "mediatype": "text/plain",
+      "path": "",
+      "basename": "llms-full",
+      "rel": "alternate",
+      "protocol": "",
+      "isplaintext": true,
+      "ishtml": false,
+      "nougly": false,
+      "ugly": false,
+      "notalternative": true,
+      "root": false,
+      "permalinkable": false,
+      "weight": 0
+    },
+    "markdown": {
+      "mediatype": "text/markdown",
+      "path": "",
+      "basename": "index",
+      "rel": "alternate",
+      "protocol": "",
+      "isplaintext": true,
+      "ishtml": false,
+      "nougly": false,
+      "ugly": false,
+      "notalternative": false,
+      "root": false,
+      "permalinkable": false,
+      "weight": 0
+    },
+    "navjson": {
+      "mediatype": "application/json",
+      "path": "",
+      "basename": "navigation",
+      "rel": "alternate",
+      "protocol": "",
+      "isplaintext": true,
+      "ishtml": false,
+      "nougly": false,
+      "ugly": false,
+      "notalternative": true,
+      "root": false,
+      "permalinkable": false,
+      "weight": 0
+    },
+    "print": {
+      "mediatype": "text/html",
+      "path": "_print",
+      "basename": "index",
+      "rel": "alternate",
+      "protocol": "",
+      "isplaintext": false,
+      "ishtml": false,
+      "nougly": false,
+      "ugly": false,
+      "notalternative": false,
+      "root": false,
+      "permalinkable": false,
+      "weight": 0
+    },
+    "robots": {
+      "mediatype": "text/plain",
+      "path": "",
+      "basename": "robots",
+      "rel": "alternate",
+      "protocol": "",
+      "isplaintext": true,
+      "ishtml": false,
+      "nougly": false,
+      "ugly": false,
+      "notalternative": false,
+      "root": true,
+      "permalinkable": false,
+      "weight": 0
+    },
+    "rss": {
+      "mediatype": "application/rss+xml",
+      "path": "",
+      "basename": "index",
+      "rel": "alternate",
+      "protocol": "",
+      "isplaintext": false,
+      "ishtml": false,
+      "nougly": true,
+      "ugly": false,
+      "notalternative": false,
+      "root": false,
+      "permalinkable": false,
+      "weight": 0
+    },
+    "sitemap": {
+      "mediatype": "application/xml",
+      "path": "",
+      "basename": "sitemap",
+      "rel": "sitemap",
+      "protocol": "",
+      "isplaintext": false,
+      "ishtml": false,
+      "nougly": false,
+      "ugly": true,
+      "notalternative": false,
+      "root": false,
+      "permalinkable": false,
+      "weight": 0
+    },
+    "sitemapindex": {
+      "mediatype": "application/xml",
+      "path": "",
+      "basename": "sitemap",
+      "rel": "sitemap",
+      "protocol": "",
+      "isplaintext": false,
+      "ishtml": false,
+      "nougly": false,
+      "ugly": true,
+      "notalternative": false,
+      "root": true,
+      "permalinkable": false,
+      "weight": 0
+    },
+    "webappmanifest": {
+      "mediatype": "application/manifest+json",
+      "path": "",
+      "basename": "manifest",
+      "rel": "manifest",
+      "protocol": "",
+      "isplaintext": true,
+      "ishtml": false,
+      "nougly": false,
+      "ugly": false,
+      "notalternative": true,
+      "root": false,
+      "permalinkable": false,
+      "weight": 0
+    }
+  },
+  "languages": {
+    "en": {
+      "title": "Project Name",
+      "weight": 1,
+      "disabled": false,
+      "direction": "",
+      "label": "English",
+      "locale": "en-US"
+    },
+    "fr": {
+      "title": "Project Name",
+      "weight": 3,
+      "disabled": true,
+      "direction": "",
+      "label": "Français",
+      "locale": "fr-FR"
+    },
+    "zh": {
+      "title": "Project Name",
+      "weight": 2,
+      "disabled": true,
+      "direction": "",
+      "label": "简体中文",
+      "locale": "zh-CN"
+    }
+  },
+  "versions": {
+    "v1.0.0": {
+      "weight": 0
+    }
+  },
+  "roles": {
+    "guest": {
+      "weight": 0
+    }
+  },
+  "outputs": {
+    "home": [
+      "html",
+      "rss",
+      "markdown",
+      "llms"
+    ],
+    "page": [
+      "html",
+      "markdown"
+    ],
+    "rss": [
+      "rss"
+    ],
+    "section": [
+      "html",
+      "rss",
+      "print",
+      "markdown"
+    ],
+    "taxonomy": [
+      "html",
+      "rss"
+    ],
+    "term": [
+      "html",
+      "rss"
+    ]
+  },
+  "cascade": null,
+  "segments": {},
+  "menus": {},
+  "deployment": {
+    "targets": null,
+    "matchers": null,
+    "order": null,
+    "target": "",
+    "confirm": false,
+    "dryrun": false,
+    "force": false,
+    "invalidatecdn": true,
+    "maxdeletes": 256,
+    "workers": 10
+  },
+  "module": {
+    "mounts": [
+      {
+        "source": "content",
+        "target": "content",
+        "sites": {
+          "matrix": {
+            "languages": null,
+            "versions": null,
+            "roles": null
+          },
+          "complements": {
+            "languages": null,
+            "versions": null,
+            "roles": null
+          }
+        },
+        "files": null,
+        "disablewatch": false
+      },
+      {
+        "source": "data",
+        "target": "data",
+        "sites": {
+          "matrix": {
+            "languages": null,
+            "versions": null,
+            "roles": null
+          },
+          "complements": {
+            "languages": null,
+            "versions": null,
+            "roles": null
+          }
+        },
+        "files": null,
+        "disablewatch": false
+      },
+      {
+        "source": "layouts",
+        "target": "layouts",
+        "sites": {
+          "matrix": {
+            "languages": null,
+            "versions": null,
+            "roles": null
+          },
+          "complements": {
+            "languages": null,
+            "versions": null,
+            "roles": null
+          }
+        },
+        "files": null,
+        "disablewatch": false
+      },
+      {
+        "source": "i18n",
+        "target": "i18n",
+        "sites": {
+          "matrix": {
+            "languages": null,
+            "versions": null,
+            "roles": null
+          },
+          "complements": {
+            "languages": null,
+            "versions": null,
+            "roles": null
+          }
+        },
+        "files": null,
+        "disablewatch": false
+      },
+      {
+        "source": "archetypes",
+        "target": "archetypes",
+        "sites": {
+          "matrix": {
+            "languages": null,
+            "versions": null,
+            "roles": null
+          },
+          "complements": {
+            "languages": null,
+            "versions": null,
+            "roles": null
+          }
+        },
+        "files": null,
+        "disablewatch": false
+      },
+      {
+        "source": "assets",
+        "target": "assets",
+        "sites": {
+          "matrix": {
+            "languages": null,
+            "versions": null,
+            "roles": null
+          },
+          "complements": {
+            "languages": null,
+            "versions": null,
+            "roles": null
+          }
+        },
+        "files": null,
+        "disablewatch": false
+      },
+      {
+        "source": "static",
+        "target": "static",
+        "sites": {
+          "matrix": {
+            "languages": null,
+            "versions": null,
+            "roles": null
+          },
+          "complements": {
+            "languages": null,
+            "versions": null,
+            "roles": null
+          }
+        },
+        "files": null,
+        "disablewatch": false
+      }
+    ],
+    "imports": [
+      {
+        "path": "/tmp/tyse-p0-qomy0ugb/cache/modules/filecache/modules/pkg/mod/github.com/pgsty/oink@v1.7.0",
+        "version": "",
+        "ignoreconfig": false,
+        "ignoreimports": false,
+        "nomounts": false,
+        "novendor": false,
+        "disable": false,
+        "mounts": null,
+        "usepackagejson": ""
+      }
+    ],
+    "params": null,
+    "hugoversion": {
+      "min": "",
+      "max": "",
+      "extended": false
+    },
+    "novendor": "",
+    "vendorclosest": false,
+    "replacements": [
+      "github.com/pgsty/oink -\u003e /tmp/tyse-p0-qomy0ugb/cache/modules/filecache/modules/pkg/mod/github.com/pgsty/oink@v1.7.0"
+    ],
+    "proxy": "off",
+    "noproxy": "none",
+    "private": "*.*",
+    "auth": "",
+    "workspace": "off"
+  },
+  "frontmatter": {
+    "date": [
+      "date",
+      "publishdate",
+      "pubdate",
+      "published",
+      "lastmod",
+      "modified"
+    ],
+    "lastmod": [
+      ":git",
+      "lastmod",
+      "modified",
+      "date",
+      "publishdate",
+      "pubdate",
+      "published"
+    ],
+    "publishdate": [
+      "publishdate",
+      "pubdate",
+      "published",
+      "date"
+    ],
+    "expirydate": [
+      "expirydate",
+      "unpublishdate"
+    ]
+  },
+  "minify": {
+    "minifyoutput": false,
+    "disablehtml": false,
+    "disablecss": false,
+    "disablejs": false,
+    "disablejson": false,
+    "disablesvg": false,
+    "disablexml": false,
+    "tdewolff": {
+      "html": {
+        "keepcomments": false,
+        "keepconditionalcomments": false,
+        "keepspecialcomments": true,
+        "keepdefaultattrvals": true,
+        "keepdocumenttags": true,
+        "keependtags": true,
+        "keepquotes": false,
+        "keepwhitespace": false,
+        "templatedelims": [
+          "",
+          ""
+        ]
+      },
+      "css": {
+        "precision": 0,
+        "inline": false,
+        "version": 0
+      },
+      "js": {
+        "precision": 0,
+        "keepvarnames": false,
+        "version": 2022
+      },
+      "json": {
+        "precision": 0,
+        "keepnumbers": false
+      },
+      "svg": {
+        "keepcomments": false,
+        "precision": 0,
+        "keepnamespaces": [
+          "",
+          "x-bind"
+        ]
+      },
+      "xml": {
+        "keepwhitespace": false
+      }
+    }
+  },
+  "permalinks": null,
+  "taxonomies": {
+    "category": "categories",
+    "tag": "tags"
+  },
+  "sitemap": {
+    "changefreq": "",
+    "priority": -1,
+    "filename": "sitemap.xml",
+    "disable": false
+  },
+  "related": {
+    "threshold": 80,
+    "includenewer": false,
+    "tolower": false,
+    "indices": [
+      {
+        "name": "keywords",
+        "type": "basic",
+        "applyfilter": false,
+        "pattern": "",
+        "weight": 100,
+        "cardinalitythreshold": 0,
+        "tolower": false,
+        "tokenize": false,
+        "mintokenlength": 0
+      },
+      {
+        "name": "date",
+        "type": "basic",
+        "applyfilter": false,
+        "pattern": "",
+        "weight": 10,
+        "cardinalitythreshold": 0,
+        "tolower": false,
+        "tokenize": false,
+        "mintokenlength": 0
+      },
+      {
+        "name": "tags",
+        "type": "basic",
+        "applyfilter": false,
+        "pattern": "",
+        "weight": 80,
+        "cardinalitythreshold": 0,
+        "tolower": false,
+        "tokenize": false,
+        "mintokenlength": 0
+      }
+    ]
+  },
+  "server": {
+    "headers": null,
+    "redirects": [
+      {
+        "from": "/**",
+        "fromre": "",
+        "to": "/404.html",
+        "fromheaders": null,
+        "status": 404,
+        "force": false
+      }
+    ]
+  },
+  "pagination": {
+    "pagersize": 10,
+    "path": "page",
+    "disablealiases": false
+  },
+  "page": {
+    "nextprevsortorder": "desc",
+    "nextprevinsectionsortorder": "desc"
+  },
+  "privacy": {
+    "disqus": {
+      "disable": false
+    },
+    "googleanalytics": {
+      "disable": false,
+      "respectdonottrack": true
+    },
+    "instagram": {
+      "disable": false,
+      "simple": false
+    },
+    "vimeo": {
+      "disable": false,
+      "enablednt": false,
+      "simple": false
+    },
+    "youtube": {
+      "disable": false,
+      "privacyenhanced": false
+    },
+    "x": {
+      "disable": false,
+      "enablednt": false,
+      "simple": false
+    }
+  },
+  "security": {
+    "exec": {
+      "allow": [
+        "^(dart-)?sass$",
+        "^go$",
+        "^git$",
+        "^node$",
+        "^postcss$"
+      ],
+      "osenv": [
+        "(?i)^((HTTPS?|NO)_PROXY|PATH(EXT)?|APPDATA|TE?MP|TERM|GO\\w+|(XDG_CONFIG_)?HOME|USERPROFILE|SSH_AUTH_SOCK|DISPLAY|LANG|SYSTEMDRIVE|PROGRAMDATA)$"
+      ]
+    },
+    "funcs": {
+      "getenv": [
+        "^HUGO_",
+        "^CI$"
+      ]
+    },
+    "http": {
+      "urls": [
+        "(?i)^https?://[a-z0-9]",
+        "! (?i)^https?://\\d+\\.",
+        "! (?i)localhost",
+        "! (?i)^https?://[^/?#]*@"
+      ],
+      "proxyfromenvironment": false,
+      "methods": [
+        "(?i)GET|POST"
+      ],
+      "mediatypes": null
+    },
+    "node": {
+      "permissions": {
+        "disable": false,
+        "allowread": [
+          "."
+        ],
+        "allowwrite": [],
+        "allowaddons": [
+          "tailwindcss"
+        ],
+        "allowworker": [
+          "tailwindcss"
+        ],
+        "allowchildprocess": [
+          "tailwindcss"
+        ]
+      }
+    },
+    "allowcontent": [
+      "! ^text/html$",
+      "! ^text/org$"
+    ],
+    "enableinlineshortcodes": false
+  },
+  "services": {
+    "disqus": {
+      "shortname": ""
+    },
+    "googleanalytics": {
+      "id": ""
+    },
+    "x": {
+      "disableinlinecss": false
+    },
+    "rss": {
+      "limit": -1
+    }
+  },
+  "params": {
+    "comments": {
+      "enable": false,
+      "giscus": {
+        "emitmetadata": 0,
+        "inputposition": "top",
+        "loading": "lazy",
+        "mapping": "pathname",
+        "reactionsenabled": 1,
+        "strict": 0,
+        "theme": "auto"
+      },
+      "type": "giscus"
+    },
+    "copyright": {
+      "authors": "Project contributors",
+      "from_year": 2026
+    },
+    "description": "Documentation, updates, and guides for your project.",
+    "drawio": {
+      "enable": false
+    },
+    "footer_center_info": "",
+    "github_branch": "main",
+    "highlight_classes": true,
+    "map": {
+      "attribution": "",
+      "attribution_url": "",
+      "dark_tiles": "",
+      "enable": false,
+      "loading": "lazy",
+      "max_zoom": 19,
+      "subdomains": "",
+      "tiles": ""
+    },
+    "markmap": false,
+    "offline_search": true,
+    "offline_search_index": "content",
+    "offline_search_max_results": 10,
+    "offline_search_on_serve": true,
+    "offline_search_summary_length": 70,
+    "page_width": "normal",
+    "plantuml": {
+      "enable": false
+    },
+    "print": {
+      "section_break_wordcount": 50,
+      "toc": true
+    },
+    "reading_width": "normal",
+    "time_format_blog": "2006-01-02",
+    "time_format_default": "2006-01-02",
+    "ui": {
+      "annotation": true,
+      "backlinks": true,
+      "blog_gallery": {
+        "mode": "wall",
+        "size": 240
+      },
+      "blog_index": "cards",
+      "blog_index_columns": 3,
+      "blog_index_size": 12,
+      "blog_index_toggle": false,
+      "blog_section": "blog",
+      "book_draft_banner": false,
+      "code_copy": true,
+      "compare": false,
+      "dark_mode": true,
+      "docs_section": "docs",
+      "docs_sidebar_root": "section",
+      "expo": {
+        "images": "images/*",
+        "mode": "wall",
+        "size": 240
+      },
+      "featured_image": "none",
+      "feedback": {
+        "enable": false,
+        "reasons": true
+      },
+      "footer_style": "fat",
+      "image_zoom": false,
+      "keyboard_nav": true,
+      "landing_search": true,
+      "lastmod_commit": "subject",
+      "navbar_autohide": false,
+      "navbar_enabled": true,
+      "page_context_menu": {
+        "assistant_links": false,
+        "enable": true,
+        "links": []
+      },
+      "pager_types": [
+        "docs",
+        "book",
+        "blog"
+      ],
+      "preset": "paper",
+      "preset_menu": [
+        "paper",
+        "slate",
+        "ink",
+        "terminal"
+      ],
+      "reading_time": false,
+      "rich_copy": true,
+      "scroll_spy": false,
+      "section_index": "cards",
+      "section_index_columns": 2,
+      "share": [],
+      "shell_types": [
+        "docs",
+        "book",
+        "blog",
+        "swagger",
+        "expo"
+      ],
+      "sidebar_cache_limit": 500,
+      "sidebar_expand_levels": 2,
+      "sidebar_headings": false,
+      "sidebar_icon_policy": "groups",
+      "sidebar_item_overflow": "ellipsis",
+      "sidebar_menu_compact": true,
+      "sidebar_menu_foldable": true,
+      "sidebar_menu_truncate": 2000,
+      "sidebar_root_enabled": true,
+      "sidebar_root_menu": true,
+      "sidebar_width_max": 480,
+      "sidebar_width_min": 220,
+      "theme_color": "",
+      "theme_color_dark": "",
+      "toc_style": "fixed",
+      "toc_taxonomies": true,
+      "translation_notice": false,
+      "typography": "technical"
+    },
+    "video_embeds": []
+  },
+  "uglyurls": {}
+}

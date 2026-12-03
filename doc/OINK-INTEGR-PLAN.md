@@ -1,0 +1,925 @@
+# OINK integration implementation plan: chapter-2 assembly
+
+**Status:** P0 qualified for the explicit local-replacement context in section 7.
+P1 is implemented and checked as recorded in section 8. P2–P6 have not started.
+
+**Date:** 2026-12-03.
+
+**Design basis:** [OINK-INTEGRATION.md](OINK-INTEGRATION.md), especially sections
+9.6–9.7 (inspection/planning), 10 (chapter-2 templates), and 11.3–11.4
+(assembly/CLI). That document remains the detailed design discussion; this plan
+orders the work and defines when the first milestone is complete.
+
+P0 has experimental evidence from disposable fixtures; P1 now supplies the
+adapter foundation. The retained P0 prototype listings remain documentation,
+not an installed integration package. P2–P6 remain future work.
+Neither Hugo nor the original example site was changed.
+
+## 1. Milestone and scope
+
+An author can configure the English `starter-book` publication, select the
+`chapter-2` proof, inspect the Hugo setup, verify and apply an external overlay,
+and run `tyse-hugo assemble`. The result is a validated, retained HTML/manifest/
+resource package containing **Understand the Structure**, authored chapter 2.
+It omits the book root's body and the other chapter bodies, and includes exactly
+one generated contents entry.
+
+The milestone is an assembled document. PDF output, pagination, typesetter
+invocation, and preview are deferred. `book-a5` remains requested metadata;
+its existence, fonts, and layout behavior are not acceptance claims.
+
+### Starting point
+
+At the start of P0 this checkout contained only a README and design documents.
+P1 has since added the Go module and the `contract`, `project`, and `workspace`
+internal packages; the other package names below remain proposals, and no
+integration assets are installed. P0 exercised Hugo `v0.170.1+withdeploy` against a private copy of the
+cached OINK `v1.7.0` source, selected through an explicit local replacement.
+The declared module-resolution path is not yet qualified: the site's Go
+`1.27.4` requirement exceeds the installed Go `1.25.6`. Section 7 records the
+tested context and this limitation separately.
+
+The reference site is:
+
+```text
+/Users/npi/Documents/privat/Sprache/Blog/TySE/tyse-docs
+```
+
+Its English chapter source is `content/book/02-structure.md`, logical path
+`/book/02-structure`, authored number `2`, weight `20`. It contains prose, a
+directory-listing code block, and headings with IDs `map`, `navigation`, and
+`translations`. The book root contains a `book-toc` shortcode, which matters
+for the full-book control described below.
+
+### Supported first slice
+
+| Area | Milestone boundary |
+| --- | --- |
+| Authoring | Existing Markdown and front matter; Hugo performs content interpretation |
+| Site | The example's single enabled English language, explicit `hugo.yaml` invocation, and qualified OINK source/context; P0 qualifies an explicit local replacement, not ordinary module resolution |
+| Adapter settings | One YAML file, named publications/proofs, one active desired proof, explicit process-environment overrides |
+| Selection | `include` and `all`, canonical book order, explicit root-body policy, authored chapter numbers |
+| Integration | Dedicated home outputs `tyse` and `tysemanifest`, external templates/styles, preserved website outputs and mounts |
+| Configuration preservation | Active defaults and explicit project mounts with demonstrable ownership; preserve full records and imported-module ownership |
+| Assembly | Finite Hugo process, fresh disk destination, strict manifest/HTML checks, captured local resources |
+| CLI | Configuration, inspection, plan/show/apply, assembly, status, and text/JSON results from design section 11.4 |
+
+The full book and a two-chapter selection are mandatory controls for selection
+and stale-output handling, not commitments to arbitrary documentation/blog
+assembly. The control includes root-body and `book-toc` behavior. Additional
+enabled languages, complex config-directory composition, legacy-directory
+conversion, arbitrary collections, and unsupported mount arrangements can
+produce explicit unsupported results in this milestone.
+
+The resource profile must cover the static HTML/CSS emitted by the supplied
+package, local CSS imports/URLs, ordinary local raster images, and CSS font-file
+URLs captured as bytes. Embedded data, responsive-image syntax, SVG, or dynamic
+features can be excluded initially only if they are detected and rejected when
+encountered. Missing dependency coverage must never become silent success.
+
+### Constraints throughout implementation
+
+- Use unmodified Hugo as an external executable; do not import its internal
+  configuration/build machinery or patch its source.
+- Keep generated artifacts external to the authored site. Do not swap Markdown,
+  front matter, layouts, styles, or the site's ordinary configuration.
+- Run exploratory builds and mutation tests on disposable fixtures/copies of
+  the site. Keep the original `tyse-docs` inputs and existing user edits intact.
+  Account for Hugo cache, lock, and dependency-file writes in the test setup.
+- Do not require changes in `khipu`, `opentype`, `docrender`, `typography`,
+  `pagelayout`, `w3c-dom`, or `css-box-layout` to complete this milestone.
+- Do not add a watcher, server, TUI, page-range extraction, automatic dependency
+  updater, or renderer-ready record. `current-assembly.json` has assembly scope.
+
+## 2. Module and package boundaries
+
+Implement this as **one Go module, `hugo-adapter`**, with a thin CLI and internal
+operations. The following are responsibility boundaries, not instructions to
+create a separate module or framework for every row. Related internals may
+start together where that keeps the implementation simpler.
+
+| Proposed location | Responsibility | Boundary |
+| --- | --- | --- |
+| `cmd/tyse-hugo` | Parse arguments; render text/JSON, progress, and exit statuses | Calls application operations; contains no merge, selection, or validation algorithm |
+| `internal/app` | Configure/inspect/plan/apply/assemble/status use cases and state transitions | Coordinates services; owns neither Hugo semantics nor HTML rendering |
+| `internal/project` | Load/edit adapter YAML, resolve publication/profile settings, track desired state | Edits adapter-owned settings only; does not parse Markdown or activate plans |
+| `internal/contract` | Shared IDs, normalized proof request, assembly-manifest schema, validation-profile identifiers, diagnostics | Keep small and versioned; no process or filesystem behavior |
+| `internal/hugo` | Executable capability checks, invocation context, supervised process execution, source inventory, config/mount probes, `InspectionSnapshot` | Sole caller of the Hugo executable; resolves effective values through Hugo, not a second merge implementation |
+| `internal/integration` | Local package descriptor, file inventory/digests, compatibility, output names, locator, and resource-profile requirements | Supplies package facts; does not install/update themes or change site files |
+| `internal/plan` | `OverlayPlan`, exact overlay serialization, intended differences, candidate verification, applicability checks | Uses inspection evidence and package metadata; does not build HTML or regenerate a plan during application |
+| `internal/assembly` | Launch from a plan, manifest/DOM validation, `AssemblyResult`, and promotion eligibility | Consumes Hugo output; does not lay out pages or reinterpret source Markdown |
+| `internal/resources` | Publication URL mapping, dependency discovery, capture, and inventory | No implicit network fetch or font/layout selection; unsupported coverage is explicit |
+| `internal/workspace` | Managed paths, generations, immutable artifacts, atomic references, and locking primitives | Enforces storage/ownership mechanics; callers decide request freshness and eligibility |
+| `integration/oink/` | Hugo templates/partials and minimal static assembly stylesheet, with package metadata | Executes inside Hugo; namespaces selection logic and preserves ordinary theme behavior |
+
+The CLI calls Go operations directly, never its own subcommands through a shell.
+`internal/app` coordinates `project`, `hugo`, `plan`, and `assembly`; planning
+uses Hugo probes, while assembly uses the same process runner and the resource
+collector. Lower-level packages must not import `app` or `cmd`.
+
+Keep `InspectionSnapshot`, `OverlayPlan`, and `AssemblyResult` owned by their
+respective stages. Shared request/manifest contracts connect them; avoid one
+mutable global “project state” object passed through every phase. Start with
+internal APIs, preserving the option of a small public facade after the
+operation boundaries have been exercised by the CLI.
+
+Hugo owns page discovery, eligibility, navigation order, shortcodes, and source
+rendering. The adapter verifies its reported selection and emitted artifacts.
+TySE will later consume HTML/CSS/resources across that artifact boundary; it
+should not need Hugo-specific configuration types.
+
+Existing HTML/CSS parsing code in sibling modules may be evaluated for reuse in
+Phase 0. Reuse only if it can support static validation without pulling in the
+typesetter, font system, or pagination. Parser reuse is an implementation choice,
+not a requirement to redesign those modules.
+
+## 3. Phase order and gates
+
+| Phase | Deliverable | Prerequisite | Exit gate |
+| --- | --- | --- | --- |
+| P0 | Qualified Hugo/OINK contract and disposable fixtures | Existing design | Risky integration assumptions demonstrated or revised explicitly |
+| P1 | Go foundation, adapter settings, contracts, workspace primitives | P0 decisions | Desired requests resolve deterministically and save safely |
+| P2 | Hugo runner and configuration inspection | P1 | Resolved values, provenance limits, and context are inspectable |
+| P3 | External OINK assembly package | P0–P2 | Real Hugo emits correct chapter-2 and control assemblies |
+| P4 | Overlay planning, candidate verification, application | P1–P3 | Exact verified artifacts can be applied without site edits |
+| P5 | One-shot validation and retained assembly package | P2–P4 | Only a current validated generation can be promoted |
+| P6 | Complete CLI and milestone acceptance run | P1–P5 | Author workflow passes the acceptance matrix below |
+
+**P0 is complete within the qualified context in section 7; P1 is complete
+within the implementation scope in section 8; P2–P6 are not started.** Their
+gates describe evidence still required. A failed gate remains
+incomplete; later conveniences must not hide that failure. P0's experimental
+builds do not satisfy the production implementation gates in later phases.
+
+### P0 — Qualify the integration before building the coordinator
+
+**Outcome:** Qualified with the scope revision and evidence in section 7.
+
+**Work and deliverables:**
+
+- Record the actual Hugo executable/version, selected OINK version/location,
+  environment, module replacement policy, and supported command options.
+- Create disposable fixtures from the sample's relevant config and English
+  book, retaining language declarations and the root's authored contents list.
+  Keep an identified copy of the complete sample site for final regression.
+- Probe config and mount output shapes, zero-valued settings, language views,
+  and command/build option equivalence. Capture real probe fixtures for P2.
+- Exercise external mounts and dedicated home outputs with minimal temporary
+  templates. Verify template lookup and the manifest/HTML locator, including
+  publication URL-to-file mapping.
+- Demonstrate a print rendering context that keeps normal OINK output intact.
+  Choose one owner for fragment/ID normalization: an adapter Hugo helper or a
+  defined DOM-processing stage. Record how HTML and manifest stay consistent.
+- Select the required parsers and first resource-validation profile. Confirm
+  the main milestone needs no typesetter dependency.
+
+**Acceptance:**
+
+1. A recorded finite Hugo invocation produces the intended dedicated HTML and
+   JSON routes from external templates without editing the original site/theme.
+2. The chapter's prose, explicit heading IDs, and code block can be rendered in
+   the intended context; normal website rendering is still available.
+3. Default/custom project mount preservation and imported ownership can be
+   observed through the supported probes. Unavailable provenance is identified.
+4. No unimplemented helper such as `normalize-fragment` is treated as an
+   existing Hugo facility. The normalization choice, package requirements,
+   schema/locator, probe decoder shape, and process-environment policy are
+   recorded before P1/P3 depend on them.
+
+If the proposed templates or markup scope fail, revise that specific contract
+and its fixtures. Do not solve the failure by patching Hugo or changing the
+author's content. The probe artifacts are qualification evidence, not the
+finished planner or validator.
+
+### P1 — Establish settings, contracts, and managed storage
+
+**Outcome:** Implemented; see section 8 for contracts, acceptance evidence,
+storage guarantees, and the boundary with P2–P6.
+
+**Work and deliverables:**
+
+- Initialize the Go module and minimal build/test entry points; add no renderer
+  dependencies. Establish the package boundaries needed by the first operations.
+- Define versioned settings and normalized request/manifest contracts, including
+  `resolution.eligible_paths`, source identity, anchors, and explicit `all` mode.
+  Include the member's Hugo-derived `source_url` for normalization; this is a
+  P0 contract revision, not a URL to infer from its Markdown filename.
+- Implement publication/proof resolution and typed configuration edits. Keep
+  profile creation/editing separate from selecting the active proof.
+- Distinguish settings-file revision, resolved request/configuration revision,
+  inspection identity, plan identity, and build generation. Prevent self-hashing
+  revisions and exclude observation timestamps from semantic identity.
+- Establish managed path ownership, write-once artifacts, atomic settings saves,
+  and reference-update primitives. These do not yet publish a valid assembly.
+
+**Acceptance:**
+
+1. The chapter-2 settings resolve to English `/book/02-structure`, root body
+   omitted, contents enabled, authored numbering, and the declared policies.
+2. Repeated include options replace the selection; `all` removes stale includes;
+   root-content inheritance and environment set/unset/inherit are unambiguous.
+3. Invalid/duplicate selections, incompatible schema, and concurrent edit
+   conflicts leave the prior settings intact. Hand edits and CLI edits use the
+   same validation rules.
+4. Editing an unrelated unused proof does not change the resolved active
+   request; changing a relevant publication/profile/context input does.
+5. Managed storage refuses unowned destinations and supports failure without
+   replacing a previously valid reference.
+
+### P2 — Inspect Hugo through a supervised external process
+
+**Work and deliverables:**
+
+- Implement explicit argument-vector launches, bounded stdout/stderr handling,
+  cancellation/timeouts, and waiting for writers to terminate. Preserve Hugo's
+  own lock behavior and record underlying process results.
+- Implement source inventory and a separate effective view using the qualified
+  config/mount probes. Preserve raw evidence, zero/missing distinctions, unknown
+  fields, array order, language scope, and project/imported mount ownership.
+  Decode mount output as a stream of JSON objects. Its records omit options
+  such as `files` and `disableWatch`; join them with source/full-config evidence.
+  Recognize removed mount fields even when a config probe exits successfully.
+- Capture invocation context and environment identity; distinguish the sample's
+  declared OINK dependency from its local-development replacement.
+- Implement snapshot freshness/capability reporting and deliberate source-only
+  inspection. Redact private values in report exports.
+
+**Acceptance:**
+
+1. On the qualified fixture, inspection reports English enabled, the four
+   existing home outputs, resolved OINK identity, and the relevant mount facts
+   without inventing edit provenance.
+2. Source-only inspection works without launching Hugo and cannot be mistaken
+   for effective resolution or a plannable snapshot.
+3. Environment/module replacement changes and input changes between probes are
+   detected; unsupported semantic flags or probe shapes are not silently ignored.
+4. Missing dependencies yield useful partial evidence; inspection performs no
+   automatic repair/update of the original site's dependencies.
+5. Failure, timeout, and cancellation retain useful diagnostics and do not leave
+   an operation falsely marked successful.
+
+### P3 — Supply the external OINK assembly package
+
+**Work and deliverables:**
+
+- Supply the dedicated HTML/manifest templates, shared selection resolver,
+  contents/member rendering, chosen normalization mechanism, and minimal CSS.
+  Use the qualified named scope and explicit code-block/`book-toc` dispatch.
+  Record upstream alias file mounts, ownership, and source digests as package
+  requirements; ordinary output must delegate to the resolved OINK originals.
+- Add a local package descriptor with version/schema, inventory/digests,
+  compatibility, claimed virtual paths, locator, and validation profile.
+  Distribution starts as an explicit local directory, not an automatic download.
+- Obtain canonical eligible members from Hugo/OINK, excluding the root from
+  `eligible_paths`; filter selections in canonical order and handle root content
+  separately. Emit request and resolution evidence in the manifest.
+- Preserve source context, authored numbering, stable anchors, code text, and
+  selection-aware contents. Handle the root's `book-toc` in the all-content
+  control without adding a duplicate or unfiltered contents list.
+
+**Acceptance:**
+
+1. A real Hugo fixture build emits one chapter-2 member and one contents link,
+   title `Understand the Structure`, number `2`, and no root/other chapter body.
+2. The three chapter headings survive; IDs/local links follow the chosen
+   deterministic namespacing contract, while code text is preserved literally.
+3. The manifest contains the canonical four-chapter eligible sequence, the
+   exact request, and only the selected member. HTML and JSON use the same
+   deterministic resolver contract.
+4. The full-book control emits the root and all four chapters in canonical
+   order with consistent contents; the two-chapter control retains numbers 2/3.
+5. Missing/ineligible selections fail explicitly. Ordinary website membership
+   and navigation remain unchanged; the shared OINK navigation partial is not
+   globally replaced with a filtered version.
+
+P3 proves generated artifacts against fixtures. It does not yet claim the
+production adapter has validated, captured, or published an assembly result.
+
+If P0 chooses a DOM normalization pass, P3 must exercise that same pass and
+distinguish raw Hugo output from normalized HTML. Integrate it into P5 before
+validation/capture; do not describe an external transformation as a built-in
+Hugo template function or create a second normalization implementation.
+
+### P4 — Plan, verify, and apply exact external artifacts
+
+**Work and deliverables:**
+
+- Construct a plan from the base snapshot, resolved proof, package descriptor,
+  and ownership state. Reinspect without a known prior managed overlay rather
+  than reverse-engineering the base from already augmented effective settings.
+- Generate only the complete request, two format definitions, composed home
+  output list, and preserved-plus-added project mounts. Store exact bytes,
+  intended differences, preconditions, locator/profile, and launch specification.
+- Stage the immutable candidate outside the site and ask Hugo for its effective
+  settings/mounts. Compare against specific expected changes and preservation
+  conditions, including active language and module identity.
+- Apply by checking freshness and atomically selecting the verified plan's
+  artifact reference. Preserve separate draft/blocked/verified/stale and
+  applied/unapplied state.
+
+**Acceptance:**
+
+1. The candidate's normalized request equals the chapter-2 request. Home outputs
+   retain `HTML`, `RSS`, `markdown`, `LLMS` in order and add the two managed
+   formats once. Other kinds/definitions retain their effective behavior.
+2. Defaults required by the added mounts survive, explicit project mount records
+   retain all options/order, and imported mounts are not promoted to project
+   ownership. The original theme selection remains unchanged.
+3. Candidate probes confirm the intended values; an environment/config-scope
+   override, unowned name/path collision, or insufficient provenance blocks
+   application without altering the conflicting input.
+4. Repetition adds no duplicate outputs/mounts. A changed base incorporates
+   legitimate user additions; changing `include` to `all` leaves no stale
+   selection keys.
+5. Apply consumes the verified bytes and explicit plan ID. Changed relevant settings,
+   package contents, staged artifacts, or active-plan preconditions make the
+   plan stale; failed/stale application preserves the previous active reference.
+   Reapplying the same still-valid plan succeeds without changing its artifacts.
+
+### P5 — Run, validate, capture, and publish one assembly
+
+**Work and deliverables:**
+
+- Bind a verified plan to a unique launch/generation and empty private disk
+  destination, using the P2 runner. Do not patch runtime IDs into the overlay or
+  alter content policy during launch.
+- Locate the expected manifest by the supported package contract. Strictly
+  validate schema, exact request, eligible catalog, selected sequence, root
+  policy, and member metadata. Do not search for an arbitrary fallback file.
+- Run the chosen DOM normalization before final DOM/resource validation, checking
+  member source URLs against the manifest. Retain raw/final hashes and the
+  normalization-profile version; final HTML is a derived artifact.
+- Validate the emitted/normalized DOM: envelope and identity markers, member
+  wrappers, headings/numbers, contents links, unique IDs, local fragments, and
+  declared styles. Keep actual source rendering checks in integration fixtures.
+- Resolve the declared static resource graph with correct HTML/CSS URL bases;
+  capture/hash exact bytes, preserve publication-relative paths, and validate
+  the copies. Compare untransformed package CSS with its expected digest.
+- Finalize a generation package, inventory, and `AssemblyResult`. Promote via
+  an atomic `current-assembly.json` reference only after validation and a
+  serialized current-request check. Record source-consistency limitations and
+  deferred typesetter checks explicitly.
+
+**Acceptance:**
+
+1. A real chapter-2 build yields the package described in section 4 below, with
+   correct HTML/manifest agreement and an inventory covering its dependencies.
+2. A zero Hugo exit with a missing/malformed manifest, wrong request, extra
+   chapter, bad anchor/contents link, or missing stylesheet fails validation.
+3. Nested CSS URLs and local resource fixtures resolve to this output's bytes;
+   missing files, root escapes, mismatched package CSS, and unsupported required
+   dependencies fail. Hyperlinks are not fetched as rendering resources.
+4. Captured bytes remain valid after raw-output changes/removal. No accepted
+   package depends on mutable hard links/symlinks or guessed source-file copies.
+5. A failed, cancelled, timed-out, or invalidated run cannot publish a success.
+   A validated superseded run cannot replace newer requested work, even if the
+   newer run failed. The previous good result retains its original identity.
+6. Bound configuration/package drift invalidates the run. Observed content
+   changes prevent promotion; the result never claims an atomic source snapshot
+   when it only observed live inputs.
+
+### P6 — Complete the CLI and run milestone acceptance
+
+**Work and deliverables:**
+
+- Expose the operations through the commands in design section 11.4, including
+  `configure site/publication/proof/use/show`, `inspect`, `hugo plan`,
+  `hugo plan show PLAN_ID`, `hugo apply PLAN_ID`, `assemble`, and `status`.
+- Implement explicit adapter-file selection/path rules, context options,
+  source-only inspection, complete plan review, and matching-plan requirements.
+- Provide concise text, versioned JSON on stdout, diagnostics/progress on
+  stderr, and the proposed command/child-process status distinction.
+- Provide a reproducible fixture/demo procedure and retained acceptance report
+  recording toolchain, package digest, commands, result IDs, and check outcomes.
+
+**Acceptance:**
+
+1. From an external workspace, the documented first-use commands configure the
+   proof, inspect, return a verified plan ID, apply it, and assemble chapter 2.
+   No manual overlay edits or hidden setup steps are needed once dependencies
+   and the local package are available.
+2. Selecting another proof without applying its plan makes bare `assemble`
+   fail before Hugo starts. `status` explains desired versus applied versus
+   last validated result, without claiming cached evidence proves freshness.
+3. Apply requires a specific verified ID and no extra confirmation dialog;
+   planning never implicitly applies/builds. Configuring a proof does not select
+   it unless requested, and configuring a selection never changes authored files.
+4. Text and JSON describe the same outcome. Hugo logs cannot corrupt JSON;
+   failures preserve phase/diagnostic evidence and underlying Hugo exit status.
+   Zero assembly status means validated; the promotion field distinguishes a
+   current result from a superseded one.
+5. All milestone acceptance criteria and failure controls below pass with the
+   qualified real Hugo/OINK combination, not only mocked process output.
+
+An early diagnostic CLI may be introduced during P2/P4 to exercise operations.
+That does not move semantic logic into command handlers or satisfy P6 before
+the complete author workflow and failure cases pass.
+
+## 4. Final artifact and acceptance criteria
+
+The expected retained package uses the locator qualified in P0:
+
+```text
+<workDir>/assemblies/<generation>/
+    publication/
+        _tyse/document.html
+        _tyse/manifest.json
+        tyse/print.css
+        ...required local dependencies...
+    inventory.json
+    result.json
+<workDir>/state/current-assembly.json
+```
+
+Launch records/logs/raw Hugo output remain separately available for diagnosis.
+They may contain ordinary website pages and unselected chapters; the selected
+assembly package is defined by its manifest and resource graph. Do not confuse
+the contents of Hugo's whole destination with publication membership.
+
+| ID | Required outcome | Evidence / principal phase |
+| --- | --- | --- |
+| A01 | The saved request selects `starter-book`, English, only `/book/02-structure`, omits root body, and retains authored numbering | Resolved settings and request tests; P1/P6 |
+| A02 | Effective settings and module/mount ownership match the recorded invocation; unknown provenance is not invented | Real probe fixtures and snapshot report; P0/P2 |
+| A03 | Exact candidate bytes take effect while original website outputs, primary output order, languages, and required mounts are preserved | Base/candidate effective comparison and ownership checks; P4 |
+| A04 | Manifest request/revision match the plan; canonical eligible paths filter to exactly one selected member | Manifest validation and known book fixture; P3/P5 |
+| A05 | HTML contains one member, one contents entry, title `Understand the Structure`, and number 2; root and other chapter bodies are absent | DOM checks; P3/P5 |
+| A06 | Prose, directory code block, and the `map`, `navigation`, `translations` headings survive; IDs/local links follow the declared normalization | Content/rendering fixture assertions; P0/P3/P6 |
+| A07 | Full book → chapter 2 → chapters 2/3 → chapter 2 produces correct membership/order/numbering without stale files or duplicate contents | Sequential real-Hugo regression; P3–P6 |
+| A08 | Required CSS/resources resolve through the publication mapping and are captured with verified bytes; missing/unsupported requirements fail | Resource graph fixtures and package inventory; P5 |
+| A09 | Failed, partial, cancelled, stale, and superseded work never replaces the current validated result | Process and state-transition failure controls; P2/P4/P5 |
+| A10 | The CLI demonstrates distinct saved, verified, applied, and assembled states, with consistent text/JSON outcomes | Author workflow and machine-output tests; P6 |
+| A11 | Finalized copies are independent of later raw-output mutation and retain enough identity/diagnostics to explain what produced them | Inventory recheck and raw-output removal/mutation test; P5/P6 |
+| A12 | Hugo/theme source and original `tyse-docs` authored inputs are unchanged; no typesetter dependency or PDF-ready claim is introduced | Original-input comparison, dependency/artifact review, and explicit deferred checks; all phases |
+
+“All tests pass” is not a substitute for this evidence: each criterion needs a
+recorded fixture/check or review outcome. Unimplemented functionality must be
+reported as unavailable, not represented by a success-shaped placeholder.
+
+## 5. Validation strategy
+
+### Fixtures and levels
+
+- **Request/configuration fixtures:** small explicit cases for inheritance,
+  include/all transitions, environment overrides, and edit conflicts.
+- **Real probe fixtures:** output captured from the qualified Hugo version,
+  preserving language/default/mount distinctions; use these for decoder tests.
+- **Process failure helpers:** controlled executables for cancellation, timeout,
+  nonzero exit after writes, and mixed stdout/stderr. These test supervision,
+  not Hugo semantics.
+- **Minimal Hugo/OINK site:** the relevant book/config, disabled language peers,
+  and controlled resources; mutate copies for missing/no-print members,
+  collisions, config drift, and unsupported cases.
+- **Complete example-site copy:** final before/after website and CLI regression
+  with the real theme. Record source/config/package identities so the result is
+  reproducible within the stated live-source limitations.
+
+Use fast Go tests for pure rules, decoding, validation, and state transitions,
+plus a separately identifiable real-Hugo integration suite. Establish the exact
+test entry points during P1. CI/test setup should state its dependency/cache
+requirements and fail clearly when qualification is unavailable; a skipped
+real-Hugo suite cannot count as completed milestone acceptance.
+
+Assertions should test behavior and evidence, not internal struct layouts or
+unimportant serialized whitespace. Compare stable website content/navigation
+under the same context and clock policy; document any volatile fields excluded
+from comparison. Do not mask meaningful website changes as normalization.
+
+### Required failure controls
+
+| Injected condition | Required observation |
+| --- | --- |
+| Unknown, duplicate, or excluded selected member | Clear failure; no empty/partial success |
+| Overlay overridden or namespace/path already owned elsewhere | Blocked plan with intended/actual evidence; no silent takeover |
+| Config, package, request, or staged bytes change after verification | Stale/ineligible plan or invalidated run; replan required |
+| Hugo fails after writing a plausible manifest | No accepted assembly regardless of file appearance |
+| Manifest/HTML disagree on request, order, counts, contents, or IDs | Validation failure linked to the affected field/member |
+| CSS/image/font URL missing, outside allowed roots, or unsupported | Closure failure; no network/source-file fallback |
+| Artifact finalization/state update fails | Previous active/current reference intact; partial artifacts not promoted |
+| Older run finishes after a newer request, including a failed newer run | Older result retained only under its own identity, never promoted as current |
+
+The existing design's section 14 supplies broader validation candidates. This
+milestone does not require implementing every future configuration, resource,
+multilingual, or listener case; unsupported cases must be detected honestly.
+
+## 6. Decisions to close and completion rule
+
+| Decision | Must be closed by | Required record |
+| --- | --- | --- |
+| Supported executable/theme pair, probe output shape, and invocation equivalence | P0 | Qualification evidence and explicit supported capabilities |
+| Fragment normalization owner and OINK print-context compatibility | P0 | Working probe and raw/normalized artifact contract |
+| Settings/manifest schemas, identity rules, and environment persistence policy | P1 | Versioned contracts and precise revision/freshness semantics |
+| Local package descriptor, locator, inventory, and static validation profile | P3 | Package metadata sufficient for planning and validation |
+| Effective-difference normalization and ownership/application rules | P4 | Specific allowed differences and blocking cases, with real probes |
+| Resource parser coverage, process cancellation behavior, and finalization semantics | P5 | Supported/rejected cases and demonstrated failure handling on the initial platform |
+| Final command grammar, report schemas, and reproducible acceptance entry point | P6 | User workflow and machine-readable acceptance report |
+
+No phase requires a public stable Go API, a new sibling module, or an audit of
+the whole typesetter. Full source snapshots, broader platform qualification,
+additional Hugo configurations/themes, remote-resource capture, and automatic
+package distribution can follow after the first milestone.
+
+The milestone is complete when P0–P6 exit gates and A01–A12 pass, the complete
+CLI sequence is repeatable against the qualified example-site copy, and a
+reviewer can inspect the retained chapter-2 artifact and its evidence. A raw
+Hugo build, a generated overlay, or a CLI scaffold alone does not meet that bar.
+
+## 7. P0 qualification record — 2026-12-03
+
+### 7.1 Outcome and qualified context
+
+**P0 passes for Hugo 0.170.1 and the copied OINK 1.7.0 sources selected by an
+explicit local replacement.** External templates/mounts, finite assembly,
+named markup scopes, ordinary website preservation, and an external DOM
+normalization step were demonstrated. This is permission to proceed to P1
+within those boundaries, not completion of chapter-2 milestone acceptance.
+
+| Item | Observed value |
+| --- | --- |
+| Hugo | `/opt/homebrew/bin/hugo`; `v0.170.1+withdeploy darwin/arm64`, Homebrew, build date `2026-11-17T16:38:13Z` |
+| Default Go | `/usr/local/go/bin/go`; `go1.25.6 darwin/arm64` |
+| Site declaration | `github.com/pgsty/oink v1.7.0`; site `go.mod` requires Go `1.27.4` |
+| Qualified theme selection | `HUGO_MODULE_REPLACEMENTS=github.com/pgsty/oink -> <run>/cache/modules/filecache/modules/pkg/mod/github.com/pgsty/oink@v1.7.0` |
+| Source verification | All 1,303 files in the cached module ZIP matched the copied theme files |
+| ZIP SHA-256 | `86c204b906e6065be3d764f2c84aa0415b8480b578856369dd7cc6006a2dac2f` |
+| Hugo context | Explicit `hugo.yaml`, `config` directory, `development`, English, clock `2026-12-03T12:00:00Z`, disk output |
+| Process policy | Explicit environment; workspaces disabled, Go environment-file loading disabled, automatic toolchain download disabled, module proxies disabled |
+| Disposable workspace | `/tmp/tyse-p0-qomy0ugb` (also reachable as `/private/tmp/tyse-p0-qomy0ugb`) |
+
+The first probe used the copied site and copied module cache **without** a
+replacement. It failed before effective resolution: Go 1.25.6 rejected the
+site's Go 1.27.4 requirement. No version directive was lowered and no toolchain
+was downloaded. The subsequent local-replacement context succeeded with those
+same site declarations. Hugo reports that imported module by local path with
+an empty version field; the `v1.7.0` association comes from the cached-source
+evidence, not a version returned by the module probe.
+
+**Plan revision:** support this explicit local context as the first qualified
+path. Normal module resolution remains unavailable in this environment until
+a compatible Go toolchain is installed and that path is tested separately.
+The future adapter must diagnose the mismatch; it must not silently switch to
+a replacement or edit `go.mod`. P1 must also choose the adapter's own Go
+requirement explicitly rather than inheriting the site's requirement by accident.
+
+### 7.2 Isolation and evidence
+
+Three disposable site fixtures were used:
+
+- `site-full`: the complete site, including its Git metadata, with existing
+  `public/` and the lock file excluded from the copy. Hugo generated into fresh
+  external destinations, retaining the site's Git-information setting.
+- `site-book`: a copy with Blog/Docs content removed, retaining the book and its
+  translation declarations. A fixture-only override disabled Git information
+  because this smaller fixture omitted `.git`. Draft/config-directory mutations
+  were confined to this copy.
+- `site-custom`: a full copy with explicitly mounted layouts, filtered static
+  files, and a shared figures directory. It tested preservation of existing
+  project choices and imported ownership.
+
+The original site and cached theme were only read. All Hugo working directories,
+overlays, output, cache, lock, and dependency activity belonged to the disposable
+workspace. The Go normalization probe also used a private build cache. No Make
+target or Hugo server was run; warnings remained enabled and `panicOnWarning`
+was not used.
+
+The before/after inventory matched all **438 original site files** outside
+`.git`, including the existing `public/` files and lock file. The original OINK
+cache inventory also matched. The user's preexisting `hugo.yaml` modification
+was preserved. The qualified binary's identity and inventory digests are in the
+[evidence report](qualification/p0/report.json).
+
+The [P0 evidence directory](qualification/p0/README.md) retains raw config/mount
+fixtures for P2, exact Hugo argument/environment/status records, the chapter-2
+manifest, and prototype source listings. Builds, the theme copy, compiled
+executables, and complete site copies remain outside the repository. The
+disposable workspace is useful for inspection but is not a permanent artifact
+store; the retained evidence remains available if it is removed.
+
+### 7.3 Configuration and mount findings
+
+| Probe | Result and implementation consequence |
+| --- | --- |
+| `config --lang en --format json --printZero` | One JSON object, lowercase known keys and output names. English enabled; declared Chinese/French disabled. Preserve raw values and normalize only known identifiers for comparison. |
+| Same probe without `--printZero` | `builddrafts: false` is omitted. Absence and explicit effective zero must not be conflated. Neither form establishes authorship/provenance. |
+| `config --lang zh` / `--lang xx` | Declared disabled Chinese can be inspected; unknown `xx` fails. Successful language inspection does not mean that language is enabled for output. |
+| `config mounts` | Consecutive pretty-printed JSON objects, **not an array and not one JSON object per line**. Decode until EOF, retaining grouping/order and rejecting trailing non-JSON data. |
+| Mount ownership | First object is `path: project`; the OINK object has `owner: project`, its own `dir`, and separate mounts. Do not copy imported mount records into the project list. |
+| Mount option coverage | Mount-stream records omit `files`, `disableWatch`, and richer fields that appear in full config. The stream also lacks explicit/default provenance. Source declarations plus the full config remain required. |
+| Default mounts | Preserving the conventional `layouts`/`static` entries and adding external mounts kept untouched component defaults and OINK mounts. An explicitly declared nonexistent `layouts` directory was absent from the mount stream while still present in full config. These are different views. |
+| Custom mounts | Source/target order, `disableWatch: true`, and `files: [keep.txt]` survived composition. `keep.txt` and the shared sentinel published; excluded files and the replaced project favicon did not reappear. |
+| Legacy `includeFiles` | Config and mount probes returned success, but the finite build exited 1 with a removed-setting error. That failed build nevertheless left an assembly manifest. Detect unsupported source fields and always require successful build completion. |
+| Candidate differences | Only `module`, `outputformats`, `outputs`, `params`, and the intentionally different per-probe `publishdir` changed. Existing output definitions, non-home output lists, and language settings matched. |
+| Environment overrides | Both `HUGO_PARAMS_TYSE_REQUEST_LANGUAGE` and alternate-delimiter `HUGOxPARAMSxTYSExREQUESTxPROOF_ID` overrode the overlay request. Candidate verification must check actual values. |
+| Config-directory precedence | A fixture's `config/development/params.json` overrode the appended overlay's proof ID. Appending a config file is insufficient proof of precedence. |
+| Content-policy equivalence | `HUGO_BUILDDRAFTS=true` appeared in config and included a fixture draft in the actual eligible member sequence; without it the draft was absent. |
+| Flag boundaries | `hugo config --buildDrafts` and `hugo config mounts --format json` failed as unsupported flags. The shared context must be mapped per subcommand, never copied indiscriminately. |
+
+The custom mount control was corrected **only in its fixture** from removed
+`includeFiles` to supported `files`, then both base and candidate builds passed.
+The [current module documentation](https://gohugo.io/configuration/module/#files)
+describes `files` and the deprecations. P2/P4 should report unsupported legacy
+declarations rather than silently translate them. Configuration verification
+establishes effective settings; it cannot certify that Hugo can render the site.
+
+P0 used a deliberately small, explicit environment to make these probes
+repeatable. This does not revise the production design to discard arbitrary
+inherited variables. The future inspection/build operations must share a
+captured environment with explicit set/unset policy, a private execution-state
+representation, and redacted reports. That persistence schema remains P1 work.
+
+### 7.4 External templates, output paths, and scope compatibility
+
+Both JSON and YAML overlays worked outside the site. Hugo selected standalone
+`layouts/home.tyse.html` and `layouts/home.tysemanifest.json`, rather than the
+ordinary OINK page shell. The generated artifacts were:
+
+```text
+<destination>/_tyse/document.html
+<destination>/_tyse/manifest.json
+<destination>/tyse/print.css
+```
+
+With `baseURL=https://example.org/manual/`, the manifest instead reported
+`/manual/_tyse/document.html` and `/manual/tyse/print.css`; the physical files
+stayed at the same destination-relative locations above. P5 must remove the
+qualified publication prefix when mapping local URLs to files, not prepend it
+to the destination. Normal website pages retained their ordinary URLs: the
+new formats did not become the primary page output.
+
+Rendering `(.page.Markup $scope).Render.Content` worked with scope
+`tyse:starter-book:en:p0-chapter-2`. The first unadapted rendering still emitted
+OINK's code component; choosing a scope alone did not choose print behavior.
+The scope contract follows Hugo's [Markup API](https://gohugo.io/methods/page/markup/).
+Two compatibility dispatchers were then exercised:
+
+| Template | Inside `tyse:` scope | Other scopes |
+| --- | --- | --- |
+| `_markup/render-codeblock.html` | Static escaped `pre`/`code`, using the source page's code content | Delegate to the resolved OINK original |
+| `_shortcodes/book-toc.html` | Suppress the authored list because the assembly supplies its selected contents | Delegate to the resolved OINK original |
+
+The originals were made callable through **file mounts**, for example:
+
+```yaml
+# Additional records after preserved project mounts and integration mounts.
+- source: <resolved-oink>/layouts/_markup/render-codeblock.html
+  target: layouts/_partials/tyse/upstream/render-codeblock.html
+- source: <resolved-oink>/layouts/_shortcodes/book-toc.html
+  target: layouts/_partials/tyse/upstream/book-toc.html
+```
+
+The dispatch condition was `strings.HasPrefix hugo.Context.MarkupScope "tyse:"`.
+The wrappers did not set OINK Page Store flags. Normal scopes passed the
+original context to the aliased partials. P3/P4 must inventory these intentional
+overrides and alias paths, reject project collisions, and bind the actual OINK
+source digests. This is a version-specific compatibility arrangement, not a
+generic ability to invoke whichever template was overridden.
+
+The qualified book also exercised ordinary headings, links, inline code, and
+the final chapter's tip callout. It did not qualify arbitrary OINK shortcodes,
+specialized diagram code fences, footnotes, embedded widgets, or images.
+
+### 7.5 Normalization and parser decisions
+
+**Choose a separate Go DOM pass after Hugo exits successfully.** Keep raw Hugo
+HTML for diagnosis; derive normalized HTML, then validate/capture that result.
+Do not implement general fragment rewriting with regular expressions in a
+Hugo partial or describe `normalize-fragment` as a built-in Hugo function.
+
+A temporary Go probe using `golang.org/x/net/html` **v0.49.0** parsed and
+serialized the actual single-, two-, and full-book documents. It prefixed local
+IDs with the member anchor, updated fragment references, and retained code
+text. For chapter 2 this produced, for example,
+`tyse-en-book-02-structure--map`. An additional controlled HTML fixture showed
+that two members may each have `id="map"`, selected links can become internal
+links, an omitted-page link can remain a website URL, and a relative image URL
+can resolve against the originating page. Literal `id="map"`, `href="#map"`,
+and escaped HTML inside code were unchanged.
+
+**Contract revision:** add `source_url` to each manifest member and its matching
+HTML wrapper, populated from Hugo's page URL. The prototype carried that value
+only in `data-tyse-source-url`; it must become checked manifest evidence in P1/P3
+before production normalization trusts it. Do not reconstruct source URLs from
+logical paths. Record the normalization version and raw/final hashes with the
+assembly result; request revision and member membership remain unchanged.
+
+The probe establishes feasibility, not a finished normalizer. P1 must specify
+a collision-safe member-anchor encoder; the prototype's readable slash-to-dash
+mapping is only suitable for this known flat fixture. P3/P5 still need duplicate
+ID, ID-reference attribute, malformed-structure, URL-policy, unsupported-feature,
+and transformation-validation rules.
+
+Use the direct HTML parser dependency rather than pulling in a renderer. For
+CSS discovery, `github.com/gorilla/css/scanner` **v1.0.0**, already used in the
+sibling DOM module, exposed quoted `@import` strings and literal image/font
+`url(...)` tokens in a separate probe. This selects a small lexical dependency,
+not an already implemented CSS resource collector. A temporary module wrapper
+was needed to use its pre-module cached sources via a local Go replacement;
+the library source was unchanged. No sibling Go module was modified/imported.
+
+The initial resource profile should cover static HTML, local stylesheets,
+literal CSS imports/URLs, ordinary raster-image URLs, and font URLs captured as
+bytes. P5 must supply syntax/context handling, CSS escape handling or explicit
+rejection, recursive traversal, URL containment, and copy validation. Until
+covered, `<base>`, `srcset`, SVG, `data:` resources, dynamic URL functions,
+scripts, iframes, and unsupported embedded features must fail explicitly.
+CSS tokenization alone is not closure validation; no image/font capture or
+typesetter/CSS-layout compatibility claim was made in P0.
+
+### 7.6 Measured results and remaining work
+
+The retained [report](qualification/p0/report.json) records **45 passing P0
+checks**, including expected failures. These are qualification assertions,
+not the twelve milestone acceptance criteria and not production Go tests.
+
+| Control | Observed outcome |
+| --- | --- |
+| Chapter 2 | One manifest member, authored number `2`, expected prose/code/headings, one generated contents list; no root/other chapter body |
+| Full book | Root plus four chapters in canonical order, with one assembly contents list and suppressed root shortcode list |
+| Chapters 2/3 | Canonical 2/3 order even when the requested filter listed 3 before 2; authored numbers retained |
+| Missing chapter | Hugo exited 1 with an ineligible-selection error; not a successful empty assembly |
+| Ordinary website | All 145 baseline files byte-identical across the raw/scoped chapter-2, whole-book, two-chapter, and YAML-overlay controls |
+| Reduced book fixture | All 82 existing baseline files byte-identical after enabling chapter-2 assembly |
+| Custom-mount fixture | All 146 existing baseline files byte-identical after adding assembly; filters and shared files preserved |
+| Static stylesheet | Published CSS bytes matched the external package input |
+| Original inputs | Original site and cached OINK inventories unchanged |
+
+The four P0 gates are satisfied as follows: dedicated outputs were emitted by
+real finite Hugo builds; source rendering and web/scope separation were
+demonstrated; mount ownership/preservation and probe coverage gaps were
+observed; and normalization, locator/schema changes, parser choices, and the
+qualified process context are now explicit.
+
+At the end of P0, P1–P6 remained open. P0 itself supplied no adapter CLI, settings editor,
+inspection snapshot implementation, verified-plan state machine, production
+template package, strict manifest validator, resource collector, atomic
+promotion, or PDF output. Requalify before changing Hugo/OINK versions, using
+normal module resolution, adding enabled languages, or expanding rendering
+features beyond the recorded controls.
+
+## 8. P1 implementation record — 2026-12-03
+
+### 8.1 Delivered boundaries
+
+The module is `github.com/npillmayer/hugo-adapter`, with a minimum Go version of
+**1.25.0**. Validation used Go 1.25.6 on Darwin/arm64. This is the adapter's own
+requirement; it neither changes nor satisfies the example site's Go 1.27.4
+module-resolution requirement. The sole direct third-party dependency is
+`gopkg.in/yaml.v3 v3.0.1`, pinned with checksums. No Hugo internals, sibling
+module, typesetter, DOM parser, or CSS parser is imported in P1.
+
+| Package | Implemented operations | Explicit boundary |
+| --- | --- | --- |
+| `internal/contract` | Request/manifest schema v1, selection/policy checks, `source_url`, diagnostics, typed identities, strict JSON decoding, member-anchor encoding | Checks data shape, not an actual Hugo selection, HTML document, or resource closure |
+| `internal/project` | Load/create adapter YAML; typed site/publication/proof edits; `Use`; resolve desired proof/context; environment overrides; revision-checked `Save` | Does not read Hugo config contents, execute Hugo, check chapter existence, or choose a replacement automatically |
+| `internal/workspace` | Owned workspace initialization, write-once artifact directories/inventories, reference compare-and-swap, exclusive generations, rooted file access, writer locks | Implements storage mechanics; verification, applicability, and promotion decisions remain stage/application responsibilities |
+
+The build/check entry points are standard `go build ./...`, `go test -race ./...`,
+and `go vet ./...`, documented in the repository README. No placeholder CLI or
+successful inspection/assembly operation was added. Tests use temporary
+directories and an adapter settings fixture; they do not need a Hugo executable
+or the original example site.
+
+### 8.2 Settings and identity decisions
+
+The adapter retains the combined schema-v1 YAML design. It accepts a configured
+site before any publications/proofs exist, so future `inspect` need not require
+an active proof. An active proof is required only for desired-request resolution.
+Missing settings paths are not guessed by these APIs; the CLI's eventual
+`./tyse.yaml` convenience remains P6 work.
+
+Documents are immutable snapshots. Typed edits return a new document and do not
+save or activate it implicitly. `Use` changes desired activation explicitly;
+`Save` compares the original exact-byte file revision, commits, and returns a
+document carrying the new revision. A stale caller must reload. `Parse`/`New`
+have an absent-file precondition; they cannot adopt an existing file accidentally.
+
+The implemented defaults are navigation order, authored numbering, included
+root content at publication level, inherited root policy at proof level,
+contents enabled, and website links for omitted references. False overrides
+remain distinct from omission. A proof must supply exactly one of `all: true`
+or a nonempty `include` sequence. An edit replaces the entire selection and
+removes the previous mode's keys. Editing a publication or proof does not select
+it. Page existence and membership remain unverified until Hugo supplies them.
+
+Settings-relative site/work/package paths resolve against the adapter file.
+Path-valued site edits use an explicitly supplied absolute command directory;
+Hugo config-file order and source-relative config-directory spelling are retained.
+Managed work paths must not overlap the configured source/package trees, also
+checking existing symlink ancestors. Later stages must repeat path/freshness
+checks and account for external mounts discovered by inspection.
+
+The YAML editor preserves unrelated keys, order, and comments in supported
+documents; it may normalize formatting. Duplicate keys, unknown fields,
+multi-document input, nulls, scalar type coercion, aliases/anchors, and merge
+keys are rejected instead of silently rewritten. The input limit is 1 MiB.
+This strict schema applies to **adapter settings**. P2 must use a separate,
+lossless/extensible representation for Hugo's own configuration and probe output.
+
+Identity roles are now explicit:
+
+| Identity | Inputs/meaning |
+| --- | --- |
+| `FileRevision` | Exact file bytes; protects editing even if a change is only a comment |
+| `ConfigRevision` | Resolved active request and relevant context, including effective environment identity; excludes its own revision field |
+| `InspectionID` / `PlanID` | Separate hash domains/types; future stages supply semantic input projections, excluding observation metadata |
+| `GenerationID` | Random 128-bit identifier for a distinct run/allocation; not a configuration revision or timestamp |
+| `EnvironmentID` | Canonical effective environment values; distinguishes actual execution contexts without displaying values |
+
+Hashing uses SHA-256 with domain/version separation and deterministic JSON.
+Requested include paths are sorted as a set for desired identity; their YAML
+spelling/order remains authored, and **Hugo still determines publication order**.
+Editing an unused proof or a comment does not change the resolved active request.
+Changing active intent, its publication, its configured context, or inherited
+environment values does. P1 identities do not certify executable/package bytes
+or external-input freshness; P2/P4 add that evidence.
+
+Process environment changes support explicit set, unset, and inherit. Empty
+assigned strings are values, not unset instructions. Conflicting instructions
+for a name are errors. The caller supplies the inherited environment snapshot;
+resolution never silently reads a different `os.Environ()` later. Captured values
+stay in memory, and environment JSON/formatting is redacted. Explicit overrides
+are intentionally saved in YAML; inherited credentials are not. P2 must decide
+how to reestablish a bound execution context without exporting private values.
+
+### 8.3 Manifest/normalization contract carried forward from P0
+
+The schema includes `resolution.eligible_paths` and requires each member's
+`source_url`, alongside logical path, source filename, role, title, number, and
+anchor. Schema decoding rejects unknown, duplicate, incorrectly cased, missing
+required, null, and trailing JSON data. Required booleans cannot silently become
+false by omission. The shape check is deliberately separate from P5's comparison
+against a plan, canonical sequence, DOM, and resource inventory.
+
+The member anchor is now defined as:
+
+```text
+tyse-<lowercase hex of language UTF-8 bytes>-<lowercase hex of logical-path UTF-8 bytes>
+```
+
+This distinguishes `/book/a-b` from `/book/a/b` and preserves language identity.
+The member encoding cannot contain `--`, reserving that separator for P3/P5's
+heading-ID normalization. The readable P0 slug was experimental and must not
+become the general encoder. P0's archived manifests remain unchanged historical
+evidence; they predate this finalized draft contract and are not valid production
+manifest fixtures. `static-basic-v1` and `member-dom-v1` name the intended
+validation/normalization profiles without claiming their implementation.
+
+### 8.4 Storage guarantees and limits
+
+An owned workspace has a schema-v1 marker tied to the canonical adapter-settings
+path. Initialization accepts a new/empty directory, or one containing only that
+explicit settings file and its empty adapter lock. Foreign contents, ownership
+mismatches, and managed symlink destinations are refused. `os.Root` confines
+managed filesystem operations; files use private permissions.
+
+Artifact directories under `inspections/`, `plans/`, and `assemblies/` are staged
+privately, indexed by exact-byte file digests, and renamed into place. Reusing an
+ID with identical verified bytes succeeds; different bytes conflict. Missing,
+extra, symlinked, or modified files invalidate inventory checks. Stored bytes
+do not alias the caller's buffers or mutable source-file links.
+
+References under `state/` are versioned artifact pointers. Updates require both
+the expected reference-file revision and an intact target artifact. A failed
+precondition or pre-commit I/O error leaves the previous reference intact. A
+stored artifact or reference alone makes no claim that a plan is verified or an
+assembly is valid. `AllocateGeneration` creates a unique owned build directory
+and an empty `hugo/` destination; it does not launch a build.
+
+Adapter writers use nonblocking OS file locks. Contention returns a distinct
+busy error; locks release when the file/process closes. Locking is implemented
+on Darwin/Linux and qualified here on Darwin/arm64. Other platforms report
+unsupported writes. `WithLock` supports a later application's serialized
+freshness-check/reference-update sequence. Its callback performs operations
+serially, and its transaction cannot be used after the callback returns; it is
+not a multi-operation rollback transaction.
+
+New file contents are synced before atomic replacement. The rename is the
+commit point; this provides **atomic visibility**, not a power-loss durability
+or crash-recovery protocol. A noncooperating editor can still race the final
+revision check and rename; observed prior manual changes are rejected, but an
+ordinary filesystem offers no universal compare-and-swap against arbitrary
+editors. P4/P5 must coordinate desired-state edits and promotion under the same
+workspace lock; the storage layer does not decide which proof is current.
+Failed generation/staging remnants are never promoted automatically. Recovery
+and garbage collection remain later work.
+
+### 8.5 Acceptance evidence and next phase
+
+| P1 gate | Evidence |
+| --- | --- |
+| Chapter-2 intent resolves correctly | Fixture resolves English, `/book/02-structure`, root omitted, contents enabled, authored number policy, `book-a5`, and the explicit replacement; no site/executable is needed |
+| Selection, inheritance, environment semantics are explicit | Include replacement, include/all transitions, false/inherited root and contents values, config-list reset, and set/unset/inherit tests |
+| Invalid/conflicting edits preserve saved settings | Invalid hand/typed edits, schemas, duplicates, unknown fields, aliases, stale snapshots, manual changes, and simultaneous settings writers tested; comments survive valid edits |
+| Relevant revisions are stable | Unused-proof/comment edits preserve desired revision; publication/context/inherited-environment changes alter it; request self-hashing and hash-domain conflation tested |
+| Storage refuses unsafe/unowned changes | Foreign directories, mismatched owners, traversal, symlink namespaces/files, unmarked artifact directories, corrupt bytes, absent targets, stale references, concurrent writers, expired transactions, and injected rename failure tested |
+
+Validation commands used Go 1.25.6 with `GOTOOLCHAIN=local`, `GOWORK=off`, an
+external temporary build cache, and dependency downloads disabled. Build,
+race-enabled tests, and vet passed. The original site's 438-file inventory was
+rechecked against the P1 baseline; no Hugo, original-site, or theme changes were
+made. The only build products are temporary Go cache/test files.
+
+P2 can now implement inspection on top of these contracts and storage
+primitives. It still needs its own `InspectionSnapshot`, supervised Hugo runner,
+capability and source inventory, mount-stream decoder, provenance/freshness
+rules, and private execution-context policy. None of those operations is
+represented as implemented or successful by P1.

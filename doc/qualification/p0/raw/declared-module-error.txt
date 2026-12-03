@@ -1,0 +1,3 @@
+go: go.mod requires go >= 1.27.4 (running go 1.25.6; GOTOOLCHAIN=local)
+ERROR failed to load modules: failed to download modules: failed to execute 'go [mod download]': failed to execute binary "go" with args [mod download]: go: go.mod requires go >= 1.27.4 (running go 1.25.6; GOTOOLCHAIN=local)
+ *errors.errorString

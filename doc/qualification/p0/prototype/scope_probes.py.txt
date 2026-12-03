@@ -1,0 +1,26 @@
+from make_integration import *
+
+write('layouts/_markup/render-codeblock.html', '''{{- if strings.HasPrefix hugo.Context.MarkupScope "tyse:" -}}
+<pre data-tyse-scope="{{ hugo.Context.MarkupScope }}"><code class="language-{{ .Type }}">{{ .Inner }}</code></pre>
+{{- else -}}{{- partial "tyse/upstream/render-codeblock.html" . -}}{{- end -}}
+''')
+write('layouts/_shortcodes/book-toc.html', '''{{- if strings.HasPrefix hugo.Context.MarkupScope "tyse:" -}}
+{{- /* The assembly already supplies the selected contents list. */ -}}
+{{- else -}}{{- partial "tyse/upstream/book-toc.html" . -}}{{- end -}}
+''')
+ALIASES = [
+    {'source':str(THEME/'layouts/_markup/render-codeblock.html'),
+     'target':'layouts/_partials/tyse/upstream/render-codeblock.html'},
+    {'source':str(THEME/'layouts/_shortcodes/book-toc.html'),
+     'target':'layouts/_partials/tyse/upstream/book-toc.html'}]
+
+if __name__ == '__main__':
+    for name,paths,root in [('chapter-2',['/book/02-structure'],False),
+                           ('all',None,True),
+                           ('two',['/book/03-customize','/book/02-structure'],False),
+                           ('missing',['/book/absent'],False)]:
+        o=overlay(name+'-scoped',config(name,paths,root,ALIASES))
+        run(name+'-scoped',overlays=[o],env=LOCAL)
+    o=R/'overlays/chapter-2-scoped.json'
+    run('config-scoped',['config'],[o],extra=['--lang','en','--format','json','--printZero'],env=LOCAL)
+    run('mounts-scoped',['config','mounts'],[o],env=LOCAL)

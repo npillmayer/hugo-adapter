@@ -1,0 +1,290 @@
+{
+  "run_root": "/private/tmp/tyse-p0-qomy0ugb",
+  "hugo_version": "hugo v0.170.1+withdeploy darwin/arm64 BuildDate=2026-11-17T16:38:13Z VendorInfo=Homebrew",
+  "go_version": "go version go1.25.6 darwin/arm64",
+  "hugo_sha256": "abad0cdaf4cfccc87b9f7cef5f9c9edd627d3536db57a611b96efd7dc373acf6",
+  "qualified_mode": "explicit local replacement of copied OINK 1.7.0 cache",
+  "checks": [
+    {
+      "check": "Declared module mode blocked by Go requirement",
+      "passed": true,
+      "evidence": "config-base.stderr"
+    },
+    {
+      "check": "Local OINK replacement resolves/builds offline",
+      "passed": true,
+      "evidence": "config-local/build-base command records"
+    },
+    {
+      "check": "Only planned configuration branches and per-probe destination differ",
+      "passed": true,
+      "evidence": "config-local/config-yaml"
+    },
+    {
+      "check": "Home formats preserved and extended in order",
+      "passed": true,
+      "evidence": "config-yaml"
+    },
+    {
+      "check": "Other output kinds/definitions and languages preserved",
+      "passed": true,
+      "evidence": "config-local/config-yaml"
+    },
+    {
+      "check": "printZero exposes false that ordinary config omits",
+      "passed": true,
+      "evidence": "config-without-zero"
+    },
+    {
+      "check": "Disabled language query succeeds; unknown language fails",
+      "passed": true,
+      "evidence": "language probe commands"
+    },
+    {
+      "check": "Probe-only flag boundaries verified",
+      "passed": true,
+      "evidence": "config-buildflag/mounts-formatflag stderr"
+    },
+    {
+      "check": "Ordinary and alternate environment delimiters override overlay",
+      "passed": true,
+      "evidence": "config-env-override"
+    },
+    {
+      "check": "Configuration directory can override appended overlay",
+      "passed": true,
+      "evidence": "config-directory-override"
+    },
+    {
+      "check": "Draft policy environment matches config and actual page inclusion",
+      "passed": true,
+      "evidence": "draft fixture/config and builds"
+    },
+    {
+      "check": "Mount probe is a stream of owner-grouped JSON objects",
+      "passed": true,
+      "evidence": "mounts-local.stdout"
+    },
+    {
+      "check": "OINK imported mount records preserved",
+      "passed": true,
+      "evidence": "mounts-local/mounts-scoped"
+    },
+    {
+      "check": "Custom mount order/options preserved",
+      "passed": true,
+      "evidence": "custom files config probes"
+    },
+    {
+      "check": "Mount stream omits options; source/config evidence needed",
+      "passed": true,
+      "evidence": "mounts-custom-files-candidate.stdout"
+    },
+    {
+      "check": "Custom filtering and replacement stay active",
+      "passed": true,
+      "evidence": "custom build output sentinels"
+    },
+    {
+      "check": "Removed includeFiles passes config but fails finite build",
+      "passed": true,
+      "evidence": "custom legacy config/build logs; failed-build manifest"
+    },
+    {
+      "check": "chapter-2-scoped selection/order/locator",
+      "passed": true,
+      "evidence": "manifest and command record"
+    },
+    {
+      "check": "chapter-2-scoped HTML wrappers/contents",
+      "passed": true,
+      "evidence": "raw document DOM facts"
+    },
+    {
+      "check": "chapter-2-scoped static package CSS exact",
+      "passed": true,
+      "evidence": "published CSS hash"
+    },
+    {
+      "check": "chapter-2-scoped normalized IDs/references/code",
+      "passed": true,
+      "evidence": "raw/normalized DOM comparison"
+    },
+    {
+      "check": "chapter-2-yaml selection/order/locator",
+      "passed": true,
+      "evidence": "manifest and command record"
+    },
+    {
+      "check": "chapter-2-yaml HTML wrappers/contents",
+      "passed": true,
+      "evidence": "raw document DOM facts"
+    },
+    {
+      "check": "chapter-2-yaml static package CSS exact",
+      "passed": true,
+      "evidence": "published CSS hash"
+    },
+    {
+      "check": "all-scoped selection/order/locator",
+      "passed": true,
+      "evidence": "manifest and command record"
+    },
+    {
+      "check": "all-scoped HTML wrappers/contents",
+      "passed": true,
+      "evidence": "raw document DOM facts"
+    },
+    {
+      "check": "all-scoped static package CSS exact",
+      "passed": true,
+      "evidence": "published CSS hash"
+    },
+    {
+      "check": "all-scoped normalized IDs/references/code",
+      "passed": true,
+      "evidence": "raw/normalized DOM comparison"
+    },
+    {
+      "check": "two-scoped selection/order/locator",
+      "passed": true,
+      "evidence": "manifest and command record"
+    },
+    {
+      "check": "two-scoped HTML wrappers/contents",
+      "passed": true,
+      "evidence": "raw document DOM facts"
+    },
+    {
+      "check": "two-scoped static package CSS exact",
+      "passed": true,
+      "evidence": "published CSS hash"
+    },
+    {
+      "check": "two-scoped normalized IDs/references/code",
+      "passed": true,
+      "evidence": "raw/normalized DOM comparison"
+    },
+    {
+      "check": "Missing member makes Hugo fail",
+      "passed": true,
+      "evidence": "missing-scoped stderr"
+    },
+    {
+      "check": "Publication prefix differs from destination-relative file path",
+      "passed": true,
+      "evidence": "build-subpath manifest/destination"
+    },
+    {
+      "check": "chapter-2-raw preserves all preexisting website bytes",
+      "passed": true,
+      "evidence": {
+        "baseline_files": 145,
+        "changed_existing_files": []
+      }
+    },
+    {
+      "check": "chapter-2-scoped preserves all preexisting website bytes",
+      "passed": true,
+      "evidence": {
+        "baseline_files": 145,
+        "changed_existing_files": []
+      }
+    },
+    {
+      "check": "all-scoped preserves all preexisting website bytes",
+      "passed": true,
+      "evidence": {
+        "baseline_files": 145,
+        "changed_existing_files": []
+      }
+    },
+    {
+      "check": "two-scoped preserves all preexisting website bytes",
+      "passed": true,
+      "evidence": {
+        "baseline_files": 145,
+        "changed_existing_files": []
+      }
+    },
+    {
+      "check": "chapter-2-yaml preserves all preexisting website bytes",
+      "passed": true,
+      "evidence": {
+        "baseline_files": 145,
+        "changed_existing_files": []
+      }
+    },
+    {
+      "check": "book-chapter2 preserves all preexisting website bytes",
+      "passed": true,
+      "evidence": {
+        "baseline_files": 82,
+        "changed_existing_files": []
+      }
+    },
+    {
+      "check": "build-custom-files-candidate preserves all preexisting website bytes",
+      "passed": true,
+      "evidence": {
+        "baseline_files": 146,
+        "changed_existing_files": []
+      }
+    },
+    {
+      "check": "Controlled DOM rewrite handles repeated local IDs and source URL context",
+      "passed": true,
+      "evidence": "normalization-control raw/normalized HTML"
+    },
+    {
+      "check": "CSS scanner exposes import strings and image/font URL tokens",
+      "passed": true,
+      "evidence": "css-tokens.json; not a completed resource collector"
+    },
+    {
+      "check": "Original site files unchanged",
+      "passed": true,
+      "evidence": {
+        "files_hashed": 438,
+        "excluded": ".git"
+      }
+    },
+    {
+      "check": "Original cached OINK files unchanged",
+      "passed": true,
+      "evidence": "before/after cached-theme inventory"
+    }
+  ],
+  "website_comparisons": {
+    "chapter-2-raw": {
+      "baseline_files": 145,
+      "changed_existing_files": []
+    },
+    "chapter-2-scoped": {
+      "baseline_files": 145,
+      "changed_existing_files": []
+    },
+    "all-scoped": {
+      "baseline_files": 145,
+      "changed_existing_files": []
+    },
+    "two-scoped": {
+      "baseline_files": 145,
+      "changed_existing_files": []
+    },
+    "chapter-2-yaml": {
+      "baseline_files": 145,
+      "changed_existing_files": []
+    },
+    "book-chapter2": {
+      "baseline_files": 82,
+      "changed_existing_files": []
+    },
+    "build-custom-files-candidate": {
+      "baseline_files": 146,
+      "changed_existing_files": []
+    }
+  },
+  "original_site_inventory_sha256": "211a366026614584571f2f0bf4b28058eca84d1e5cc5e657de3f98ceddf043a2",
+  "theme_inventory_sha256": "82680f02ae559a51c2e2768d74eda48a84fcdd65ddd980cde423a057db783e17"
+}

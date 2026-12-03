@@ -1,0 +1,2 @@
+ERROR deprecated: module.mounts.includeFiles was deprecated in Hugo v0.153.0 and subsequently removed. Replaced by the simpler 'files' setting, see https://gohugo.io/configuration/module/#files
+ERROR error building site: logged 1 error(s)

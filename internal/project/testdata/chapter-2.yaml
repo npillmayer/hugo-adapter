@@ -1,0 +1,29 @@
+# Author-owned proof intent. No Hugo invocation occurs when loading this file.
+schemaVersion: 1
+hugo:
+  source: ../site
+  configFiles: [hugo.yaml]
+  environment: development
+  processEnvironment:
+    set:
+      GOWORK: off
+      HUGO_MODULE_WORKSPACE: off
+      HUGO_MODULE_REPLACEMENTS: github.com/pgsty/oink -> /external/oink
+workDir: work
+integrationDir: ../integration
+publications:
+  starter-book:
+    root: /book
+    language: en
+    includeRootContent: true
+    pageTemplate: book-a5
+proofs:
+  chapter-2:
+    publication: starter-book
+    includeRootContent: false # Omit the book's introductory body.
+    include: [/book/02-structure]
+  spare:
+    publication: starter-book
+    all: true # Editing this profile must not select it.
+active:
+  proof: chapter-2

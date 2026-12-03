@@ -1,0 +1,82 @@
+// Disposable P0 feasibility probe. Not the production validator/normalizer.
+package main
+
+import (
+    "encoding/json"
+    "fmt"
+    "net/url"
+    "os"
+    "strings"
+
+    "github.com/gorilla/css/scanner"
+    "golang.org/x/net/html"
+)
+
+func attr(n *html.Node, key string) string {
+    for _, a := range n.Attr { if a.Key == key { return a.Val } }
+    return ""
+}
+func walk(n *html.Node, f func(*html.Node)) {
+    f(n)
+    for c := n.FirstChild; c != nil; c = c.NextSibling { walk(c, f) }
+}
+func must(err error) { if err != nil { panic(err) } }
+
+func main() {
+    if os.Args[1] == "css" {
+        b, err := os.ReadFile(os.Args[2]); must(err)
+        s := scanner.New(string(b))
+        tokens := []map[string]string{}
+        for {
+            t := s.Next()
+            if t.Type == scanner.TokenEOF { break }
+            if t.Type == scanner.TokenError { panic(t.String()) }
+            if t.Type != scanner.TokenS {
+                tokens = append(tokens, map[string]string{"type":fmt.Sprint(t.Type),"value":t.Value})
+            }
+        }
+        must(json.NewEncoder(os.Stdout).Encode(tokens))
+        return
+    }
+    in, err := os.Open(os.Args[1]); must(err)
+    doc, err := html.Parse(in); must(err); must(in.Close())
+    origin, err := url.Parse(os.Args[3]); must(err)
+    sections := []*html.Node{}
+    byURL := map[string]string{}
+    walk(doc,func(n *html.Node) {
+        if attr(n,"data-tyse-source") != "" {
+            sections = append(sections,n)
+            u, e := url.Parse(attr(n,"data-tyse-source-url")); must(e)
+            byURL[origin.ResolveReference(u).String()] = attr(n,"id")
+        }
+    })
+    for _, section := range sections {
+        anchor := attr(section,"id")
+        source, e := url.Parse(attr(section,"data-tyse-source-url")); must(e)
+        source = origin.ResolveReference(source)
+        walk(section,func(n *html.Node) {
+            if n == section { return }
+            for i, a := range n.Attr {
+                switch a.Key {
+                case "id": n.Attr[i].Val = anchor+"--"+a.Val
+                case "href", "src":
+                    u,e := url.Parse(a.Val); must(e)
+                    resolved := source.ResolveReference(u)
+                    fragment := resolved.Fragment
+                    resolved.Fragment = ""
+                    if target,ok := byURL[resolved.String()]; ok && a.Key == "href" {
+                        n.Attr[i].Val = "#"+target
+                        if fragment != "" { n.Attr[i].Val += "--"+fragment }
+                    } else { resolved.Fragment=fragment; n.Attr[i].Val=resolved.String() }
+                case "aria-labelledby", "aria-describedby", "headers":
+                    ids := strings.Fields(a.Val)
+                    for j := range ids { ids[j] = anchor+"--"+ids[j] }
+                    n.Attr[i].Val = strings.Join(ids," ")
+                }
+            }
+        })
+    }
+    out, err := os.Create(os.Args[2]); must(err)
+    must(html.Render(out,doc)); must(out.Close())
+    fmt.Println("normalized",len(sections),"members")
+}

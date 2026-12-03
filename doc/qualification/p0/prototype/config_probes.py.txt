@@ -1,0 +1,60 @@
+from scope_probes import *
+import copy
+
+if __name__ == '__main__':
+    o=R/'overlays/chapter-2-scoped.json'
+    run('config-without-zero',['config'],extra=['--lang','en','--format','json'],env=LOCAL)
+    run('config-disabled-lang',['config'],extra=['--lang','zh','--format','json','--printZero'],env=LOCAL)
+    run('config-unknown-lang',['config'],extra=['--lang','xx','--format','json','--printZero'],env=LOCAL)
+    run('config-buildflag',['config'],extra=['--buildDrafts'],env=LOCAL)
+    run('mounts-formatflag',['config','mounts'],extra=['--format','json'],env=LOCAL)
+    run('config-env-override',['config'],[o],extra=['--lang','en','--format','json','--printZero'],
+        env=dict(LOCAL,HUGO_PARAMS_TYSE_REQUEST_LANGUAGE='fr',HUGOxPARAMSxTYSExREQUESTxPROOF_ID='overridden'))
+    for sub,name in [(['config'],'config-subpath'),([], 'build-subpath')]:
+        extra=['--baseURL','https://example.org/manual/']
+        if sub: extra += ['--lang','en','--format','json','--printZero']
+        run(name,sub,[o],extra=extra,env=LOCAL)
+
+    mini=R/'site-book'
+    if not mini.exists():
+        shutil.copytree(SITE,mini,ignore=shutil.ignore_patterns('.git','.hugo_build.lock','resources'))
+        shutil.rmtree(mini/'content/blog')
+        shutil.rmtree(mini/'content/docs')
+    # Fixture-only override; the complete-site copy continues to test Git info.
+    fixture=overlay('book-fixture',{'enableGitInfo':False})
+    run('book-base',site=mini,overlays=[fixture],env=LOCAL)
+    run('book-chapter2',site=mini,overlays=[fixture,o],env=LOCAL)
+    (mini/'content/book/99-draft.md').write_text('---\ntitle: Draft probe\ndraft: true\nweight: 99\nbook_number: 99\n---\nDraft body.\n')
+    whole=R/'overlays/all-scoped.json'
+    run('draft-excluded',site=mini,overlays=[fixture,whole],env=LOCAL)
+    run('config-drafts',['config'],[fixture,whole],site=mini,
+        extra=['--lang','en','--format','json','--printZero'],env=dict(LOCAL,HUGO_BUILDDRAFTS='true'))
+    run('draft-included',site=mini,overlays=[fixture,whole],env=dict(LOCAL,HUGO_BUILDDRAFTS='true'))
+
+    configdir=mini/'config/development'
+    configdir.mkdir(parents=True,exist_ok=True)
+    (configdir/'params.json').write_text(json.dumps({'tyse':{'request':{'proof_id':'configdir-wins'}}}))
+    run('config-directory-override',['config'],[fixture,o],site=mini,
+        extra=['--lang','en','--format','json','--printZero'],env=LOCAL)
+
+    custom=R/'site-custom'
+    if not custom.exists():
+        shutil.copytree(SITE,custom,ignore=shutil.ignore_patterns('.hugo_build.lock','resources'))
+    (custom/'site-layouts').mkdir(exist_ok=True)
+    (custom/'site-layouts/sentinel.html').write_text('project layout sentinel\n')
+    (custom/'public-files').mkdir(exist_ok=True)
+    (custom/'public-files/keep.txt').write_text('kept\n')
+    (custom/'public-files/exclude.txt').write_text('must not publish\n')
+    (R/'figures').mkdir(exist_ok=True)
+    (R/'figures/sentinel.txt').write_text('shared figure sentinel\n')
+    mounts=[{'source':'site-layouts','target':'layouts','disableWatch':True},
+            {'source':'public-files','target':'static','includeFiles':['keep.txt']},
+            {'source':'../figures','target':'static/figures','disableWatch':True}]
+    cb=overlay('custom-base',{'module':{'mounts':mounts}})
+    cand=config(paths=['/book/02-structure'],extra_mounts=ALIASES)
+    cand['module']['mounts']=mounts+cand['module']['mounts'][2:]
+    co=overlay('custom-candidate',cand)
+    for name,overs in [('custom-base',[cb]),('custom-candidate',[cb,co])]:
+        run('config-'+name,['config'],overs,site=custom,extra=['--lang','en','--format','json','--printZero'],env=LOCAL)
+        run('mounts-'+name,['config','mounts'],overs,site=custom,env=LOCAL)
+        run('build-'+name,site=custom,overlays=overs,env=LOCAL)

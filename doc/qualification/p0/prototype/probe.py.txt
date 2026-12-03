@@ -1,0 +1,45 @@
+from pathlib import Path
+import os, json, subprocess, hashlib
+
+R = Path(__file__).parent
+SITE = R / 'site-full'
+HUGO = '/opt/homebrew/bin/hugo'
+ENV = {'PATH': os.environ['PATH'], 'TMPDIR': str(R / 'tmp'),
+       'GOCACHE': str(R / 'gocache'), 'GOPATH': str(R / 'gopath'),
+       'GOMODCACHE': str(R / 'gomodcache'), 'GOENV': 'off',
+       'GOTOOLCHAIN': 'local', 'GOWORK': 'off', 'GOPROXY': 'off',
+       'GOSUMDB': 'off', 'HUGO_MODULE_WORKSPACE': 'off',
+       'HUGO_MODULE_PROXY': 'off', 'TZ': 'UTC'}
+for d in ['tmp', 'logs', 'outputs', 'overlays']:
+    (R / d).mkdir(exist_ok=True)
+
+def run(name, sub=(), overlays=(), site=SITE, extra=(), env=None):
+    args = [HUGO, *sub, '--source', str(site), '--config',
+            ','.join(['hugo.yaml', *map(str, overlays)]),
+            '--configDir', 'config', '--environment', 'development',
+            '--cacheDir', str(R / 'cache'), '--clock', '2026-12-03T12:00:00Z',
+            '--destination', str(R / 'outputs' / name), *extra]
+    child_env = dict(ENV, **(env or {}))
+    result = subprocess.run(args, cwd=site, env=child_env,
+                            capture_output=True, timeout=90)
+    (R / 'logs' / (name + '.stdout')).write_bytes(result.stdout)
+    (R / 'logs' / (name + '.stderr')).write_bytes(result.stderr)
+    (R / 'logs' / (name + '.command.json')).write_text(json.dumps({
+        'argv': args, 'cwd': str(site), 'env': child_env,
+        'exit': result.returncode}, indent=2) + '\n')
+    print(name, 'exit', result.returncode,
+          'stdout', len(result.stdout), 'stderr', len(result.stderr), flush=True)
+    if result.returncode:
+        print(result.stderr.decode()[-3500:], flush=True)
+    return result
+
+def overlay(name, obj):
+    path = R / 'overlays' / (name + '.json')
+    path.write_text(json.dumps(obj, indent=2) + '\n')
+    return path
+
+def digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+if __name__ == '__main__':
+    run('config-base', ['config'], extra=['--lang', 'en', '--format', 'json', '--printZero'])

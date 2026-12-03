@@ -1,0 +1,97 @@
+from probe import *
+import shutil
+
+PKG = R / 'integration'
+THEME = R / 'cache/modules/filecache/modules/pkg/mod/github.com/pgsty/oink@v1.7.0'
+LOCAL = {'HUGO_MODULE_REPLACEMENTS': 'github.com/pgsty/oink -> '+str(THEME)}
+
+def write(name, text):
+    p = PKG / name
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text)
+
+write('layouts/_partials/tyse/resolve.html', '''
+{{- $req := .Site.Params.tyse.request -}}
+{{- $root := .Site.GetPage $req.root -}}
+{{- $eligible := slice -}}
+{{- $paths := slice -}}
+{{- range partial "book/pages.html" $root -}}
+  {{- if and (ne . $root) (ne .Params.no_print true) -}}
+    {{- $eligible = $eligible | append . -}}
+    {{- $paths = $paths | append .Path -}}
+  {{- end -}}
+{{- end -}}
+{{- $pages := slice -}}
+{{- if $req.include_root_content }}{{ $pages = $pages | append $root }}{{ end -}}
+{{- range $eligible -}}
+  {{- if or (eq $req.selection.mode "all") (in $req.selection.paths .Path) -}}
+    {{- $pages = $pages | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- if eq $req.selection.mode "include" -}}
+  {{- range $req.selection.paths -}}
+    {{- if not (in $paths .) }}{{ errorf "P0 ineligible selection: %s" . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $members := slice -}}
+{{- range $pages -}}
+  {{- $number := "" -}}{{ with .Params.book_number }}{{ $number = printf "%v" . }}{{ end -}}
+  {{- $members = $members | append (dict "page" . "path" .Path "source" .File.Path
+      "role" (cond (eq . $root) "root" "chapter") "title" .Title "number" $number
+      "anchor" (printf "tyse-%s-%s" .Language.Lang (replace (strings.TrimPrefix "/" .Path) "/" "-"))) -}}
+{{- end -}}
+{{- return (dict "request" $req "root" $root "members" $members "eligible_paths" $paths
+  "scope" (printf "tyse:%s:%s:%s" $req.publication_id $req.language $req.config_revision)) -}}
+''')
+write('layouts/home.tyse.html', '''
+{{- $ctx := partial "tyse/resolve.html" . -}}
+<!doctype html>
+<html lang="{{ $ctx.request.language }}"><head><meta charset="utf-8">
+<title>{{ $ctx.root.Title }} — {{ $ctx.request.proof_id }}</title>
+<meta name="tyse-config-revision" content="{{ $ctx.request.config_revision }}">
+<meta name="tyse-page-template" content="{{ $ctx.request.page_template }}">
+<link rel="stylesheet" href="{{ "tyse/print.css" | relURL }}"></head>
+<body data-tyse-publication="{{ $ctx.request.publication_id }}">
+<nav aria-label="Contents"><ul class="tyse-toc">{{ range $ctx.members }}
+<li><a href="#{{ .anchor }}">{{ with .number }}{{ . }}. {{ end }}{{ .title }}</a></li>{{ end }}</ul></nav>
+<main>{{ range $ctx.members }}<section id="{{ .anchor }}" data-tyse-source="{{ .path }}" data-tyse-source-url="{{ .page.RelPermalink }}">
+<h1>{{ with .number }}{{ . }}. {{ end }}{{ .title }}</h1>
+{{ (.page.Markup $ctx.scope).Render.Content }}</section>{{ end }}</main></body></html>
+''')
+write('layouts/home.tysemanifest.json', '''
+{{- $ctx := partial "tyse/resolve.html" . -}}
+{{- $members := slice -}}
+{{- range $ctx.members -}}
+{{- $members = $members | append (dict "path" .path "source" .source "role" .role
+  "title" .title "number" .number "anchor" .anchor) -}}
+{{- end -}}
+{{- dict "schema_version" 1 "request" $ctx.request
+ "resolution" (dict "eligible_paths" $ctx.eligible_paths)
+ "html" (.OutputFormats.Get "tyse").RelPermalink
+ "styles" (slice ("tyse/print.css" | relURL)) "members" $members | jsonify -}}
+''')
+write('static/tyse/print.css', 'body { color: black; } pre { white-space: pre-wrap; }\n')
+
+def config(proof='chapter-2', paths=None, include_root=False, extra_mounts=()):
+    request = dict(schema_version=1, config_revision='p0-'+proof, publication_id='starter-book',
+                   proof_id=proof, root='/book', language='en', order='navigation',
+                   include_root_content=include_root, page_template='book-a5',
+                   chapter_numbers='authored', toc=True, omitted_references='website',
+                   selection={'mode':'all'} if paths is None else {'mode':'include','paths':paths})
+    return {'module':{'mounts':[
+        {'source':'layouts','target':'layouts'}, {'source':'static','target':'static'},
+        {'source':str(PKG/'layouts'),'target':'layouts'},
+        {'source':str(PKG/'static/tyse'),'target':'static/tyse'}, *extra_mounts]},
+        'outputFormats':{
+            'tyse':dict(mediaType='text/html',baseName='document',path='_tyse',isHTML=True,
+                        notAlternative=True,permalinkable=False),
+            'tysemanifest':dict(mediaType='application/json',baseName='manifest',path='_tyse',
+                               isPlainText=True,notAlternative=True,permalinkable=False)},
+        'outputs':{'home':['HTML','RSS','markdown','LLMS','tyse','tysemanifest']},
+        'params':{'tyse':{'request':request}}}
+
+if __name__ == '__main__':
+    o=overlay('chapter-2',config(paths=['/book/02-structure']))
+    run('config-overlay',['config'],[o],extra=['--lang','en','--format','json','--printZero'],env=LOCAL)
+    run('mounts-overlay',['config','mounts'],[o],env=LOCAL)
+    run('chapter-2-raw',overlays=[o],env=LOCAL)
