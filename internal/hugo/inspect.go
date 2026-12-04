@@ -16,7 +16,6 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/contract"
 	"github.com/npillmayer/hugo-adapter/internal/project"
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
-	"gopkg.in/yaml.v3"
 )
 
 var ErrIncomplete = errors.New("inspection incomplete")
@@ -28,6 +27,9 @@ type Options struct {
 	Clock         string   `json:"clock"`
 	BaseURL       string   `json:"base_url"`
 	SemanticFlags []string `json:"semantic_flags"`
+	// ManagedOverlay is an owned immutable plans artifact containing
+	// hugo.tyse.json. Its exact bytes are appended to the ordered base inputs.
+	ManagedOverlay *workspace.ArtifactRef `json:"managed_overlay,omitempty"`
 }
 type binding struct {
 	Context project.Context
@@ -61,6 +63,26 @@ func makeBinding(doc *project.Document, base []string, o Options) (binding, proj
 		}
 	}
 	o.SemanticFlags = append([]string{}, o.SemanticFlags...)
+	if o.ManagedOverlay != nil {
+		ref := *o.ManagedOverlay
+		o.ManagedOverlay = &ref
+		if ref.Kind != "plans" {
+			return binding{}, e, fmt.Errorf("overlay must belong to a plan artifact")
+		}
+		store, err := workspace.OpenExisting(c.WorkDir, doc.Path())
+		if err != nil {
+			return binding{}, e, err
+		}
+		files, err := store.Read(ref)
+		store.Close()
+		if err != nil {
+			return binding{}, e, err
+		}
+		if len(files["hugo.tyse.json"]) == 0 {
+			return binding{}, e, fmt.Errorf("missing managed overlay")
+		}
+		c.ConfigFiles = append(c.ConfigFiles, filepath.Join(c.WorkDir, ref.Kind, ref.ID, "hugo.tyse.json"))
+	}
 	return binding{c, o}, e, nil
 }
 
@@ -91,7 +113,7 @@ func (in Inspector) Inspect(ctx context.Context, doc *project.Document, baseEnv 
 		}{s.input, s.report.Tool, s.fingerprint, s.evidence.Configs, s.evidence.MountGroups, s.report.Coverage}
 		s.report.ID, _ = contract.NewInspectionID(identity)
 	}()
-	before := inventory(b.Context, env)
+	before := inventory(b.Context, env, b.Options.ManagedOverlay)
 	s.fingerprint = before.fingerprint()
 	s.report.Sources = before.Records
 	s.report.Provenance = before.Declarations
@@ -102,7 +124,7 @@ func (in Inspector) Inspect(ctx context.Context, doc *project.Document, baseEnv 
 		s.diagnostic(issue, "Source evidence requires additional support or dependencies; effective planning is unavailable.")
 	}
 	if b.Options.SourceOnly {
-		after := inventory(b.Context, env)
+		after := inventory(b.Context, env, b.Options.ManagedOverlay)
 		if before.fingerprint() != after.fingerprint() {
 			s.report.Coverage.InputConsistency = "changed"
 			s.diagnostic("inputs_changed", "Source inputs changed during inspection.")
@@ -252,7 +274,7 @@ func (in Inspector) Inspect(ctx context.Context, doc *project.Document, baseEnv 
 		return s, ErrIncomplete
 	}
 	s.evidence.MountGroups = groups
-	after := inventory(b.Context, env)
+	after := inventory(b.Context, env, b.Options.ManagedOverlay)
 	pathAfter, digestAfter, toolErr := executable(b.Context.Executable, env)
 	if before.fingerprint() != after.fingerprint() || toolErr != nil || pathAfter != path || digestAfter != digest {
 		s.report.Coverage.InputConsistency = "changed"
@@ -380,13 +402,23 @@ func (s *Snapshot) projectView(inv sourceInventory, v Effective, groups []MountG
 			s.diagnostic("module_resolution_missing", "A declared local module is absent from resolved mount ownership.")
 		}
 	}
-	// Full config supplies options omitted by the stream. Require project
-	// records to agree on membership and order before composing an overlay.
-	if len(v.ProjectMounts) != len(groups[0].Mounts) {
+	// Hugo omits nonexistent *explicit* sources from the mount stream while
+	// retaining their full-config records. Implicit component defaults remain
+	// in the stream. Compare this qualified projection, never drop config data.
+	stream, projectionErr := ProjectMountStream(s.input.Context.Source, v.ProjectMounts, func(m Object) bool {
+		source, _ := required[string](m, "source")
+		target, _ := required[string](m, "target")
+		return projectDeclared(inv, s.input.Context.Source, source, target)
+	})
+	if projectionErr != nil {
+		valid = false
+		s.diagnostic("mount_source_unavailable", "Could not verify mount-source availability.")
+	}
+	if len(stream) != len(groups[0].Mounts) {
 		valid = false
 		s.diagnostic("mount_views_disagree", "Project mount membership differs between probes.")
 	} else {
-		for n, m := range v.ProjectMounts {
+		for n, m := range stream {
 			for _, key := range []string{"source", "target"} {
 				a, _ := required[string](m, key)
 				b, _ := required[string](groups[0].Mounts[n], key)
@@ -397,20 +429,12 @@ func (s *Snapshot) projectView(inv sourceInventory, v Effective, groups []MountG
 			}
 		}
 	}
-	declared := field(inv.Documents[inv.ProjectConfig], "module", "mounts")
 	for _, m := range v.ProjectMounts {
 		source, _ := required[string](m, "source")
 		target, _ := required[string](m, "target")
 		origin := "unknown"
-		if declared != nil && declared.Kind == yaml.SequenceNode {
-			for _, entry := range declared.Content {
-				ds := scalar(field(entry, "source"))
-				dt := scalar(field(entry, "target"))
-				if dt == target && mountPath(s.input.Context.Source, ds) == mountPath(s.input.Context.Source, source) {
-					origin = "declared"
-					break
-				}
-			}
+		if projectDeclared(inv, s.input.Context.Source, source, target) {
+			origin = "declared"
 		}
 		if origin == "unknown" && source == target && contains([]string{"content", "data", "layouts", "i18n", "archetypes", "assets", "static"}, source) {
 			origin = "qualified-default"
@@ -428,6 +452,20 @@ func (s *Snapshot) projectView(inv sourceInventory, v Effective, groups []MountG
 		s.report.View.Mounts = append(s.report.View.Mounts, MountView{Owner: "project", Source: source, Target: target, Origin: origin, Options: options})
 	}
 	return valid
+}
+func projectDeclared(inv sourceInventory, base, source, target string) bool {
+	for _, name := range inv.ProjectConfigs {
+		mounts := field(inv.Documents[name], "module", "mounts")
+		if mounts == nil {
+			continue
+		}
+		for _, entry := range mounts.Content {
+			if scalar(field(entry, "target")) == target && mountPath(base, scalar(field(entry, "source"))) == mountPath(base, source) {
+				return true
+			}
+		}
+	}
+	return false
 }
 func mountPath(base, p string) string {
 	if !filepath.IsAbs(p) {
@@ -491,7 +529,7 @@ func (s *Snapshot) CheckFreshness(doc *project.Document, baseEnv []string, o Opt
 		f.Reason = "context_changed"
 		return f, nil
 	}
-	inv := inventory(b.Context, env)
+	inv := inventory(b.Context, env, b.Options.ManagedOverlay)
 	if inv.fingerprint() != s.fingerprint {
 		f.Reason = "inputs_changed"
 		return f, nil

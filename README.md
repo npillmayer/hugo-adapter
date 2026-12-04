@@ -4,6 +4,7 @@ TySE's Hugo integration is being implemented in phases. P0 qualified the
 Hugo/OINK integration using disposable fixtures; P1 supplies settings,
 contracts, and managed storage. P2 adds supervised external Hugo inspection;
 P3 supplies the external OINK assembly package and member DOM normalization.
+P4 adds verified overlay planning and application to adapter-owned storage.
 There is no CLI yet; P6 will use **urfave/cli v3**.
 
 Use Go 1.25 or newer. The adapter's toolchain requirement is independent of
@@ -35,6 +36,8 @@ The internal packages provide these boundaries:
   config/mount probes, redacted reports, private evidence, and freshness checks.
 - `internal/integration`: versioned local package inventory, compatibility,
   upstream bindings, claimed paths, and format/locator metadata.
+- `internal/plan`: deterministic overlays, exact candidate verification,
+  retained review data, freshness checks, and atomic plan application.
 - `internal/assembly`: member DOM normalization only so far; plan-driven
   assembly execution, resource capture, and result promotion remain P5 work.
 
@@ -66,8 +69,10 @@ The captured environment map is not serialized; Hugo may echo environment
 values into private config/log evidence. `CheckFreshness` compares configuration
 inputs and context; it neither reruns Hugo nor certifies content/template bytes.
 
-P2's full probes currently qualify Hugo 0.170.1, one explicit YAML/JSON config,
+Full probes qualify Hugo 0.170.1, explicitly ordered YAML/JSON root configs,
 and explicit local module replacements with Go/Hugo workspaces disabled.
+P4 adds composition and verified managed overlay inputs; dependency selection
+must remain in the first root config.
 TOML, config-directory composition, ordinary Go module resolution, and arbitrary
 build flags return partial evidence rather than triggering dependency repairs.
 English-only planning matches the initial milestone. See section 9 of
@@ -95,3 +100,27 @@ GOTOOLCHAIN=local GOWORK=off GOPROXY=off GOSUMDB=off \
 
 See section 10 of [the plan](doc/OINK-INTEGR-PLAN.md) for the controls and scope.
 The test's overlay composition is fixture code, not a production planner.
+
+`plan.Service.Create` takes a saved settings-file path, explicit inherited
+environment, and inspection options. It inspects an unaugmented base, stages
+immutable overlay bytes, and verifies those exact bytes through Hugo.
+`Read` returns retained review data plus applied/unapplied state, without
+claiming cached evidence is fresh. `Apply` takes an explicit verified plan ID,
+reloads settings, reprobes the candidate, rechecks inputs under writer locks,
+and atomically selects `state/active-plan.json`. It does not edit site files
+or launch an assembly. An environment snapshot must be supplied again; raw
+private probe evidence may contain sensitive values and is not public output.
+
+P4's opt-in tests copy the site, OINK, and integration package into temporary
+directories before probing or mutating inputs:
+
+```sh
+GOTOOLCHAIN=local GOWORK=off GOPROXY=off GOSUMDB=off \
+  TYSE_P4_HUGO=/absolute/path/to/hugo \
+  TYSE_P4_SITE=/absolute/path/to/tyse-docs \
+  TYSE_P4_OINK=/absolute/path/to/oink \
+  go test ./internal/plan -run '^TestReal' -v -count=1
+```
+
+Section 11 of [the plan](doc/OINK-INTEGR-PLAN.md) records preservation,
+collision, retry, and stale-application controls and the remaining P5 work.

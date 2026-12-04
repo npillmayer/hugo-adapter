@@ -1,10 +1,10 @@
 # OINK integration implementation plan: chapter-2 assembly
 
 **Status:** P0 qualified for the explicit local-replacement context in section 7.
-P1–P3 are implemented and checked as recorded in sections 8–10.
-P4–P6 have not started. The CLI will use **urfave/cli v3**.
+P1–P4 are implemented and checked as recorded in sections 8–11.
+P5–P6 have not started. The CLI will use **urfave/cli v3**.
 
-**Date:** 2026-12-03.
+**Date:** 2026-12-04.
 
 **Design basis:** [OINK-INTEGRATION.md](OINK-INTEGRATION.md), especially sections
 9.6–9.7 (inspection/planning), 10 (chapter-2 templates), and 11.3–11.4
@@ -13,8 +13,9 @@ orders the work and defines when the first milestone is complete.
 
 P0 has experimental evidence from disposable fixtures; P1 now supplies the
 adapter foundation, P2 supplies configuration inspection, and P3 supplies the
-versioned external package under `integration/oink/`. The retained P0 prototype
-listings remain historical documentation. P4–P6 remain future work.
+versioned external package under `integration/oink/`. P4 now plans, verifies,
+and applies exact external overlays. The retained P0 prototype listings remain
+historical documentation. P5–P6 remain future work.
 Neither Hugo nor the original example site was changed.
 
 ## 1. Milestone and scope
@@ -34,8 +35,8 @@ its existence, fonts, and layout behavior are not acceptance claims.
 
 At the start of P0 this checkout contained only a README and design documents.
 P1 has since added the Go module and the `contract`, `project`, and `workspace`
-internal packages; P2 adds `hugo`, and P3 adds `integration` plus the normalization
-part of `assembly`. The external integration assets now exist in this module;
+internal packages; P2 adds `hugo`, P3 adds `integration` plus the normalization
+part of `assembly`, and P4 adds `plan`. The external integration assets now exist in this module;
 none are installed in the original site. P0 exercised Hugo `v0.170.1+withdeploy` against a private copy of the
 cached OINK `v1.7.0` source, selected through an explicit local replacement.
 The declared module-resolution path is not yet qualified: the site's Go
@@ -148,8 +149,8 @@ not a requirement to redesign those modules.
 | P5 | One-shot validation and retained assembly package | P2–P4 | Only a current validated generation can be promoted |
 | P6 | Complete CLI and milestone acceptance run | P1–P5 | Author workflow passes the acceptance matrix below |
 
-**P0 is complete within the qualified context in section 7; P1–P3 are
-complete within the implementation scopes in sections 8–10. P4–P6 are not
+**P0 is complete within the qualified context in section 7; P1–P4 are
+complete within the implementation scopes in sections 8–11. P5–P6 are not
 started.** Their gates describe evidence still required. A failed gate remains
 incomplete; later conveniences must not hide that failure. P0's experimental
 builds do not satisfy the production implementation gates in later phases.
@@ -344,6 +345,10 @@ Hugo template function or create a second normalization implementation.
    package contents, staged artifacts, or active-plan preconditions make the
    plan stale; failed/stale application preserves the previous active reference.
    Reapplying the same still-valid plan succeeds without changing its artifacts.
+
+**Outcome:** implemented for the qualified context; section 11 records the
+API, immutable artifacts, verification and application checks, disposable
+fixture results, and remaining scope limits.
 
 ### P5 — Run, validate, capture, and publish one assembly
 
@@ -1070,15 +1075,15 @@ disabled Go/Hugo workspaces. This covers the chapter-2 base context. English
 as the only enabled language is required for automatic planning. Other enabled
 language views can be observed without extending that planning claim.
 
-TOML, automatic/ambiguous config discovery, multiple config-file composition,
+At P2 completion, TOML, automatic/ambiguous config discovery, multiple config-file composition,
 nonempty config-directory composition, source aliases/merge keys, vendoring,
 legacy theme/directory selection, unqualified environment overrides/import
-options, and ordinary remote/module-cache resolution currently yield partial
+options, and ordinary remote/module-cache resolution yielded partial
 evidence with diagnostics. Missing local modules do likewise. Existing source
 bytes are still retained; no failure is repaired automatically. File/directory
 inventory sizes and process output are bounded.
 
-**P4 prerequisite added:** extend the inventory/capability gate to the ordered
+**P4 prerequisite (now completed in section 11):** extend the inventory/capability gate to the ordered
 base-plus-overlay config list and qualify its candidate mount composition before
 using this inspector to certify generated overlays. The P0 multiple-file and
 config-directory precedence experiments remain the evidence to test against.
@@ -1303,13 +1308,249 @@ Hugo and the original site/theme were unchanged, and no Git operations occurred.
 ### 10.5 Remaining phases
 
 P3's five acceptance gates are satisfied for the qualified English starter-book
-context. **P4 is next:** extend P2's inspection to ordered base-plus-overlay
-configuration, consume the verified package descriptor/binding, preserve existing
-mounts and output settings, reject project/format/locator collisions, verify the
-candidate through Hugo, and apply exact immutable artifacts. The test-local
-overlay builder is not that planner and must not become an unverified shortcut.
+context. P4 has since completed ordered base-plus-overlay inspection, package
+binding, preservation/collision checks, candidate verification, and exact
+artifact application; see section 11. P3's test-local overlay builder remains
+fixture code, distinct from the production planner.
 
 P5 must coordinate successful process completion, normalization, complete
 validation/capture, freshness checks, and promotion. P6 remains responsible for
 the urfave/cli v3 command interface. The chapter-2 **end-to-end milestone** is
 therefore still open despite successful P3 fixture assemblies.
+
+## 11. P4 implementation and qualification record
+
+Implemented on **2026-12-04** in `internal/plan`, with focused extensions to
+`internal/hugo` and `internal/workspace`. No dependencies were added. The
+operations are Go APIs; the urfave/cli v3 interface remains P6 work.
+
+### 11.1 Operation boundary and base reconstruction
+
+`plan.Service` provides three operations:
+
+| Operation | Inputs | Result and authority |
+| --- | --- | --- |
+| `Create` | Saved adapter settings path, explicit inherited environment, Hugo inspection options | Inspect base, compose/stage exact candidate, verify through Hugo, retain verified plan; never apply |
+| `Read` | Settings path, environment, explicit plan ID | Stored review with separate application state and `not-checked` freshness; no implicit verification |
+| `Apply` | Settings path, environment, explicit verified plan ID | Reload and recheck relevant inputs, reprobe staged candidate, atomically select active plan |
+
+Planning uses the P1 active proof and resolved publication, including selection,
+root-body and contents policy. The operation obtains a live P2 snapshot rather
+than accepting deserialized report JSON as verification authority. Relevant
+desired settings, executable identity, language, inherited/overridden environment
+identity, clock/base URL options, and ordered config context are bound into the
+plan. The request revision also binds the integration package digest and
+inspection options; observation timestamps and probe durations do not affect
+plan identity. Editing an unused proof does not invalidate the active request.
+
+The base is always inspected without a prior managed overlay. If the author's
+adapter config list includes the **currently applied** plan's exact owned,
+inventory-verified overlay path, the planner removes that entry from its
+in-memory base context. It does not edit the saved settings or subtract fields
+from an augmented effective map. An unrecognized input under the managed plans
+directory blocks planning. An external file with `params.tyse` or reserved
+output names is an unowned conflict, regardless of its filename.
+
+P2 now inventories **ordered explicit YAML/JSON root config files**, including
+the staged candidate appended last. Additional base files can contribute
+parameters, output lists, and mount declarations. Module import selection must
+remain in the first root file. A managed-overlay inspection option accepts an
+owned `plans` artifact reference, verifies its inventory, and appends its exact
+`hugo.tyse.json` path. This is the sole allowed exception to P2's prohibition on
+source inputs overlapping the managed workspace. `OpenExisting` lets these
+checks read owned storage without creating or adopting a directory.
+
+TOML, nonempty config-directory composition, ordinary unreplaced module
+resolution, multiple enabled languages, arbitrary flags, and unsupported
+provenance remain explicit capability failures. In particular, a
+configuration-directory override is rejected at preflight; P4 does not claim
+general config-directory precedence support. No dependency repair or theme
+installation is attempted.
+
+### 11.2 Overlay, preservation, and collision checks
+
+The generated JSON changes exactly four areas:
+
+1. A complete normalized `params.tyse.request` for the selected proof.
+2. The package's `tyse` and `tysemanifest` output format definitions.
+3. The base's ordered home outputs with those two names appended once.
+4. The complete effective project mount list with the package's four external
+   mounts appended: templates, static styles, and two upstream aliases.
+
+The review records before/after values, reasons and verification conditions,
+base inspection ID, package/upstream digests, collision inventory, parent
+active-reference precondition, locator and validation/normalization profiles.
+Its launch specification records the executable, directory, ordered arguments,
+and environment identity. It deliberately has no concrete build destination:
+P5 must allocate a fresh owned generation and append its destination argument.
+Application never rewrites candidate bytes or patches runtime IDs into them.
+
+Project mounts retain all qualified fields (`source`, `target`, `files`,
+`disablewatch`, `sites`) and order. Qualified implicit defaults are retained;
+inactive conventional layout/static mounts are not restored over custom mounts.
+Imported mounts remain in their original owner group. The adapter inventories
+physical files in project layout/static mounts, including external and
+file-filtered mounts, and binds their bytes. This deliberately conservative
+inventory includes filtered-out files rather than attempting to reproduce
+Hugo's glob/site matcher. Symlinked/nonregular inputs are rejected.
+
+Planning blocks reserved parameter/output names, existing formats claiming
+`_tyse`, project/upstream static files in `_tyse` or `tyse`, and virtual template
+paths conflicting with the package or compatibility dispatchers. It also checks
+the actual OINK source against P3's supported binding and hashes the complete
+upstream tree. These are configuration and known file-claim checks; page routes
+derived from content/front matter, actual template lookup, selected-page
+eligibility, and final output/resource validation remain P5 checks.
+
+**New measured mount detail:** Hugo 0.170.1 retains nonexistent explicit mount
+sources in full effective config but omits them from `config mounts`. It then
+appends conventional fallback mounts for components left without any mount.
+For the chapter-2 fixture, serializing the base defaults makes missing
+`layouts` and `archetypes` explicit. The package supplies layouts, so only the
+`archetypes` fallback is appended at the end of the stream. P2/P4 now compare
+this qualified stream projection while preserving the original full records in
+the overlay. They never use the abbreviated stream to reconstruct mount
+options. Custom sources, filters, disabled watching, and fallback ordering are
+covered by fixtures and a focused projection test.
+
+The initial assembly URL policy requires a canonical HTTP(S) base URL with a
+trailing slash, no credentials/query/fragment, English without a language
+subdirectory, and ordinary non-canonicalized/non-relative URLs. Minified HTML
+and unsupported ugly-URL policies block planning because they are outside the
+P3 normalization profile.
+
+### 11.3 Exact candidate verification and retained state
+
+Candidate probes use the same executable, captured environment, language and
+other options as the base, plus the exact immutable staged file. Verification
+constructs the expected effective config by applying only the four intended
+changes to the base. It compares the **entire** resulting config, including
+unrelated parameters, existing formats, other output kinds and module settings.
+The two format definitions are compared with the defaults qualified against
+Hugo 0.170.1. Imported mount groups must remain identical, and the project's
+mount stream must match the qualified projection. Executable identity must also
+match. A top-level key allowlist cannot hide unexpected nested changes.
+
+The storage arrangement is:
+
+```text
+<workdir>/plans/<plan-id>-candidate/
+    hugo.tyse.json              exact staged bytes
+    draft.json                 initial review and binding
+<workdir>/plans/<plan-id>-blocked/       when a probe failed
+    plan.json                  first blocked observation
+    private-inspections.json
+<workdir>/plans/<plan-id>/               only after successful verification
+    plan.json
+    private-inspections.json
+<workdir>/state/active-plan.json        only after successful application
+```
+
+Each artifact has the workspace's ownership marker and complete file inventory.
+The separate candidate and result artifacts avoid mutating a file while Hugo
+is inspecting it. A blocked observation also has its own artifact: a transient
+probe failure must not occupy the immutable verified record permanently.
+Retrying unchanged inputs can verify the **same plan ID and candidate bytes**.
+Conflicts discovered before staging return blocked diagnostics without inventing
+a retained candidate ID. An interrupted staged candidate remains a draft.
+
+The plan ID binds semantic inputs, intended changes and the parent application
+precondition. Repeated planning against the same context does not duplicate
+mounts or outputs. An equivalent already-applied plan keeps its original ID.
+Verified records are historical evidence; `Read` does not declare them current.
+Detected changed/corrupt candidate bytes produce a stale view without rewriting
+the historical record. Applied/unapplied state is read from the separate active
+reference, not inferred from the plan's verification state.
+
+Public review data contains intended values, paths, input identities and
+diagnostic key names. Full config, source and raw probe output are private
+evidence. The captured environment map is not serialized, but Hugo may echo its
+values into private config/log evidence. These files are not sanitized exports.
+
+### 11.4 Application, freshness, and failure behavior
+
+Application accepts only an explicit retained verified ID. Under the workspace
+writer lock and the same settings-file lock used by `project.Save`, it:
+
+1. Checks the active-reference precondition, allowing idempotent application
+   when that exact plan is already selected.
+2. Reloads saved settings, reconstructs the base, resolves the current proof,
+   and obtains fresh Hugo inspection/package/collision evidence.
+3. Requires the reviewed basis, request, changes and assembly contract to match
+   current inputs; verification does not silently replace the reviewed plan.
+4. Reprobes the exact staged candidate and requires the same candidate identity.
+5. Rechecks settings/context, live inspection freshness, package and full
+   upstream inventories, project layout/static inventory, and candidate bytes
+   immediately before committing.
+6. Atomically updates `active-plan.json` with compare-and-swap semantics, or
+   leaves its bytes unchanged for a still-current idempotent application.
+
+Proof changes, source/config changes, package/upstream/layout drift, changed
+environment, staged-file corruption, or a competing applied plan make an old
+review inapplicable. A failed, stale, or cancelled application leaves the
+previous active reference intact. Selecting `all` generates a complete request
+without the old `include` paths. Changed legitimate base outputs are preserved
+in the next plan. Selecting a plan is entirely adapter state; no site file is
+swapped, copied into place, or edited.
+
+Locks serialize cooperating adapter operations; arbitrary editors and external
+processes do not participate. Before/after checks establish observed stability,
+not an atomic filesystem/content snapshot. P5 still needs launch-time and
+promotion-time checks, content observations, and result validation. Atomic
+reference visibility also retains P1's existing power-loss durability limits.
+
+### 11.5 Disposable tests and acceptance evidence
+
+The real-Hugo tests copy the original site, cached OINK and integration package
+into temporary directories. The copy excludes `.git`, existing `public/`, and
+the Hugo lock. All settings, overlays, caches and mutation controls are private
+fixture files. They use Hugo **0.170.1+withdeploy**, Go **1.25.6**, the explicit
+copied OINK **v1.7.0** replacement, disabled Go/Hugo workspaces and proxies,
+development environment, fixed clock `2026-12-04T12:00:00Z`, and base URL
+`https://example.test/manual/`. P4 invokes configuration probes, not site builds.
+
+| Control | Observed outcome |
+| --- | --- |
+| Chapter-2 lifecycle | Exact include request; base `html/rss/markdown/llms` order retained, then `tyse/tysemanifest`; verified but unapplied until explicit apply |
+| Repetition and known overlay | Stable ID/bytes, no duplicated mounts/outputs, idempotent apply leaves reference bytes unchanged; a known current overlay in the adapter config list is removed from the inspected base |
+| Desired state | Unused-proof edits remain applicable; active proof change invalidates old plan; `include` to `all` removes stale paths |
+| Custom mounts and extra root config | Custom layouts, filtered static files, external static mount and `disableWatch` options preserved; new home output and unrelated parameter retained |
+| Conflicts | Reserved format/namespace, project dispatcher override, static locator, conflicting format route, environment request override, config-directory scope and unknown managed config all rejected |
+| Exact candidate mismatch | Fault-injected candidate-only proof or unrelated parameter override rejected by full comparison; private value absent from public review; previous active plan preserved |
+| Stale application | Changed integration CSS, upstream tree, project layouts, base config bytes, environment, staged overlay or competing applied plan rejected without altering active reference |
+| Commit boundary | Package mutation after candidate probes caught before active-reference commit |
+| Probe recovery | Failed candidate retained as blocked; application rejected; clean retry verifies and applies the same ID/bytes |
+| Cancellation and ownership | Cancelled apply cannot select a plan; read-only workspace access does not initialize missing storage; settings save shares the application lock |
+
+Run the opt-in P4 controls with available local inputs:
+
+```sh
+GOTOOLCHAIN=local GOWORK=off GOPROXY=off GOSUMDB=off \
+  TYSE_P4_HUGO=/absolute/path/to/hugo \
+  TYSE_P4_SITE=/absolute/path/to/tyse-docs \
+  TYSE_P4_OINK=/absolute/path/to/oink \
+  go test ./internal/plan -run '^TestReal' -v -count=1
+```
+
+Ordinary tests skip those controls unless all three inputs are provided. The
+real P4 suite, P2 real-Hugo regression, `go build ./...`, `go test -race ./...`,
+and `go vet ./...` passed. Before/after inventories matched **438 original site
+files** and **1,303 cached OINK files**. Hugo, the original site and cached theme
+were unchanged. No Git operations occurred.
+
+### 11.6 Phase revisions and next gate
+
+P4's five acceptance gates are satisfied within the qualified local-replacement
+context. The material refinements are ordered root-config support, the observed
+mount-stream fallback rule, independent immutable candidate/blocked/verified
+records, and settings/workspace locking around application. Broader
+configuration support remains explicitly blocked rather than inferred from a
+successful probe outside the qualified context.
+
+**P5 is next.** It must consume the verified overlay and launch specification,
+allocate a fresh generation/destination, run Hugo, reuse P3 normalization,
+validate HTML/manifest membership and resource closure, capture bytes, and
+promote only a current valid assembly. This requires rechecking plan freshness
+at launch; reading an applied reference is insufficient. Neither a verified
+plan nor successful application is an assembly result. The chapter-2 end-to-end
+milestone remains open until P5 and the P6 CLI acceptance workflow are complete.

@@ -108,6 +108,28 @@ func AtomicFile(name string, expected contract.FileRevision, data []byte) (contr
 	return replace(r, base, expected, data, r.Rename)
 }
 
+// WithFileLock serializes a read/check/commit operation with AtomicFile saves
+// of the same settings file. Acquire a workspace lock first when both are used.
+// The callback must not call AtomicFile for this file. Arbitrary manual editors
+// do not participate in this advisory lock.
+func WithFileLock(name string, fn func() error) error {
+	abs, err := filepath.Abs(name)
+	if err != nil {
+		return err
+	}
+	r, err := os.OpenRoot(filepath.Dir(abs))
+	if err != nil {
+		return err
+	}
+	defer r.Close()
+	unlock, err := lock(r, ".tyse-"+filepath.Base(abs)+".lock")
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	return fn()
+}
+
 // The rename is the commit point. Sync the new file before committing; this
 // promises atomic visibility, not power-loss durability of directory entries.
 func replace(root *os.Root, name string, expected contract.FileRevision, data []byte, rename func(string, string) error) (contract.FileRevision, error) {

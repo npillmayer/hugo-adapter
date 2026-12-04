@@ -38,6 +38,16 @@ type Transaction struct {
 // A new workspace must be empty, except for that settings file and its empty
 // adapter lock when they reside here. Never use a site or package directory.
 func Open(dir, settingsFile string) (*Store, error) {
+	return open(dir, settingsFile, true)
+}
+
+// OpenExisting never creates/adopts a directory. Read-only inspection of a
+// managed candidate must not initialize a workspace as a side effect.
+func OpenExisting(dir, settingsFile string) (*Store, error) {
+	return open(dir, settingsFile, false)
+}
+
+func open(dir, settingsFile string, create bool) (*Store, error) {
 	ownerPath, err := CanonicalPath(settingsFile)
 	if err != nil {
 		return nil, err
@@ -46,8 +56,10 @@ func Open(dir, settingsFile string) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := os.MkdirAll(rootPath, 0700); err != nil {
-		return nil, err
+	if create {
+		if err := os.MkdirAll(rootPath, 0700); err != nil {
+			return nil, err
+		}
 	}
 	r, err := os.OpenRoot(rootPath)
 	if err != nil {
@@ -66,6 +78,9 @@ func Open(dir, settingsFile string) (*Store, error) {
 		return nil, err
 	}
 	if rev == "" {
+		if !create {
+			return nil, ErrUnowned
+		}
 		entries, err := fs.ReadDir(r.FS(), ".")
 		if err != nil {
 			return nil, err

@@ -33,6 +33,7 @@ type sourceInventory struct {
 	ModuleRoots      map[string]string
 	DeclaredVersions map[string]string
 	ProjectConfig    string
+	ProjectConfigs   []string
 }
 
 func (i sourceInventory) fingerprint() contract.FileRevision {
@@ -289,7 +290,7 @@ func envValues(env project.Environment) map[string]string {
 	return v
 }
 
-func inventory(c project.Context, env project.Environment) sourceInventory {
+func inventory(c project.Context, env project.Environment, overlays ...*workspace.ArtifactRef) sourceInventory {
 	i := sourceInventory{Raw: map[string][]byte{}, Documents: map[string]*yaml.Node{}, ModuleRoots: map[string]string{}, DeclaredVersions: map[string]string{}}
 	selected := map[string]bool{}
 	for _, name := range c.ConfigFiles {
@@ -311,16 +312,21 @@ func inventory(c project.Context, env project.Environment) sourceInventory {
 		}
 		i.file(p, "project", role, len(selected) == 0)
 	}
-	if len(c.ConfigFiles) != 1 {
-		i.issue("explicit_single_config_required")
-	} else {
-		i.ProjectConfig = c.ConfigFiles[0]
-		if !filepath.IsAbs(i.ProjectConfig) {
-			i.ProjectConfig = filepath.Join(c.Source, i.ProjectConfig)
+	if len(c.ConfigFiles) == 0 {
+		i.issue("explicit_config_required")
+	}
+	for _, name := range c.ConfigFiles {
+		if !filepath.IsAbs(name) {
+			name = filepath.Join(c.Source, name)
 		}
-		if i.Documents[i.ProjectConfig] == nil {
+		name = filepath.Clean(name)
+		i.ProjectConfigs = append(i.ProjectConfigs, name)
+		if i.Documents[name] == nil {
 			i.issue("selected_config_unavailable")
 		}
+	}
+	if len(i.ProjectConfigs) > 0 {
+		i.ProjectConfig = i.ProjectConfigs[0]
 	}
 	configDir := c.ConfigDir
 	if !filepath.IsAbs(configDir) {
@@ -484,13 +490,31 @@ func inventory(c project.Context, env project.Environment) sourceInventory {
 			}
 		}
 	}
-	modules("project", i.Documents[i.ProjectConfig])
-	i.mountInputs(c.Source, "project", i.Documents[i.ProjectConfig])
+	for n, name := range i.ProjectConfigs {
+		// Additional root configs may compose values/mounts, but dependency
+		// selection must remain in the first file until separately qualified.
+		if n > 0 && field(i.Documents[name], "module", "imports") != nil {
+			i.issue("composed_import_selection_unqualified")
+		}
+		modules("project", i.Documents[name])
+		i.mountInputs(c.Source, "project", i.Documents[name])
+	}
+	if len(i.ProjectConfigs) == 0 {
+		i.mountInputs(c.Source, "project", nil)
+	}
 	// An external mount or local module may overlap the otherwise separate
 	// workspace. Do not initialize a probe cache inside those source inputs.
 	work, _ := workspace.CanonicalPath(c.WorkDir)
+	managed := ""
+	if len(overlays) > 0 && overlays[0] != nil {
+		ref := overlays[0]
+		managed, _ = workspace.CanonicalPath(filepath.Join(c.WorkDir, ref.Kind, ref.ID, "hugo.tyse.json"))
+	}
 	for _, r := range i.Records {
 		input, _ := workspace.CanonicalPath(r.Path)
+		if input == managed && r.Role == "selected" && r.Kind == "file" {
+			continue
+		}
 		if input == "" || work == "" {
 			i.issue("input_path_unavailable")
 			continue
