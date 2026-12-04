@@ -107,7 +107,7 @@ func launchStorage(c plan.Current) error {
 	}
 	want := filepath.Join(c.Plan.Basis.Context.WorkDir, "cache", "hugo-resources")
 	if !filepath.IsAbs(resourceDir) || filepath.Clean(resourceDir) != want {
-		return fmt.Errorf("configure resourceDir as %s in an explicit external base config and replan", want)
+		return fmt.Errorf("%w: configure resourceDir as %s in an explicit external base config and replan", ErrPrerequisite, want)
 	}
 	// Avoid build-time source generators beyond the retained Hugo lock. Their
 	// outputs/inputs need separate qualification before enabling these features.
@@ -120,11 +120,11 @@ func launchStorage(c plan.Current) error {
 		return err
 	}
 	if build.Stats.Enable {
-		return fmt.Errorf("buildStats source writes are not qualified")
+		return fmt.Errorf("%w: buildStats source writes are not qualified", ErrPrerequisite)
 	}
 	for _, key := range []string{"watch", "rendertomemory"} {
 		if strings.TrimSpace(string(c.Config[key])) == "true" {
-			return fmt.Errorf("finite disk output required")
+			return fmt.Errorf("%w: finite disk output required", ErrPrerequisite)
 		}
 	}
 	return nil

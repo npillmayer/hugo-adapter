@@ -24,6 +24,7 @@ const RequestedAssembly = "requested-assembly"
 const CurrentAssembly = "current-assembly"
 
 var ErrInvalidated = errors.New("assembly inputs changed")
+var ErrPrerequisite = errors.New("assembly context is not ready")
 
 type Assembler struct {
 	Plans  plan.Service

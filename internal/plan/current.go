@@ -58,6 +58,9 @@ func (s Service) WithCurrent(ctx context.Context, settings string, env []string,
 			if err != nil {
 				return err
 			}
+			if !matchesDesired(live, previous, env, p) {
+				return ErrStale
+			}
 			g, err := s.gather(ctx, live, previous, env, p.Basis.Options)
 			if err != nil {
 				if ctx.Err() != nil {

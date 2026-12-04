@@ -3,9 +3,11 @@ package project
 
 import (
 	"fmt"
+	"net/url"
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/npillmayer/hugo-adapter/internal/contract"
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
@@ -21,6 +23,9 @@ type Settings struct {
 	Active         Active                 `yaml:"active,omitempty"`
 }
 type Hugo struct {
+	Clock              string    `yaml:"clock,omitempty"`
+	BaseURL            string    `yaml:"baseURL,omitempty"`
+	AssemblyConfig     string    `yaml:"assemblyConfig,omitempty"`
 	Source             string    `yaml:"source"`
 	Executable         string    `yaml:"executable,omitempty"`
 	ConfigFiles        []string  `yaml:"configFiles,omitempty"`
@@ -74,6 +79,17 @@ func (p Proof) selection() (contract.Selection, error) {
 	return s, s.Validate()
 }
 func (s Settings) Validate() error {
+	if s.Hugo.Clock != "" {
+		if _, err := time.Parse(time.RFC3339, s.Hugo.Clock); err != nil {
+			return fmt.Errorf("invalid Hugo clock")
+		}
+	}
+	if s.Hugo.BaseURL != "" {
+		u, err := url.Parse(s.Hugo.BaseURL)
+		if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") || u.User != nil {
+			return fmt.Errorf("invalid Hugo baseURL")
+		}
+	}
 	if s.SchemaVersion != contract.SchemaVersion {
 		return fmt.Errorf("unsupported schemaVersion")
 	}
@@ -83,7 +99,7 @@ func (s Settings) Validate() error {
 	if !contract.Name(s.Hugo.Environment) {
 		return fmt.Errorf("invalid Hugo environment name")
 	}
-	for _, v := range []string{s.Hugo.Source, s.Hugo.Executable, s.Hugo.ConfigDir, s.Hugo.Environment, s.WorkDir, s.IntegrationDir} {
+	for _, v := range []string{s.Hugo.Source, s.Hugo.Executable, s.Hugo.ConfigDir, s.Hugo.Environment, s.Hugo.AssemblyConfig, s.WorkDir, s.IntegrationDir} {
 		if !contract.Text(v) {
 			return fmt.Errorf("invalid path or Hugo context value")
 		}
@@ -143,6 +159,8 @@ func sortedKeys[V any](m map[string]V) []string {
 }
 
 type Context struct {
+	Clock          string                 `json:"clock,omitempty"`
+	BaseURL        string                 `json:"base_url,omitempty"`
 	Source         string                 `json:"source"`
 	Executable     string                 `json:"executable"`
 	ConfigFiles    []string               `json:"config_files"`
@@ -178,7 +196,7 @@ func (d *Document) context(baseEnv []string) (Context, Environment, error) {
 	if err != nil {
 		return Context{}, Environment{}, err
 	}
-	c := Context{Source: resolvePath(base, s.Hugo.Source), Executable: defaultString(s.Hugo.Executable, "hugo"),
+	c := Context{Clock: s.Hugo.Clock, BaseURL: s.Hugo.BaseURL, Source: resolvePath(base, s.Hugo.Source), Executable: defaultString(s.Hugo.Executable, "hugo"),
 		ConfigDir: defaultString(s.Hugo.ConfigDir, "config"), Environment: s.Hugo.Environment,
 		ConfigFiles: append([]string{}, s.Hugo.ConfigFiles...), WorkDir: resolvePath(base, s.WorkDir), EnvironmentID: env.Identity()}
 	if s.IntegrationDir != "" {

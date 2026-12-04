@@ -128,7 +128,9 @@ func (s *Store) WithLock(fn func(*Transaction) error) error {
 	return fn(t)
 }
 
-func kindOK(k string) bool { return k == "inspections" || k == "plans" || k == "assemblies" }
+func kindOK(k string) bool {
+	return k == "inputs" || k == "inspections" || k == "plans" || k == "assemblies"
+}
 
 type ArtifactRef struct {
 	Kind string `json:"kind"`

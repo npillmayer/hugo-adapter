@@ -1,8 +1,9 @@
 # OINK integration implementation plan: chapter-2 assembly
 
 **Status:** P0 qualified for the explicit local-replacement context in section 7.
-P1–P5 are implemented and checked as recorded in sections 8–12.
-P6 has not started. The CLI will use **urfave/cli v3**.
+P1–P6 are implemented and checked as recorded in sections 8–13.
+The chapter-2 assembly milestone is complete within the qualified context.
+The CLI uses **urfave/cli v3.14.0**; typesetting/PDF remain deferred.
 
 **Date:** 2026-12-04.
 
@@ -16,7 +17,8 @@ adapter foundation, P2 supplies configuration inspection, and P3 supplies the
 versioned external package under `integration/oink/`. P4 now plans, verifies,
 and applies exact external overlays. P5 now executes, validates, captures and
 promotes one-shot assemblies. The retained P0 prototype listings remain
-historical documentation. P6 remains future work.
+historical documentation. P6 now exposes the author workflow and records
+executable-level milestone acceptance.
 Neither Hugo nor the original example site was changed.
 
 ## 1. Milestone and scope
@@ -38,7 +40,8 @@ At the start of P0 this checkout contained only a README and design documents.
 P1 has since added the Go module and the `contract`, `project`, and `workspace`
 internal packages; P2 adds `hugo`, P3 adds `integration` plus the normalization
 part of `assembly`, P4 adds `plan`, and P5 adds `app`, `resources`, and assembly
-validation. The external integration assets now exist in this module;
+validation. P6 adds `cmd/tyse-hugo` and `internal/cli`.
+The external integration assets now exist in this module;
 none are installed in the original site. P0 exercised Hugo `v0.170.1+withdeploy` against a private copy of the
 cached OINK `v1.7.0` source, selected through an explicit local replacement.
 The declared module-resolution path is not yet qualified: the site's Go
@@ -151,11 +154,10 @@ not a requirement to redesign those modules.
 | P5 | One-shot validation and retained assembly package | P2–P4 | Only a current validated generation can be promoted |
 | P6 | Complete CLI and milestone acceptance run | P1–P5 | Author workflow passes the acceptance matrix below |
 
-**P0 is complete within the qualified context in section 7; P1–P5 are
-complete within the implementation scopes in sections 8–12. P6 has not
-started.** Its gate describes evidence still required. A failed gate remains
-incomplete; later conveniences must not hide that failure. P0's experimental
-builds do not satisfy the production implementation gates in later phases.
+**P0 is complete within the qualified context in section 7; P1–P6 are
+complete within the implementation scopes in sections 8–13.** P6 acceptance
+includes the real-Hugo regressions from earlier phases. P0's experimental
+builds alone do not satisfy the production implementation gates.
 
 ### P0 — Qualify the integration before building the coordinator
 
@@ -1821,8 +1823,233 @@ finite-build versus config-probe flag distinction, optional Hugo generator
 marker, bounded resource grammar, and immutable latest-request records separate
 from accepted results.
 
-**P6 is next:** expose configuration, inspection, planning/application, assembly
-and status through urfave/cli v3, then exercise the complete author workflow.
+The next gate at P5 completion was P6; section 13 records its implementation.
 Neither P5 nor P6 depends on a runnable typesetter. `current-assembly.json`
 identifies an assembled document; page-template/font resolution, layout,
 pagination, PDF production and preview remain deferred.
+
+## 13. P6 implementation and acceptance (2026-12-04)
+
+### 13.1 Delivered CLI and boundaries
+
+`cmd/tyse-hugo` installs SIGINT/SIGTERM cancellation and returns the adapter
+exit status. `internal/cli` uses **github.com/urfave/cli/v3 v3.14.0** for command
+parsing, typed settings edits, service orchestration and result presentation.
+The executable has no Hugo-library or typesetter dependency. Existing project,
+inspection, planning, assembly, resource and storage services retain their
+semantic responsibilities.
+
+| Command | Effect |
+| --- | --- |
+| `configure site` | Create/edit Hugo context and external storage/package settings |
+| `configure publication NAME` | Create/edit a named publication |
+| `configure proof NAME` | Create/edit a selection without activating it |
+| `configure use NAME` | Select desired proof; does not apply or build |
+| `configure show` | Show saved settings with process-environment values redacted |
+| `inspect [--source-only]` | Return source/effective evidence; full inspection retains its observation |
+| `hugo plan [--details]` | Inspect, compose and verify an immutable candidate; does not apply/build |
+| `hugo plan show PLAN_ID [--details]` | Read retained review and exact overlay; no fresh external inspection |
+| `hugo apply PLAN_ID` | Recheck and select a specific verified plan, without another confirmation |
+| `assemble` | Run P5 against the applied plan; no implicit planning/application |
+| `status` | Read desired, inspected, planned, applied, requested and last validated state without Hugo |
+
+The global `--adapter-config PATH` defaults only to `tyse.yaml` in the invocation
+directory. There is no upward search. Source/work/package paths and executable
+paths containing a slash are resolved against the CLI working directory before
+saving. Relative paths already in settings use the settings-file directory.
+Hugo config filenames and `configDir` preserve Hugo's source-relative rules.
+
+The typed publication/proof flags implement include/all replacement, explicit
+root-body inheritance, TOC booleans and authored numbering. Omitted flags
+preserve saved fields. Duplicate selections and conflicting edits fail before
+the settings save. `--set-env NAME=VALUE`, `--unset-env NAME` and
+`--inherit-env NAME` use the existing environment-edit contract. Repeated flags
+do **not** split on commas: an environment value containing a comma is one value.
+No arbitrary Hugo flag passthrough or page-range option was added.
+
+### 13.2 Planning-context and cache preparation refinements
+
+P5 requires `resourceDir` to resolve to `<workDir>/cache/hugo-resources` before
+planning. Requiring authors to hand-write that base input would leave a hidden
+first-use step, so P6 adds:
+
+```text
+configure site --prepare-assembly [--git-info=true|false]
+```
+
+`project.Document.PrepareAssembly` writes an owned immutable base JSON artifact
+under `<adapter-config>.inputs/inputs/<file-digest>/hugo.execution.json`, outside
+the site, integration package and `workDir`. It appends that exact file to the
+ordered Hugo config list, recording its path as `hugo.assemblyConfig`. The
+separate inputs store uses the existing workspace ownership, inventory and
+write-lock machinery. The new artifact kind is `inputs`.
+
+This input sets only `resourceDir` and, when explicitly requested, `enableGitInfo`.
+The fixture sequence uses `--git-info=false` because the copies omit history;
+ordinary assembly does not silently disable Git metadata. Re-preparation
+reuses identical bytes, or retains a new immutable input and replaces the
+previous owned entry in the desired config list. It never rewrites an existing
+input. Omitted Git policy is preserved on re-preparation. An interrupted or
+conflicting settings save may leave an unreferenced immutable input. Settings
+remain the commit point; no cleanup/adoption of foreign files is attempted.
+
+Choose an external settings file with a sibling `work/` directory, rather than
+placing that file inside `workDir`. Preparation requires explicit root config
+files. After changing `workDir`, prepare the cache input again before planning.
+Hand-authored external base inputs remain supported as in P5.
+
+P5's unsupported assembly-context checks now expose a typed prerequisite error,
+so an unprepared resource cache or unsupported source-writing mode is adapter
+exit 3 rather than an unexpected internal failure. This does not weaken the
+launch checks or introduce an automatic repair during assembly.
+
+`configure site --clock RFC3339 --base-url URL` now persists `hugo.clock` and
+`hugo.baseURL`. Inspection defaults to these saved values; desired-context and
+plan identities include them. Empty values clear the override. They are not
+late assembly flags. `--timeout` on inspect/plan/apply/assemble is a total
+operation bound (default two minutes), reported with the result, and does not
+change the plan's semantic identity.
+
+`plan.WithCurrent` now compares desired settings and environment against the
+retained basis **before launching any Hugo process**. Its existing full
+reinspection still follows for matching intent. This closes the CLI gate where
+switching proofs must immediately reject bare assembly. `MatchesDesired`
+provides the same settings-only comparison to status without claiming that
+source/package/executable bytes are still fresh. The known currently applied
+overlay is removed from base inputs using the existing ownership rule.
+
+### 13.3 Results, status and failures
+
+`--format json` emits exactly one versioned result object, including ordinary
+argument and operation failures:
+
+```json
+{
+  "schema_version": 1,
+  "command": "assemble",
+  "status": "validated",
+  "exit_code": 0,
+  "adapter_config": "/tmp/tyse-demo/adapter.yaml",
+  "timeout": "2m0s",
+  "data": {"outcome": {}, "artifacts": {}},
+  "hugo_processes": [],
+  "diagnostics": [],
+  "next": "status (typesetting and PDF remain deferred)"
+}
+```
+
+The nested objects above are abbreviated, not usable assembly receipts.
+`data.outcome` contains P5's generation, phase, promotion/supersession state,
+diagnostics and validated result. `data.artifacts` locates retained HTML,
+manifest, inventory, result and raw build logs. A plan result contains its full
+plan contract; `--details` adds the exact retained overlay text. Human text uses
+the same results and gives concise plan/selection, assembly and status summaries.
+Explicit `--help`/`--version` remain normal urfave text in either format.
+
+Each observed Hugo call contributes a redacted `ProcessSummary` to
+`hugo_processes`, preserving its original exit status separately from the adapter
+status, including when a service fails before producing a successful receipt.
+Hugo diagnostic lines use stderr. Raw config stdout stays private; captured
+environment values are removed from forwarded diagnostics, and settings output
+redacts stored overrides. Parser failures do not echo private argument values.
+Private retained probe/build evidence has the same sensitivity as in P2/P5.
+
+| Adapter code | Meaning |
+| --- | --- |
+| 0 | Declared operation succeeded; assembly means validated |
+| 1 | Unexpected adapter failure |
+| 2 | Invalid CLI arguments/settings edit |
+| 3 | Missing prerequisite, unsupported/stale context, ownership/integrity or revision conflict |
+| 4 | Required Hugo process/probe/build failed |
+| 5 | Assembly validation/resource closure failed after Hugo |
+| 6 | Artifact/state or output I/O failure |
+| 124 | Operation timed out |
+| 130 | Cancellation |
+
+No successful assembly is inferred from child exit zero. Promotion remains
+separate from validation, and all P5 failure/supersession protections remain.
+
+Full `inspect` keeps a `last-inspection` reference. Successful CLI planning keeps
+an immutable review observation and `last-plan` reference with an observation
+time. These are advisory history, not active configuration. `status` also reads
+the P4 active plan and P5 requested/current assembly references. It checks stored
+artifact integrity and recomputes desired compatibility without launching Hugo
+or initializing missing storage. It always labels external freshness
+`not-rechecked`; an absent application timestamp is not invented. Source-only
+inspection creates no storage. A failed planning attempt returns its diagnostic
+result but does not displace the last successful plan observation.
+
+### 13.4 Reproducible executable acceptance
+
+The first-use commands are documented in [README.md](../README.md). The complete
+test entry point needs only a compatible executable and readable site/theme
+inputs; it creates its own disposable copies and builds a temporary CLI binary:
+
+```sh
+GOTOOLCHAIN=local GOWORK=off GOPROXY=off GOSUMDB=off \
+  TYSE_P6_HUGO=/absolute/path/to/hugo \
+  TYSE_P6_SITE=/absolute/path/to/tyse-docs \
+  TYSE_P6_OINK=/absolute/path/to/oink \
+  TYSE_P6_REPORT=/tmp/tyse-p6-acceptance.json \
+  go test ./internal/cli -run '^TestRealCLIMilestone$' -v -count=1 -timeout=8m
+```
+
+Go dependencies must already be cached for this offline invocation. The test
+runs the CLI from a directory distinct from source, settings and work storage.
+It supplies an explicit local OINK replacement and disabled Go/Hugo workspaces,
+uses fixed clock `2026-12-04T12:00:00Z`, and exercises base URL
+`https://example.test/manual/`. Hugo's declared-module/toolchain limitations from
+P0 remain unchanged.
+
+The retained [P6 acceptance report](qualification/p6/report.json) records the
+actual commands/statuses, Hugo identity, package digest, chapter plan and
+generation. Its temporary paths are historical evidence; test directories were
+removed by Go. Re-running produces new path-bound IDs. This run used Go 1.25.6,
+Darwin/arm64, Hugo 0.170.1+withdeploy and OINK 1.7.0. Integration-package digest:
+`file-83fdcab6f8d561dedbe98a535e501e5a911cbd0b286f04c3cb2eb61302490e93`.
+
+| Check | Observed outcome |
+| --- | --- |
+| First-use chapter 2 | CLI configuration, inspection, detailed plan review, explicit apply and assembly pass; one member numbered 2, expected prose/code/headings, root omitted |
+| Separate states | Proof creation does not activate; planning does not apply/build; missing apply ID exits 2 |
+| Selection changes | Switching to whole book makes bare assembly exit 3 with **zero Hugo calls** and preserves current chapter result; status shows the mismatch |
+| Controls | Whole book includes five members including root; two-chapter proof retains authored 2/3 order; no-TOC and return-to-chapter controls pass |
+| Output channels | Every executable JSON response decodes as one object; text status reports the same desired/applied/last-validated states; a private test override is absent from both streams |
+| Hugo failure | Missing selected member fails the real Hugo build, exits 4, retains child nonzero status and preserves current result |
+| Validation failure | Missing image in copied chapter yields Hugo success but adapter exit 5, with no promotion |
+| Missing cache preparation | Removing the external base config permits review but assembly exits 3 before allocating a build generation; current result is preserved |
+| Process controls | Separate helper probe exit 17 remains visible under adapter exit 4; real timeout exits 124; SIGINT exits 130 with child cleanup complete |
+| Independent artifact | Removing the chapter's raw Hugo output does not invalidate its retained assembly inventory |
+| Original inputs | All 438 original site files and 1,303 cached OINK files match their pre-work inventories; no Hugo invocation used the original site |
+
+The disposable source copy acquires Hugo's empty `.hugo_build.lock`, as P5
+intentionally keeps Hugo's normal build lock. That is the only permitted added
+file in its source inventory. Copied authored inputs and copied theme bytes
+remain unchanged. The original source/theme inventories include their existing
+files and allow no change.
+
+### 13.5 Regression evidence and milestone closure
+
+The enabled real suites passed again: `internal/hugo` (P2),
+`internal/integration` (P3), `internal/plan` (P4), `internal/app` (P5), and
+`internal/cli` (P6). This includes full website preservation, mount/namespace
+conflicts, drift and candidate tampering, malformed/mismatched outputs,
+resource closure, cancelled and superseded builds, and independent artifact
+retention. Ordinary `go test -race ./...`, `go build ./...` and `go vet ./...`
+also passed. The sandboxed build returned zero with a nonfatal Go module stat
+cache write warning; compilation succeeded. No Git commands were run.
+
+| Milestone criteria | Evidence |
+| --- | --- |
+| A01, A04–A06, A10 | New CLI first-use/selection tests plus P1/P3/P5 contract/DOM checks |
+| A02–A03, A08 | Re-run P2/P4 provenance/config tests and P3 complete website comparison |
+| A07, A09 | Re-run P5 resource/failure/supersession controls plus CLI exit/validation/cancellation tests |
+| A11 | CLI raw-output removal and P5 independent immutable inventory tests |
+| A12 | Pre/post original inventories, unchanged integration package, external Hugo process boundary and explicit deferred result fields |
+
+P6's five acceptance gates and the A01–A12 milestone matrix are satisfied within
+the qualified configuration/resource profile. There is now a runnable **adapter
+CLI** producing validated assembly packages. A runnable **typesetter CLI**,
+layout/fonts/pagination, PDF production, output watching and preview remain
+separate future work. No changes were made to Hugo or the original `tyse-docs`
+site, and no Git actions were taken.

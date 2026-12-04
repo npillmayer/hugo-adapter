@@ -30,6 +30,7 @@ type ProofEdit struct {
 	OmittedReferences *string
 }
 type SiteEdit struct {
+	Clock, BaseURL                                                      *string
 	Source, Executable, ConfigDir, Environment, WorkDir, IntegrationDir *string
 	ConfigFiles                                                         *[]string
 	AutoConfig                                                          bool
@@ -119,6 +120,8 @@ func (d *Document) EditSite(p SiteEdit, cwd string) (*Document, error) {
 	}
 	return d.edited(func(root *yaml.Node) error {
 		h := mapping(root, "hugo")
+		stringEdit(h, "clock", p.Clock)
+		stringEdit(h, "baseURL", p.BaseURL)
 		if p.Source != nil {
 			if *p.Source == "" {
 				return fmt.Errorf("source must not be empty")

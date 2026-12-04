@@ -48,6 +48,12 @@ func makeBinding(doc *project.Document, base []string, o Options) (binding, proj
 			o.Language = s.Publications[p.Publication].Language
 		}
 	}
+	if o.Clock == "" {
+		o.Clock = c.Clock
+	}
+	if o.BaseURL == "" {
+		o.BaseURL = c.BaseURL
+	}
 	if o.Language != "" && !contract.Language(o.Language) {
 		return binding{}, e, fmt.Errorf("invalid inspection language")
 	}

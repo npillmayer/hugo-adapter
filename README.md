@@ -6,12 +6,13 @@ contracts, and managed storage. P2 adds supervised external Hugo inspection;
 P3 supplies the external OINK assembly package and member DOM normalization.
 P4 adds verified overlay planning and application to adapter-owned storage.
 P5 executes, validates, captures, and promotes one-shot assemblies.
-There is no CLI yet; P6 will use **urfave/cli v3**.
+P6 supplies the `tyse-hugo` CLI using **urfave/cli v3.14.0**, with disposable
+end-to-end milestone tests. PDF/typesetting and preview remain deferred.
 
 Use Go 1.25 or newer. The adapter's toolchain requirement is independent of
 the example site's Go 1.27.4 requirement. Direct dependencies are
 `gopkg.in/yaml.v3 v3.0.1`, `golang.org/x/mod v0.30.0` (module-file parsing),
-and `golang.org/x/net v0.49.0` (HTML parsing).
+`golang.org/x/net v0.49.0` (HTML parsing), and `github.com/urfave/cli/v3 v3.14.0`.
 There are no Hugo-library or renderer dependencies.
 
 ```sh
@@ -24,6 +25,83 @@ Ordinary tests use temporary directories and helper processes; they do not
 launch Hugo or access the example site. Explicitly enabled integration tests
 copy their inputs before invoking Hugo. Persistent project state is not created
 by the build/test commands.
+
+Build the executable outside the source tree:
+
+```sh
+GOTOOLCHAIN=local GOWORK=off go build -o /tmp/tyse-hugo ./cmd/tyse-hugo
+/tmp/tyse-hugo --help
+```
+
+For a qualified disposable site and OINK copy at `/tmp/tyse-demo/site` and
+`/tmp/tyse-demo/oink`, and the repository's absolute integration-package path:
+
+```sh
+export GOTOOLCHAIN=local GOWORK=off GOPROXY=off GOSUMDB=off
+export HUGO_MODULE_WORKSPACE=off HUGO_MODULE_PROXY=off
+
+/tmp/tyse-hugo --adapter-config /tmp/tyse-demo/adapter.yaml configure site \
+  --source /tmp/tyse-demo/site --hugo-executable /absolute/path/to/hugo \
+  --hugo-config hugo.yaml --environment development \
+  --work-dir /tmp/tyse-demo/work \
+  --integration-dir /absolute/path/to/hugo-adapter/integration/oink \
+  --prepare-assembly --git-info=false \
+  --clock 2026-12-04T12:00:00Z --base-url https://example.test/manual/ \
+  --set-env 'HUGO_MODULE_REPLACEMENTS=github.com/pgsty/oink -> /tmp/tyse-demo/oink'
+
+cd /tmp/tyse-demo
+/tmp/tyse-hugo --adapter-config adapter.yaml configure publication starter-book \
+  --root /book --language en --root-content include --page-template book-a5
+/tmp/tyse-hugo --adapter-config adapter.yaml configure proof chapter-2 \
+  --publication starter-book --include /book/02-structure \
+  --root-content omit --toc=true
+/tmp/tyse-hugo --adapter-config adapter.yaml configure use chapter-2
+/tmp/tyse-hugo --adapter-config adapter.yaml inspect
+/tmp/tyse-hugo --adapter-config adapter.yaml hugo plan --details
+# Substitute the verified plan ID printed above:
+/tmp/tyse-hugo --adapter-config adapter.yaml hugo apply PLAN_ID
+/tmp/tyse-hugo --adapter-config adapter.yaml assemble
+/tmp/tyse-hugo --adapter-config adapter.yaml status
+```
+
+`--prepare-assembly` creates an owned immutable base JSON input next to the
+external settings file (`adapter.yaml.inputs/`) and selects it before planning.
+It sets the resource cache under `work/cache/hugo-resources`. `--git-info=false`
+is an explicit policy for copies without Git history; it is not a build default.
+Keep this settings file outside the source, integration package and `workDir`.
+No manual Hugo overlay editing is needed. Changing `workDir` requires preparing
+the cache input again. `--clock` and `--base-url` are saved context, not assembly
+overrides. Keep the inherited environment stable between plan/apply/assemble.
+
+`--adapter-config` defaults only to `./tyse.yaml`; parent directories are not
+searched. Relative CLI filesystem paths use the invocation directory; saved
+paths use the settings-file directory. Hugo config filenames/config directories
+remain source-relative. Repeat `--include` for multiple chapters, or use `--all`
+to replace that selection. Creating/editing a proof does not activate it.
+
+`--format json` returns one schema-version-1 result with `exit_code`, operation
+`data`, `diagnostics` and separate `hugo_processes` statuses. Progress/warnings
+use stderr; environment values are redacted. Explicit help/version remain text.
+`hugo plan show PLAN_ID --details` reads the exact retained overlay. `status`
+launches no Hugo and labels external freshness as not rechecked. A changed
+desired proof requires planning/application before bare `assemble` can run.
+See section 13 of [the plan](doc/OINK-INTEGR-PLAN.md) for the exit-code contract.
+
+To reproduce the entire workflow, including fixture copying, run:
+
+```sh
+GOTOOLCHAIN=local GOWORK=off GOPROXY=off GOSUMDB=off \
+  TYSE_P6_HUGO=/absolute/path/to/hugo \
+  TYSE_P6_SITE=/absolute/path/to/tyse-docs \
+  TYSE_P6_OINK=/absolute/path/to/oink \
+  TYSE_P6_REPORT=/tmp/tyse-p6-acceptance.json \
+  go test ./internal/cli -run '^TestRealCLIMilestone$' -v -count=1 -timeout=8m
+```
+
+This compiles a temporary executable, copies the site/theme/package, and records
+commands, IDs and checks. No Hugo invocation targets the original site. The
+disposable source copy may acquire Hugo's empty `.hugo_build.lock`; authored
+inputs stay unchanged. Dependencies must already be available for offline runs.
 
 The internal packages provide these boundaries:
 
@@ -45,6 +123,8 @@ The internal packages provide these boundaries:
   PNG/JPEG and font-file capture, with explicit unsupported-feature failures.
 - `internal/app`: verified-plan launch, source observation, immutable assembly
   results, and atomic promotion that respects the latest registered request.
+- `internal/cli`: urfave command grammar, typed edits, service orchestration,
+  safe result presentation, and read-only desired/retained-state reporting.
 
 Start settings with `project.New`, or read an existing file with `project.Load`.
 `EditSite`, `EditPublication`, `EditProof`, and `Use` return new documents;
@@ -107,6 +187,7 @@ and include that file in the adapter's Hugo config list **before planning**.
 Keep that base file outside `workDir`. The build does not silently change a
 reviewed plan's cache or content policy. The fixture-only base also disables
 Git metadata because fixtures exclude repository history.
+The CLI's `configure site --prepare-assembly` automates this preparation.
 
 P5's real build and mutation controls use disposable copies:
 
