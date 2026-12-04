@@ -22,6 +22,46 @@ func store(t *testing.T) (*Store, string) {
 	t.Cleanup(func() { s.Close() })
 	return s, dir
 }
+
+func TestGenerationOutputAndLogsRejectReplacedRoots(t *testing.T) {
+	s, dir := store(t)
+	id, dest, err := s.AllocateGeneration()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.WriteBuild(id, "launch.json", []byte("launch")); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.WriteBuild(id, "launch.json", []byte("overwrite")); err == nil {
+		t.Fatal("overwrote launch record")
+	}
+	r, err := s.OpenBuildOutput(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Close()
+	if err := os.Remove(dest); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(t.TempDir(), dest); err != nil {
+		t.Fatal(err)
+	}
+	if r, err := s.OpenBuildOutput(id); err == nil {
+		r.Close()
+		t.Fatal("followed replaced output root")
+	}
+	base := filepath.Join(dir, "builds", string(id))
+	moved := base + "-moved"
+	if err := os.Rename(base, moved); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(moved, base); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.WriteBuild(id, "stdout.log", []byte("log")); err == nil {
+		t.Fatal("wrote through replaced generation")
+	}
+}
 func TestOwnershipAndPathBoundaries(t *testing.T) {
 	base := t.TempDir()
 	foreign := filepath.Join(base, "foreign")

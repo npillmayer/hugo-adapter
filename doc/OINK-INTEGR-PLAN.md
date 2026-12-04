@@ -1,8 +1,8 @@
 # OINK integration implementation plan: chapter-2 assembly
 
 **Status:** P0 qualified for the explicit local-replacement context in section 7.
-P1–P4 are implemented and checked as recorded in sections 8–11.
-P5–P6 have not started. The CLI will use **urfave/cli v3**.
+P1–P5 are implemented and checked as recorded in sections 8–12.
+P6 has not started. The CLI will use **urfave/cli v3**.
 
 **Date:** 2026-12-04.
 
@@ -14,8 +14,9 @@ orders the work and defines when the first milestone is complete.
 P0 has experimental evidence from disposable fixtures; P1 now supplies the
 adapter foundation, P2 supplies configuration inspection, and P3 supplies the
 versioned external package under `integration/oink/`. P4 now plans, verifies,
-and applies exact external overlays. The retained P0 prototype listings remain
-historical documentation. P5–P6 remain future work.
+and applies exact external overlays. P5 now executes, validates, captures and
+promotes one-shot assemblies. The retained P0 prototype listings remain
+historical documentation. P6 remains future work.
 Neither Hugo nor the original example site was changed.
 
 ## 1. Milestone and scope
@@ -36,7 +37,8 @@ its existence, fonts, and layout behavior are not acceptance claims.
 At the start of P0 this checkout contained only a README and design documents.
 P1 has since added the Go module and the `contract`, `project`, and `workspace`
 internal packages; P2 adds `hugo`, P3 adds `integration` plus the normalization
-part of `assembly`, and P4 adds `plan`. The external integration assets now exist in this module;
+part of `assembly`, P4 adds `plan`, and P5 adds `app`, `resources`, and assembly
+validation. The external integration assets now exist in this module;
 none are installed in the original site. P0 exercised Hugo `v0.170.1+withdeploy` against a private copy of the
 cached OINK `v1.7.0` source, selected through an explicit local replacement.
 The declared module-resolution path is not yet qualified: the site's Go
@@ -149,9 +151,9 @@ not a requirement to redesign those modules.
 | P5 | One-shot validation and retained assembly package | P2–P4 | Only a current validated generation can be promoted |
 | P6 | Complete CLI and milestone acceptance run | P1–P5 | Author workflow passes the acceptance matrix below |
 
-**P0 is complete within the qualified context in section 7; P1–P4 are
-complete within the implementation scopes in sections 8–11. P5–P6 are not
-started.** Their gates describe evidence still required. A failed gate remains
+**P0 is complete within the qualified context in section 7; P1–P5 are
+complete within the implementation scopes in sections 8–12. P6 has not
+started.** Its gate describes evidence still required. A failed gate remains
 incomplete; later conveniences must not hide that failure. P0's experimental
 builds do not satisfy the production implementation gates in later phases.
 
@@ -268,7 +270,8 @@ acceptance evidence, coverage limits, and the P4 composition prerequisite.
 ### P3 — Supply the external OINK assembly package
 
 **Outcome:** Implemented and exercised through disposable real builds; see
-section 10 for package boundaries, acceptance evidence, and remaining P4/P5 work.
+section 10 for package boundaries and acceptance evidence; sections 11–12
+record the subsequent P4/P5 implementation.
 
 **Work and deliverables:**
 
@@ -391,6 +394,10 @@ fixture results, and remaining scope limits.
 6. Bound configuration/package drift invalidates the run. Observed content
    changes prevent promotion; the result never claims an atomic source snapshot
    when it only observed live inputs.
+
+**Outcome:** implemented for the qualified context and static resource profile;
+section 12 records launch requirements, validation/capture limits, promotion
+semantics, and disposable acceptance evidence. A typesetter is not required.
 
 ### P6 — Complete the CLI and run milestone acceptance
 
@@ -1547,10 +1554,275 @@ records, and settings/workspace locking around application. Broader
 configuration support remains explicitly blocked rather than inferred from a
 successful probe outside the qualified context.
 
-**P5 is next.** It must consume the verified overlay and launch specification,
-allocate a fresh generation/destination, run Hugo, reuse P3 normalization,
-validate HTML/manifest membership and resource closure, capture bytes, and
-promote only a current valid assembly. This requires rechecking plan freshness
-at launch; reading an applied reference is insufficient. Neither a verified
-plan nor successful application is an assembly result. The chapter-2 end-to-end
-milestone remains open until P5 and the P6 CLI acceptance workflow are complete.
+P5 has since implemented consumption of the verified overlay/launch context,
+fresh destinations, finite Hugo execution, normalization, validation/capture,
+and guarded promotion; see section 12. It rechecks plan freshness at launch;
+reading an applied reference remains insufficient. The chapter-2 command-line
+milestone remains open until the P6 interface and acceptance workflow are complete.
+
+## 12. P5 implementation and qualification record
+
+Implemented on **2026-12-04**. One-shot assembly now produces a retained,
+validated HTML/manifest/resource package and can atomically select it as the
+current assembly. No typesetter, PDF output, preview, listener, or CLI was added.
+No new Go dependencies were required.
+
+### 12.1 Boundaries and operation
+
+`app.Assembler.Assemble(ctx, settingsFile, inheritedEnvironment, planID)` is the
+coordinator. An explicit ID selects a retained verified plan; an empty ID selects
+the applied plan. An explicit verified plan need not first be applied, but its
+desired settings and active-reference precondition must still match. Assembly
+does not apply the plan as a side effect.
+
+| Package | P5 responsibility |
+| --- | --- |
+| `app` | Launch registration, source observation, phase/outcome reporting, retained result and promotion |
+| `plan` | New `WithCurrent` boundary: reload and freshly verify a plan while holding workspace/settings locks, without applying it |
+| `hugo` | Finite build capability probe, concrete-destination config comparison, supervised process execution |
+| `assembly` | Strict manifest/request/selection agreement, P3 normalization, final DOM validation and capture revalidation |
+| `resources` | Publication URL-to-file mapping, recursive CSS dependencies, resource-byte validation and capture |
+| `workspace` | Generation allocation within a transaction, write-once build logs, confined output access, immutable artifacts and atomic references |
+
+The coordinator calls these operations directly. It does not interpret source
+Markdown/front matter, invoke a CLI recursively, or import Hugo internals.
+P6 can expose this API through urfave/cli v3.
+
+### 12.2 Launch qualification and explicit storage setup
+
+Launch rechecks the exact P4 plan and candidate, package/upstream identities,
+settings/environment and active-plan state. It records a unique generation,
+plan/request, executable identity, working directory, ordered arguments,
+environment identity, clock policy, and newly allocated empty destination.
+Runtime IDs never enter the immutable overlay. The inherited environment is
+supplied again and is not serialized as a value map.
+
+The concrete invocation adds only `--destination <generation>/hugo`,
+`--watch=false`, and `--renderToMemory=false` to the verified argument vector.
+Before building, Hugo's effective config for that destination must equal the
+fresh candidate config with **only `publishdir` changed**. Build capabilities
+are checked. Measured detail: Hugo 0.170.1's `config` command does not accept
+`--watch`; its fixed false value is a qualified build-only mode switch, omitted
+from that config probe. `--renderToMemory=false` is accepted by both commands.
+The actual finite command is `hugo build`, invoked directly through P2's bounded,
+cancellable process runner. A nonzero exit, timeout, cancellation, truncated log
+capture or incomplete process-group cleanup cannot start output acceptance.
+
+**Launch requirement added:** Hugo's transformed-resource cache must already
+resolve to the absolute `<workDir>/cache/hugo-resources` directory. This is
+configured in an external base file and inspected during planning, for example:
+
+```json
+{
+  "resourceDir": "/absolute/adapter-work/cache/hugo-resources"
+}
+```
+
+Keep this base file outside `workDir` and add it after `hugo.yaml` in the adapter's
+ordered `configFiles`, then replan. The operation returns an actionable error
+for a different resource directory; it never silently rewrites the reviewed
+configuration. Hugo otherwise defaults this generated-resource directory into
+the source tree. This follows the documented distinction between
+[resourceDir and publishDir](https://gohugo.io/configuration/all/), and was
+exercised with real probes/builds. Build-statistics source output is currently
+unsupported and rejected. Hugo's ordinary build lock remains enabled; P5 does
+not disable it or change warning handling.
+
+The fixtures additionally set `enableGitInfo: false` in that external base file
+before planning, because they exclude `.git`. This is a fixture context choice,
+not an option injected during assembly or a production Git-metadata restriction.
+All Hugo caches, generated resource files, outputs and adapter records are
+temporary and external to the copied authored content.
+
+### 12.3 Manifest and DOM validation
+
+The locator comes from the bound integration package. P5 reads only its expected
+manifest and HTML paths; it does not search for fallback output or accept an old
+generation. The strict P1 decoder rejects unknown/duplicate keys, missing fields,
+invalid types/nulls and trailing JSON. The complete request must equal the plan,
+including its revision and every selection/rendering policy.
+
+Validation requires a unique eligible catalog within the publication root,
+filters it in Hugo's reported canonical order, and prepends exactly one root
+member only when requested. The ordered manifest members must match that
+sequence and have valid, unique source identities/URLs and contract anchors.
+HTML/style URLs must agree with the package locator and publication mapping.
+Hugo remains authoritative for eligibility and canonical order; these checks
+do not independently discover omitted source pages.
+
+P3's existing `NormalizeMembers` is reused. Raw/final HTML hashes and the
+normalization profile are retained. The final DOM is checked for:
+
+- An explicit HTML doctype, valid document structure, UTF-8, language,
+  publication, revision, page-template and normalization markers.
+- Exactly one assembly main and the manifest's ordered member sections,
+  matching wrapper metadata and title/number headings.
+- Exactly the requested contents list, with matching labels, order and targets;
+  no generated list when contents are disabled.
+- Unique IDs, resolvable local fragments and ID references, and exact declared
+  stylesheet links. Unsupported or unowned envelope content is rejected.
+- Static supported markup: no scripts, embedded widgets, SVG, inline CSS,
+  responsive-image syntax, event attributes, parser-driven structure repair,
+  or member-local stylesheet injection.
+
+Hugo 0.170.1 automatically inserts its generator meta tag for this HTML output.
+P5 accepts that specific optional singleton in the document head; it does not
+weaken the required TySE markers. Hyperlinks are recorded separately and are
+never fetched as rendering dependencies. These checks certify the static
+assembly contract, not CSS layout behavior or typesetter support.
+
+### 12.4 Resource capture and the qualified profile
+
+The resource graph starts at validated HTML stylesheet/image references. CSS
+imports and `url(...)` references are resolved relative to the containing
+stylesheet. Canonical same-origin absolute, root-relative and relative URLs map
+through the publication base path to this generation's output. No HTTP fetching
+or fallback lookup in `content/` or `assets/` occurs. Queries, resource fragments,
+ambiguous percent encodings, paths outside the publication, missing files and
+symlinks are rejected. The output root and its generation parents are also
+checked for replacement; file reads are confined through `os.Root`.
+
+The first resource profile is deliberately bounded:
+
+| Construct | P5 behavior |
+| --- | --- |
+| External CSS | UTF-8, balanced tokens, comments/strings handled separately; recursively inspect every supported import/URL, including conditional branches |
+| CSS grammar | A restricted token scanner, not a general CSS parser/layout engine; known at-rules/functions only, with explicit errors for escapes, dynamic `var`/`attr`/`env`, image-set and unknown dependency constructs |
+| Import cycles | Canonical file identities prevent endless traversal; all encountered references remain in the inventory |
+| Raster images | PNG/JPEG headers, dimensions and complete decoding checked; at most 16 million pixels; other formats, including GIF and SVG, unsupported |
+| Font URLs | TTF/OTF table extents or WOFF/WOFF2 headers checked; exact bytes captured; usable font/glyph/shaping support remains unverified |
+| CSS `local()` and system fonts | Recorded as deferred font selection, with any explicit URL alternatives still captured |
+| Data/remote resources, inline CSS, responsive images | Explicit unsupported-resource/feature errors |
+| Limits | 32 MiB per published file, 4 MiB per CSS file, 128 MiB captured resources, 512 resource files, 8,192 references, traversal depth 32 |
+
+The scanner's distinction between comments, strings, URL tokens and functions
+follows the [CSS tokenization model](https://www.w3.org/TR/css-syntax-3/);
+unsupported syntax is rejected rather than ignored. P5 does not claim complete
+CSS grammar validation or renderer compatibility. The package's unchanged
+`tyse/print.css` must match its verified source digest; a different published
+file at that URL fails validation.
+
+Capture preserves publication-relative paths and exact resource bytes. The
+normalized HTML is the only transformed publication file; raw output remains in
+the build directory. Manifest, final DOM and resource closure are checked again
+against the captured byte map. Storage writes independent files and verifies
+their digests before reference promotion. Retained assemblies therefore survive
+raw-output deletion or later source/resource changes; they contain no hard links
+or symlinks to mutable input. Base-path mapping is part of the result, so the
+package does not claim that opening its HTML directly as `file://` will resolve
+publication URLs correctly.
+
+### 12.5 Run ordering, source checks and promotion
+
+Under the workspace and settings locks, a successful launch preflight allocates
+a generation and advances `requested-assembly.json` to its immutable launch
+record. That registration makes older runs superseded, **even if the newer
+registered run later fails**. It is separate from the last successful assembly
+reference. The actual build runs outside those adapter locks, using Hugo's own
+build-lock behavior.
+
+Before launch and before promotion, P5 hashes the physical trees of all resolved
+base mounts, conservatively including filtered-out files and absent paths.
+It observes content, data, assets, templates, translations and static inputs;
+P4's fresh checks independently cover configuration, package and upstream bytes.
+The source inventory rejects symlinks/nonregular files and is bounded to 20,000
+entries, 64 MiB per source file and 512 MiB total source bytes. Detected changes
+invalidate the run. These are before/after observations of live inputs, not an
+atomic source snapshot; arbitrary template reads outside mounted inputs,
+external services and transient change-and-revert events are not certified.
+
+After validation, `WithCurrent` rechecks the plan and current desired/application
+state under both locks. The source observation must still match. Only then is
+an immutable assembly retained. If the run is still the latest registered
+request, a compare-and-swap updates `current-assembly.json`. A valid older run
+is retained with a superseded outcome and cannot replace current work. A failed,
+cancelled, timed-out or invalidated run leaves the previous current reference
+unchanged. Cancellation is checked again immediately before promotion.
+
+The immutable result says `validated`; the operation outcome separately reports
+`promoted` and `superseded`. A post-commit outcome-log write failure is reported
+as a diagnostic and cannot retrospectively turn an already committed assembly
+into a failed run. Locks coordinate adapter operations, not arbitrary manual
+editors; P1's atomic-visibility versus power-loss-durability distinction remains.
+
+```text
+builds/<generation>/
+    launch.json, process.json, stdout.log, stderr.log
+    private-probes.json, sources-before.json, sources-after.json
+    outcome.json
+    hugo/                         raw output; may also contain the ordinary site
+assemblies/<generation>-request/
+    launch.json                   latest-request reference target
+assemblies/<generation>/
+    launch.json, result.json, inventory.json
+    publication/_tyse/document.html
+    publication/_tyse/manifest.json
+    publication/tyse/print.css
+    publication/...               captured resource closure only
+state/requested-assembly.json
+state/current-assembly.json
+```
+
+Failure paths may have only the records for stages reached. Logs and raw probe
+evidence are private and may include values echoed by Hugo. The result/inventory
+records identities, members, file sizes/hashes, resource referrers, URL mapping,
+validation checks, source coverage and pending renderer checks. Bookkeeping
+files are outside the publication inventory, avoiding circular hashes.
+
+### 12.6 Disposable acceptance evidence
+
+Tests copy the site, cached OINK and integration package into temporary
+directories. They use Hugo **0.170.1+withdeploy**, Go **1.25.6**, the explicit local
+OINK **v1.7.0** replacement, disabled Go/Hugo workspaces and Go module proxies,
+development environment, fixed clock `2026-12-04T12:00:00Z`, and base URL
+`https://example.test/manual/`. The external fixture base binds `resourceDir`
+and disables Git metadata before planning. No Git operations occur.
+
+| Control | Observed outcome |
+| --- | --- |
+| Chapter 2 | Validated/promoted package with one member, number 2, correct title/contents and namespaced headings; exactly HTML, manifest and package CSS in the publication inventory |
+| Full book, two chapters, no contents, chapter 2 again | Root plus four chapters, canonical chapters 2/3 with authored numbers, omitted contents, then one chapter again; each build gets a fresh destination |
+| Locator/manifest faults after a zero exit | Missing/malformed manifest, wrong request and extra member rejected; previous good reference preserved |
+| DOM/resource faults after a zero exit | Wrong heading/contents target, missing or changed CSS, symlinked CSS rejected; previous good reference preserved |
+| Published resource graph | Disposable package variant imports nested/cyclic CSS; PNG and synthetic sfnt font bytes captured from Hugo output, with HTML image URL resolved in its source-page context |
+| Captured independence | Raw-output deletion and source resource changes do not change retained inventories/bytes |
+| Source/settings/package drift | Mutation after Hugo completes prevents promotion, including live chapter content changes |
+| Failed/cancelled/timed-out process | Output from a completed fixture build is deliberately made ineligible through process-result/cancellation controls; no promotion occurs |
+| Newer failed request | An older valid build remains superseded after a newer registered build fails; the previous good current reference survives |
+| Ordinary validation tests | Strict contract/DOM failures, missing dependencies, URL escapes, unsupported CSS/embedded resources, truncated PNG, symlink roots, immutable logs and resource cycles checked without Hugo |
+
+The resource variant changes only its disposable CSS and descriptor digest; the
+repository's integration package remains unchanged. Its synthetic sfnt directory
+tests capture/header bounds, not glyph data or usable typesetting fonts. The
+original package and P3 source-rendering controls remain the rendering baseline.
+P2's process-runner tests independently exercise actual timeouts, cancellation
+and descendant-writer cleanup; P5's injected process failures test the acceptance
+boundary after output already exists.
+
+Run the real P5 tests explicitly:
+
+```sh
+GOTOOLCHAIN=local GOWORK=off GOPROXY=off GOSUMDB=off \
+  TYSE_P5_HUGO=/absolute/path/to/hugo \
+  TYSE_P5_SITE=/absolute/path/to/tyse-docs \
+  TYSE_P5_OINK=/absolute/path/to/oink \
+  go test ./internal/app -run '^TestReal' -v -count=1
+```
+
+The real P5 suite, `go build ./...`, `go test -race ./...`, and `go vet ./...`
+passed. Original-input inventories matched **438 site files** and **1,303 cached
+OINK files** before/after testing. Hugo and the original site/theme were unchanged.
+
+### 12.7 Next gate
+
+P5's six acceptance gates are satisfied within the qualified context/profile.
+The phase refinements are the explicit external resource-cache requirement,
+finite-build versus config-probe flag distinction, optional Hugo generator
+marker, bounded resource grammar, and immutable latest-request records separate
+from accepted results.
+
+**P6 is next:** expose configuration, inspection, planning/application, assembly
+and status through urfave/cli v3, then exercise the complete author workflow.
+Neither P5 nor P6 depends on a runnable typesetter. `current-assembly.json`
+identifies an assembled document; page-template/font resolution, layout,
+pagination, PDF production and preview remain deferred.

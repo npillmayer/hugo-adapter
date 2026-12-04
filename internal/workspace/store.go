@@ -327,6 +327,21 @@ func (s *Store) AllocateGeneration() (contract.GenerationID, string, error) {
 	var id contract.GenerationID
 	var dest string
 	err := s.WithLock(func(t *Transaction) error {
+		var err error
+		id, dest, err = t.AllocateGeneration()
+		return err
+	})
+	return id, dest, err
+}
+
+func (t *Transaction) AllocateGeneration() (contract.GenerationID, string, error) {
+	if t == nil || !t.active.Load() {
+		return "", "", fmt.Errorf("workspace transaction is closed")
+	}
+	s := t.store
+	var id contract.GenerationID
+	var dest string
+	err := func() error {
 		if err := directory(s.root, "builds"); err != nil {
 			return err
 		}
@@ -351,6 +366,79 @@ func (s *Store) AllocateGeneration() (contract.GenerationID, string, error) {
 		}
 		dest = filepath.Join(s.root.Name(), base, "hugo")
 		return nil
-	})
+	}()
 	return id, dest, err
+}
+
+// PrepareDirectory creates an owned working directory with no symlink parents.
+// Only cache directories are accepted; immutable artifacts use Put instead.
+func (t *Transaction) PrepareDirectory(name string) error {
+	if t == nil || !t.active.Load() || !safeRelative(name) || !strings.HasPrefix(name, "cache/") {
+		return ErrUnowned
+	}
+	parts := strings.Split(name, "/")
+	for i := range parts {
+		if err := directory(t.store.root, strings.Join(parts[:i+1], "/")); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// WriteBuild retains launch/log/outcome bytes outside the mutable Hugo output.
+// Files are write-once and tied to an already allocated generation.
+func (s *Store) WriteBuild(id contract.GenerationID, name string, data []byte) error {
+	if !contract.Name(string(id)) || !strings.HasPrefix(string(id), "generation-") || !contract.Name(name) || strings.HasPrefix(name, ".") || name == "hugo" {
+		return ErrUnowned
+	}
+	base := path.Join("builds", string(id))
+	if err := s.checkGeneration(id); err != nil {
+		return err
+	}
+	return writeNew(s.root, path.Join(base, name), data)
+}
+
+func (s *Store) checkGeneration(id contract.GenerationID) error {
+	if !contract.Name(string(id)) || !strings.HasPrefix(string(id), "generation-") {
+		return ErrUnowned
+	}
+	base := path.Join("builds", string(id))
+	for _, name := range []string{"builds", base} {
+		info, err := s.root.Lstat(name)
+		if err != nil {
+			return err
+		}
+		if !info.IsDir() {
+			return ErrUnowned
+		}
+	}
+	b, _, err := plainFile(s.root, path.Join(base, ".tyse-generation.json"))
+	if err != nil {
+		return err
+	}
+	var marker struct {
+		SchemaVersion int                   `json:"schema_version"`
+		Generation    contract.GenerationID `json:"generation"`
+	}
+	if contract.DecodeStrict(b, &marker) != nil || marker.SchemaVersion != 1 || marker.Generation != id {
+		return ErrUnowned
+	}
+	return nil
+}
+
+// OpenBuildOutput rejects replaced generation/output roots before opening a
+// confined directory. Callers must still reject symlinks within its contents.
+func (s *Store) OpenBuildOutput(id contract.GenerationID) (*os.Root, error) {
+	if err := s.checkGeneration(id); err != nil {
+		return nil, err
+	}
+	name := path.Join("builds", string(id), "hugo")
+	info, err := s.root.Lstat(name)
+	if err != nil {
+		return nil, err
+	}
+	if !info.IsDir() {
+		return nil, ErrUnowned
+	}
+	return s.root.OpenRoot(name)
 }

@@ -1,5 +1,5 @@
-// Package assembly currently supplies the member-dom-v1 transformation only.
-// Plan-driven execution, resource capture, validation and promotion are P5 work.
+// Package assembly normalizes and validates a static Hugo assembly against an
+// explicit request and locator. Process/state coordination belongs to app.
 package assembly
 
 import (

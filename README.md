@@ -5,6 +5,7 @@ Hugo/OINK integration using disposable fixtures; P1 supplies settings,
 contracts, and managed storage. P2 adds supervised external Hugo inspection;
 P3 supplies the external OINK assembly package and member DOM normalization.
 P4 adds verified overlay planning and application to adapter-owned storage.
+P5 executes, validates, captures, and promotes one-shot assemblies.
 There is no CLI yet; P6 will use **urfave/cli v3**.
 
 Use Go 1.25 or newer. The adapter's toolchain requirement is independent of
@@ -38,8 +39,12 @@ The internal packages provide these boundaries:
   upstream bindings, claimed paths, and format/locator metadata.
 - `internal/plan`: deterministic overlays, exact candidate verification,
   retained review data, freshness checks, and atomic plan application.
-- `internal/assembly`: member DOM normalization only so far; plan-driven
-  assembly execution, resource capture, and result promotion remain P5 work.
+- `internal/assembly`: strict manifest/HTML agreement, member DOM normalization,
+  and validation of captured publication bytes.
+- `internal/resources`: publication URL mapping, bounded CSS dependency traversal,
+  PNG/JPEG and font-file capture, with explicit unsupported-feature failures.
+- `internal/app`: verified-plan launch, source observation, immutable assembly
+  results, and atomic promotion that respects the latest registered request.
 
 Start settings with `project.New`, or read an existing file with `project.Load`.
 `EditSite`, `EditPublication`, `EditProof`, and `Use` return new documents;
@@ -88,6 +93,34 @@ minimal CSS. `integration.Load` verifies its descriptor and file inventory;
 each source page's URL, returning new HTML with separate raw/final hashes.
 This operation does not certify resource closure or publish an assembly result.
 
+`app.Assembler.Assemble` provides the full P5 operation. Supply saved settings,
+the inherited environment, and an explicit verified plan ID; an empty ID uses
+the applied plan. It rechecks the plan, allocates a fresh destination, executes
+Hugo, validates/captures output, and promotes only a still-current result.
+The outcome distinguishes validated, promoted, and superseded results. Failed
+runs preserve the previous `state/current-assembly.json` reference. This is an
+HTML/manifest/resource package, with typesetter/PDF checks still pending.
+
+For assembly, configure `resourceDir` as the absolute
+`<workDir>/cache/hugo-resources` path in an explicit external base JSON/YAML file
+and include that file in the adapter's Hugo config list **before planning**.
+Keep that base file outside `workDir`. The build does not silently change a
+reviewed plan's cache or content policy. The fixture-only base also disables
+Git metadata because fixtures exclude repository history.
+
+P5's real build and mutation controls use disposable copies:
+
+```sh
+GOTOOLCHAIN=local GOWORK=off GOPROXY=off GOSUMDB=off \
+  TYSE_P5_HUGO=/absolute/path/to/hugo \
+  TYSE_P5_SITE=/absolute/path/to/tyse-docs \
+  TYSE_P5_OINK=/absolute/path/to/oink \
+  go test ./internal/app -run '^TestReal' -v -count=1
+```
+
+See section 12 of [the plan](doc/OINK-INTEGR-PLAN.md) for the qualified resource
+grammar, launch restrictions, source-consistency limits, and acceptance results.
+
 P3's opt-in real build test uses only disposable copies:
 
 ```sh
@@ -123,4 +156,4 @@ GOTOOLCHAIN=local GOWORK=off GOPROXY=off GOSUMDB=off \
 ```
 
 Section 11 of [the plan](doc/OINK-INTEGR-PLAN.md) records preservation,
-collision, retry, and stale-application controls and the remaining P5 work.
+collision, retry, and stale-application controls; section 12 records P5 assembly.
