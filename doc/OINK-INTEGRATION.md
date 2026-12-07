@@ -4,6 +4,9 @@
 
 **Initial findings:** 2026-12-03.
 
+**Latest review:** 2026-12-07 — [pipeline readiness and design
+decisions](#16-pipeline-readiness-review-2026-12-07).
+
 **Companion document:** [Integrating Hugo with TySE](tyse-hugo-integration.md).
 
 This document records findings from the OINK example site and develops the
@@ -14,14 +17,20 @@ proposals, and unresolved questions are distinguished below.
 The current work is design only. No application code or configuration in the
 `tyse-docs` site is to be changed as part of this phase.
 
-**Current direction:** focus on consistently compiling selected content. The
-adapter should understand Hugo configuration, maintain its own proof/print
-settings, and offer a way to reconfigure Hugo accordingly. The first milestone
-ends with an inspectable, validated Hugo assembly: HTML, a selection manifest,
-and its resources. Invoking TySE and serving PDF previews are deferred until the
-typesetter has a runnable CLI. Output listening follows a working one-shot
-assembly path; it is not required for the first milestone. Command names,
-package boundaries, and configuration syntax below remain proposals.
+**Current direction:** the first milestone, consistently compiling selected
+content into validated HTML, a selection manifest, and resources, is implemented
+through P6; see [the implementation plan](OINK-INTEGR-PLAN.md). TySE and fontfind
+now have runnable CLIs, and TySE accepts a prepared publication directory. The
+next proposed milestone connects assembly, font collection/pinning, a captured
+page scaffold, PDF rendering, and preview. Section 16 records the remaining
+compatibility gaps and four decisions for discussion. The shared file-digest
+convention in Decision 1, font reuse with explicit re-evaluation in Decision 2,
+the base/derived print-design model in Decision 3, and the PDF publication policy
+in Decision 4 are agreed. Implementation is pending and the remaining proposals
+await discussion.
+Earlier command/configuration sketches remain design history;
+the implementation plan records their qualified realizations. Output listening
+follows a working one-shot PDF path.
 
 ## 1. Objectives and constraints
 
@@ -2821,6 +2830,10 @@ as part of this design work.
 
 ## 13. Open decisions
 
+This is the original assembly-design checklist. P0–P6 resolutions and evidence
+are recorded in [the implementation plan](OINK-INTEGR-PLAN.md). The subsequent
+TySE/fontfind review and the four current pipeline decisions are in section 16.
+
 1. **Adapter configuration:** syntax/location, project definitions versus local
    session state, and how the active selection reaches Hugo templates.
 2. **Membership and order:** section traversal, explicit lists, optional
@@ -3088,3 +3101,447 @@ Hugo reference documentation consulted:
 
 Configuration and template examples in this document remain proposals until
 validated against the concrete site and toolchain.
+
+## 16. Pipeline readiness review (2026-12-07)
+
+**Assessment:** the executable foundations now exist for a working pipeline
+from Hugo content through font collection and typesetting to PDF preview. The
+remaining work is adapter preparation, persistent font/template pinning, and
+qualification of the actual publication content. Chapter 2 exposes concrete
+rendering gaps; connecting the processes and emitting a descriptor alone will
+not make it renderable.
+
+**Discussion status:** the shared file-digest convention under Decision 1,
+font reuse with explicit re-evaluation under Decision 2, reusable base designs
+with named derived designs and capture per render under Decision 3, and the PDF
+publication policy under Decision 4 were agreed on 2026-12-07.
+The remaining policies in the four decisions in section 16.4 are proposals for
+author review. Recording a design agreement here does
+not implement it. No repository code, Hugo configuration, or original site files
+were changed during this review; executable probes used disposable fixtures.
+
+### 16.1 Implemented capabilities and verification
+
+| Component | Available now | Remaining integration work |
+| --- | --- | --- |
+| `fontfind` | Saved-catalog matching, obtaining bytes, portable font collection and `fonts.yaml`, explicit collection extraction and variable-font preparation | Implement accepted-set reuse and explicit re-evaluation in the adapter; settle match-acceptance thresholds |
+| `tyse` | Prepared-project loading, inventory verification, font mappings/fallbacks, pagination, atomic PDF output | Qualify the publication's HTML/CSS and capture its page-template inputs |
+| `hugo-adapter` | Selected assemblies, validated HTML/manifest/resources, immutable generations, P6 CLI | Produce TySE's prepared-project format and coordinate collection/rendering |
+| Preview | Complete PDF output is available to serve | Local server, successful-generation notification, and eventually watching |
+
+The review covered implementation, contracts and tests in the sibling modules.
+Both CLIs built using the cached Go 1.27.4 toolchain. The TySE test suite passed.
+Fontfind's offline suite passed with the live Google-resolution test excluded
+and real FontTools integration disabled. Live Google downloads, actual FontTools
+execution and native Windows exporter behavior were not qualified by this review.
+
+A disposable font handoff probe used a controlled saved fontconfig catalog
+pointing to a real Gentium Plus fixture. Matching reported `HIGH` confidence for
+the literal family, numeric weight 400 and upright slant. `fontfind collect`
+published a content-addressed font and resolved mapping. A synthetic project
+using TySE's supplied example content was then inventoried, relocated, and
+rendered after deleting the probe's source font and catalog. TySE produced a
+two-page PDF (480 × 660 bp, 736 painted glyph occurrences). It passed
+`qpdf --check`; both pages were rasterized with Poppler and visually inspected.
+
+This establishes a working collection-to-prepared-project-to-PDF handoff for
+that fixture. It does not establish that the current Hugo chapter is renderable,
+that all collected formats are supported, or that discovery on arbitrary host
+catalogs is qualified.
+
+### 16.2 Actual chapter-2 compatibility findings
+
+The existing adapter successfully assembled chapter 2 from private copies of
+the example site, OINK and integration package. Successive temporary inputs
+isolated the following TySE failures:
+
+| Probe | Observed failure |
+| --- | --- |
+| Unmodified retained assembly HTML | `<link rel="stylesheet">` rejected with `input.resource` |
+| Link removed in a derived copy; original CSS supplied explicitly | Unsupported declarations: `white-space:pre-wrap`, `overflow-wrap:anywhere`, `max-width:100%`, `border-collapse`, and `list-style` |
+| Link removed; minimal CSS with `font-size:16px` and `hyphens:none` | Generated TOC `<ul>/<li>` elements and `display:list-item` rejected |
+| TOC additionally removed for diagnosis | Directory listing rejected because `<pre>` and its descendants retain `white-space:pre` |
+
+The last two probes deliberately removed presentation inputs to isolate the
+next failure. They are diagnostic experiments, not proposed production output
+or evidence that omitting the TOC/code block satisfies the chapter proof.
+
+The content loader checks authored CSS declarations, including declarations
+that do not match this selection. Appending overrides therefore cannot make
+the existing general-purpose assembly stylesheet acceptable. Preparation needs
+a dedicated, qualified typesetter representation with ordered explicit CSS.
+Keep the existing browser-oriented assembly available and preserve its identity
+when deriving a new representation.
+
+Generated TOC markup can be adapted to supported structures while retaining its
+entries and links. Faithful preformatted content needs an explicit capability
+in the owning layout/typography modules. Changing the directory listing to
+normal whitespace would lose its intended columns and line breaks. Images,
+tables and broader HTML/CSS require separate qualification as well; resource
+capture does not itself establish rendering support.
+
+Relevant implementation boundaries are the content loader's
+[resource checks](../../pagelayout/content/style.go),
+[element/text profile](../../pagelayout/content/project.go), and
+[CSS declaration profile](../../pagelayout/content/profile.go), alongside the
+adapter's current [assembly stylesheet](../integration/oink/static/tyse/print.css).
+
+### 16.3 Proposed pipeline and ownership
+
+```mermaid
+flowchart LR
+    H[Hugo content] --> A[Validated assembly]
+    A --> P[Adapter preparation]
+    F[fontfind: resolve and collect] --> P
+    P --> J[Immutable prepared project]
+    J --> T[tyse]
+    S[Captured page scaffold] --> T
+    T --> D[Successful PDF generation]
+    D --> V[Preview]
+```
+
+Hugo continues to interpret Markdown, shortcodes and front matter. The adapter
+owns publication selection, preparation and orchestration. Fontfind owns
+discovery, acquisition and explicit font preparation. TySE owns rendering from
+prepared inputs through its supporting layout/typography/PDF modules. Preview
+consumes a completed PDF. These responsibilities fit the existing OS-level
+integration approach and require no Hugo changes.
+
+### 16.4 Four design decisions for discussion
+
+#### Decision 1 — Adopt TySE's prepared-project contract
+
+**Status:** prepared-project adoption remains proposed. The shared file-digest
+convention below is **agreed (2026-12-07)**; adapter integration is pending.
+
+Derive a new immutable project generation from a validated assembly. Include
+qualified HTML, ordered publication CSS, the member manifest, resolved font
+mapping, every referenced font, captured resources, and preparation evidence.
+Emit the existing version-1 `tyse-project.json` descriptor; retain the source
+assembly identity and transformation policy without mutating that assembly.
+
+The [consumer contract](../../tyse/doc/PREPARED-PROJECT.md) already specifies
+HTML, styles, manifest, mapping and a size/SHA-256 inventory. It is the interface
+between applications; neither application needs access to the other's internal
+Go packages. The adapter remains responsible for selection/manifest/DOM agreement;
+TySE retains the manifest as opaque JSON and does not repeat those validations.
+
+##### Agreed shared file-digest convention
+
+Use **ordinary SHA-256 of the exact file bytes** as the common file-content
+digest throughout the TySE ecosystem:
+
+```text
+fileDigest = SHA256(fileBytes)
+```
+
+`tyse/file/v1` identifies the scheme outside the hash calculation. It is an
+identity/metadata label, not a byte prefix supplied to SHA-256. Paths, filenames,
+roles and generation IDs remain separate metadata. Identical bytes therefore
+have the same content digest across collection, preparation, storage and rendering.
+
+Existing `sha256` inventory fields continue to contain the lowercase,
+64-character hexadecimal digest only. This decision does not add fields to
+TySE's strict version-1 descriptor or prescribe a new serialized identity wrapper;
+any later explicit scheme field must be introduced through its enclosing
+contract's versioning rules.
+
+The current implementations overlap as follows:
+
+| Component | Current file-content digest | Consequence of the agreement |
+| --- | --- | --- |
+| `fontfind` project fonts and managed-cache objects | `SHA256(fileBytes)` | Already conforms; preserve content-addressed filenames and verification |
+| TySE prepared-project inventory | `SHA256(fileBytes)` | Already conforms; preserve the current `sha256` field meaning |
+| `hugo-adapter` internal `file-…` identities | `SHA256("tyse-hugo/file/v1" + zero-byte separator + fileBytes)` | Compute the shared content digest from captured bytes at the handoff; keep existing internal identities distinguishable |
+
+Fontfind's [digest implementation](../../fontfind/internal/fontcache/store.go)
+is used for `fonts/fontfind-<digest>.ttf`/`.otf` filenames, managed-cache objects,
+and integrity/ownership checks. Its textual `fontfind-` filename prefix is
+outside the hash. Adopting the shared convention therefore requires no change
+to those font digests or filenames.
+
+The adapter's internal digest cannot be converted by removing its visible
+`file-` prefix: its hash input includes a domain label. Existing retained
+identities must keep their original interpretation. Introducing the shared
+content digest must not silently reinterpret old records or change their hash
+semantics under the same contract version.
+
+Keep **file-content identities** separate from **structured identities** for
+requests, configurations, environments and preparation recipes. Domain-separated
+hashing remains appropriate for those structured identities. In particular,
+fontfind's [preparation cache key](../../fontfind/prepare.go) includes the source
+digest, face index, complete axis tuple, preparation policy and backend version.
+That key identifies the recipe; the resulting font's ordinary SHA-256 identifies
+its actual bytes. Standardizing the latter does not replace the former.
+
+**For comment:** adopt the existing consumer format unchanged, with adapter
+provenance and transformation details retained as inventoried evidence?
+
+#### Decision 2 — Separate discovery from persistent font pinning
+
+**Status:** reuse of the accepted font set and the explicit plan/apply workflow
+below are **agreed (2026-12-07)**. Implementation is pending; command syntax
+remains a design sketch. Confidence and alternative-selection policies remain
+open.
+
+Resolve and accept a font set explicitly, then reuse it for ordinary content
+rebuilds until the author explicitly accepts a replacement. Reuse includes the
+captured font files, resolved mapping and fallback order; ordinary rebuilds do
+not repeat discovery or require the original installed fonts to remain available.
+Installing a new font or refreshing a catalog does not change the accepted set.
+
+The accepted set belongs to the publication's print design. Chapter-2 and
+whole-book proofs using that design share it; changing the content selection
+does not initiate discovery. Decision 3 defines the agreed base/derived design
+model; its concrete configuration format remains to be specified.
+
+Fontfind already writes content-addressed font files and a portable resolved
+mapping. That pins the bytes within one prepared generation. Repeating discovery
+for each Markdown edit could nevertheless choose different bytes after a catalog
+refresh or installed-font update. The adapter should therefore retain the
+accepted set across generations, together with requirements, selected attributes,
+match confidence, source/catalog identities, preparation face/axes/backend where
+applicable, and final byte identities.
+
+For those final byte identities, use the agreed shared file-content digest in
+Decision 1. Fontfind's existing content-addressed output already provides it.
+A content digest identifies bytes; the explicit workflow below determines when
+to reconsider and replace the accepted set.
+
+##### Explicit re-evaluation workflow
+
+Extend the adapter's plan/apply pattern to fonts. These commands illustrate the
+agreed workflow; they are not implemented commands:
+
+```sh
+# Re-evaluate the publication's requirements against saved catalogs.
+tyse-hugo fonts plan
+
+# Alternatively, refresh the macOS catalog before re-evaluating.
+tyse-hugo fonts plan --refresh-catalog macos
+
+# Accept the captured candidate reported by either planning command.
+tyse-hugo fonts apply FONT_PLAN_ID
+```
+
+Both planning commands use the configured publication and print design. Keep
+two operations distinct:
+
+- **Re-evaluate selection:** match the current requirements against saved
+  catalogs. Use this after changing family, weight, fallback preferences or
+  variable-font axes. Planning does not implicitly refresh those catalogs.
+- **Refresh discovery sources:** explicitly regenerate the named catalog so
+  newly installed fonts become available, then re-evaluate selection. Fontfind
+  already separates catalog refresh from matching; the adapter exposes this
+  distinction through the optional flag. Remote downloads and FontTools
+  execution retain their own explicit controls.
+
+`fonts plan` collects a candidate set into separate adapter-managed storage,
+captures its mapping and files, and checks compatibility with TySE's supported
+font formats. Its report compares the candidate with the accepted set: selected
+families and faces, changed bytes even where names are unchanged, preparation
+axes, fallback order and match confidence. It identifies unchanged results as
+such. The accepted set stays active while the candidate is reviewed.
+
+`fonts apply FONT_PLAN_ID` selects exactly the captured candidate, after checking
+its integrity and that its requirements and target still match the current
+request. It does not repeat discovery. The first accepted set uses the same
+workflow. A failed operation leaves the previous accepted set usable, and
+previously prepared projects retain their original fonts and mappings.
+
+Ordinary text edits continue using the accepted fonts and declared fallbacks.
+If font requirements change, report the accepted set as out of date and require
+explicit planning and application before preparing a new render. Missing or
+corrupt pinned files likewise produce a diagnostic rather than selecting
+replacement fonts. Assembly can still proceed independently, and existing
+prepared projects remain tied to their captured inputs.
+
+##### Remaining acceptance policy
+
+Acceptance policy remains to be agreed. `collect` can succeed with `MODERATE`
+or `LOW` confidence; explicit-path sources have no fabricated match confidence.
+Fontfind can obtain CFF as well as TrueType, while the current PDF backend
+requires static, single-face monochrome TrueType. A usable collected mapping
+therefore needs both selection acceptance and consumer-profile qualification.
+Requirements do not implicitly authorize catalog refresh, downloads or FontTools
+execution. These remain explicit preparation capabilities.
+
+**For comment:** which confidence and alternative-selection policies should
+apply when accepting a new set?
+
+#### Decision 3 — Reuse base print designs, derive named designs, and capture each resolved design
+
+**Status:** the base/derived design model and capture of the resolved design for
+each render are **agreed (2026-12-07)**. Implementation is pending; the concrete
+configuration format and customization interface remain to be specified.
+
+Keep Hugo assembly templates and TySE page templates distinct. Hugo's templates
+assemble selected content into HTML. TySE's page template supplies the receiving
+page scaffold. A print design binds the related layout and typography inputs:
+
+- Page-template HTML and template CSS for the page scaffold.
+- Publication CSS for flowing content, including paragraphs, headings and
+  article starts.
+- Font requirements and, for the publication using the design, its accepted
+  font set under Decision 2.
+
+##### Reusable bases and named adaptations
+
+Provide an author-independent **base design**, analogous to a LaTeX document
+class. For example, `book-a5` supplies coherent defaults for page geometry,
+typography and chapter treatment. An author can select it directly and obtain
+sensible output without first defining adaptations.
+
+Author adaptations belong to a **named derived design** with its own definition.
+It declares its base and only the changes it needs; unchanged parts are inherited.
+For example:
+
+```text
+book-a5                 reusable base design
+└── my-book             adaptations for this publication
+```
+
+`my-book` might change inner margins, heading styles or font requirements. The
+author selects `my-book` as a complete design for chapter-2 and whole-book proofs.
+Adaptations are part of that definition, rather than a separate override file
+that must be remembered at build time. Normally keep the derived definition with
+the publication so collaborators can share it; personal reusable designs are
+also possible. This is a design convention, not a requirement to modify the
+original Hugo site during current integration work.
+
+The base reference identifies an **explicit revision**, not a moving latest
+version. Adopting a newer base is deliberate; editing or updating an upstream
+design must not silently change a publication's derived design. The concrete
+revision and storage representation remains to be designed.
+
+##### Resolve adaptations in a defined order
+
+The adapter loads the selected base revision, applies the derived design's
+declared changes, then captures the resolved inputs for rendering. Start with
+clear rules for each input type:
+
+- Structured settings have explicit replacement rules, for example replacing
+  a page-size setting.
+- CSS retains the distinction between page-template styles and publication
+  styles. Within each set, base styles precede derived styles in a recorded
+  order. Later CSS does not automatically defeat more specific earlier rules;
+  base designs must support customization through suitable selectors and a
+  documented cascade strategy compatible with TySE.
+- A derived design may replace the page-template HTML as a whole. Named template
+  customization points can follow when concrete needs justify them; arbitrary
+  HTML merging is not part of this initial model.
+
+Changing resolved font requirements makes the accepted font set out of date and
+requires the explicit planning and acceptance workflow in Decision 2. A change
+to paragraph spacing alone continues to use the accepted fonts. The same check
+applies when deliberately adopting a new base revision.
+
+The article rule proposed by the TySE handoff remains
+`main > section { break-before: page; }`. When adopting that default, replace
+the existing `main > section + section` rule, which excludes the first article
+and has higher specificity. Any adaptation of this behavior belongs to the
+derived design's publication CSS and is captured with it.
+
+##### Capture the resolved design for each render
+
+Retain the base revision, derived definition and their identities as provenance,
+together with the effective settings and exact resolved template, ordered CSS,
+referenced resources and accepted font mapping/files. Use the shared file-content
+digests from Decision 1. A recorded path to an editable design file is not a
+snapshot; the bytes must remain available, either in the render's captured
+inputs or through retained immutable resources.
+
+Each render records which resolved design it used. Editing `my-book` can produce
+a new snapshot for a subsequent render while the earlier output retains its
+original inputs. Capture preserves the evidence for that output without preventing
+authors from continuing to adapt their design.
+
+The current `book-a5` request in adapter settings is still metadata; implementing
+this decision must give design names concrete bindings. TySE presently accepts
+`--template` and optional `--template-css` as explicit inputs, separately from
+its prepared publication. Keep that interface: the adapter resolves and captures
+the selected design, then passes the captured paths and prepared publication to
+TySE. Design inheritance remains the adapter's responsibility.
+
+#### Decision 4 — Publish successful PDFs and preserve the last successful output
+
+**Status:** the PDF publication policy below is **agreed (2026-12-07)**.
+Implementation is pending. Generation identifiers, storage layout and replacement
+mechanics are implementation details, not further author-facing policy decisions.
+
+##### Agreed publication behavior
+
+- A successfully completed and validated render becomes the current PDF only
+  if its request is still current.
+- A failed attempt preserves the last successful PDF. Partial or failed output
+  must not replace it.
+- The preview reports the latest failure and clearly identifies the displayed
+  PDF as the previous successful output. It must not imply that this PDF
+  represents the latest source or selection. If no render has succeeded yet,
+  report the failure without presenting a current PDF.
+- If builds overlap, an older attempt finishing late must not become current
+  after a newer request. This is a coordination consequence of the same policy.
+
+Keep assembly, prepared input, render attempts and successful PDF state
+distinguishable. A newly prepared project can be valid even when rendering it
+fails; the displayed PDF still belongs to the earlier successful input:
+
+```text
+Prepared input B -> rendering fails
+Displayed PDF   -> successful result from input A
+Status          -> latest attempt B failed; showing A
+```
+
+##### Supporting implementation details
+
+Record which prepared input, captured resolved print design and tool versions
+produced each render result. These identities provide provenance and distinguish
+outputs from subsequent attempts. They may be opaque internal identifiers;
+authors need not assign or manage serial numbers or PDF versions.
+
+Generation-specific storage and an atomic current-PDF reference are one way to
+implement the policy. The identifier format, directory layout and exact
+replacement mechanism remain implementation choices. They must preserve the
+last successful output until a complete eligible replacement is safely published.
+TySE already publishes a complete PDF atomically and preserves an existing
+destination on failure; the adapter must also coordinate request freshness and
+preview status.
+
+Preparation and PDF publication have separate success boundaries. A successful
+font mapping publication alone is not a completed prepared project: a collector
+may report a late cleanup failure after producing a usable mapping. Preparation
+failures preserve the previous valid prepared project and current PDF. Once a
+new prepared project is accepted, a later rendering or PDF-publication failure
+leaves the previous successful PDF current without invalidating that prepared
+project.
+
+### 16.5 Preview and recommended next milestone
+
+Begin with a small localhost server serving a completed PDF and an HTML wrapper.
+Add SSE notifications after successful PDF promotion, then add watching. This
+follows the existing [preview design](tyse-live-pdf-preview.md) and keeps preview
+independent of typesetting. A working one-shot PDF path should precede automatic
+rebuild scheduling.
+
+The recommended milestone is **chapter 2 to a portable, reproducible PDF**:
+
+1. Qualify its typesetter representation and resolve the TOC/preformatted-content
+   gaps, with reusable layout behavior implemented by the owning modules.
+2. Implement adapter preparation using the agreed project, font and print-design
+   decisions, retaining complete inputs and provenance in a new generation.
+3. Coordinate one-shot TySE execution and current-PDF promotion.
+4. Demonstrate relocation, pinned-font reuse, template identity, failed-render
+   preservation and basic PDF preview.
+
+Live Google downloads, real FontTools execution, broader publication features,
+numbered contents and printed folios remain separate qualifications. The
+successful synthetic PDF probe establishes that the downstream handoff works;
+the actual chapter remains the acceptance target for the integrated pipeline.
+
+Supporting sibling documents:
+
+- [Font collection](../../fontfind/collection/README.md).
+- [Font discovery and preparation boundaries](../../fontfind/doc/tyse-font-discovery-and-instancing.md).
+- [TySE prepared-project input](../../tyse/doc/PREPARED-PROJECT.md).
+- [TySE producer and consumer handoffs](../../tyse/doc/HANDOFFS.md).
+- [TySE publication and article-boundary design](../../tyse/doc/MULTI-SOURCE-CONTENT.md).

@@ -1,16 +1,25 @@
-# OINK integration implementation plan: chapter-2 assembly
+# OINK integration implementation plan: chapter-2 assembly to PDF
 
 **Status:** P0 qualified for the explicit local-replacement context in section 7.
 P1–P6 are implemented and checked as recorded in sections 8–13.
 The chapter-2 assembly milestone is complete within the qualified context.
-The CLI uses **urfave/cli v3.14.0**; typesetting/PDF remain deferred.
+The CLI uses **urfave/cli v3.14.0**. P7–P14 below plan the next milestone:
+chapter-2 preparation, PDF publication, and browser preview. These phases are
+**planned, not implemented**.
 
-**Date:** 2026-12-04.
+**Updated:** 2026-12-07. P6's completion record is dated 2026-12-04.
 
 **Design basis:** [OINK-INTEGRATION.md](OINK-INTEGRATION.md), especially sections
-9.6–9.7 (inspection/planning), 10 (chapter-2 templates), and 11.3–11.4
-(assembly/CLI). That document remains the detailed design discussion; this plan
-orders the work and defines when the first milestone is complete.
+9.6–9.7 (inspection/planning), 10 (chapter-2 templates), 11.3–11.4
+(assembly/CLI), and section 16 (pipeline qualification and agreed decisions).
+That document remains the detailed design discussion; this plan orders the work
+and defines the exit gates for each milestone.
+
+**Reading this plan:** sections 1–13 retain the completed assembly milestone and
+its historical scope and evidence. Their PDF/preview exclusions and statements
+about a future typesetter CLI describe that milestone. [Section 14](#14-hugo-to-pdf-milestone)
+starts the new plan, based on the now-available TySE and fontfind CLIs. No code,
+configuration, sibling module, or original site changes accompany this update.
 
 P0 has experimental evidence from disposable fixtures; P1 now supplies the
 adapter foundation, P2 supplies configuration inspection, and P3 supplies the
@@ -2053,3 +2062,474 @@ CLI** producing validated assembly packages. A runnable **typesetter CLI**,
 layout/fonts/pagination, PDF production, output watching and preview remain
 separate future work. No changes were made to Hugo or the original `tyse-docs`
 site, and no Git actions were taken.
+
+## 14. Hugo-to-PDF milestone
+
+### 14.1 Outcome and scope
+
+An author uses the existing Hugo/OINK selection workflow to assemble chapter 2,
+selects a reusable base print design or a named derived design, explicitly plans
+and accepts a font set, and produces a PDF with one adapter build operation.
+Subsequent content edits reuse those captured fonts. The author can view the
+last successful PDF and the latest attempt's status in a local browser preview.
+
+The acceptance target remains the actual English `starter-book` chapter
+`/book/02-structure`, including its authored number, headings, generated contents
+entry and preformatted directory listing. A synthetic PDF or a chapter with its
+TOC/code block removed does not complete this milestone. Use a supported
+multi-chapter fixture to exercise ordering and article breaks. Preserve P6's
+whole-book and two-chapter assembly controls; PDF support for every element in
+the example's full book is a separate qualification, not an implied promise.
+
+Continue using unmodified Hugo and disposable copies of `tyse-docs` and OINK.
+Keep authored site files and ordinary website behavior unchanged. Generated
+settings, overlays, designs used in tests, fonts, projects and PDFs live in
+adapter-owned external storage. The existing assembly workflow remains usable
+without installing TySE or fontfind.
+
+The first supported pipeline uses local design assets and controlled saved
+catalogs with static, single-face monochrome TrueType fonts. Qualify explicit
+refresh of the initial host's catalog separately from matching saved catalogs.
+Downloads and FontTools execution remain explicit capabilities. Real remote
+discovery/downloads, variable-font instancing, broader host support, and richer
+content profiles do not become qualified merely because an upstream tool offers
+them. Unsupported content or fonts must produce a specific diagnostic.
+
+One-shot PDF generation precedes preview; preview consumes published results.
+Source/output watching, automatic rebuild scheduling, page-range extraction,
+native viewer integration, PDF.js diagnostics and source synchronization remain
+later work. Preview notifications about committed results do not require a Hugo
+filesystem listener.
+
+### 14.2 Agreements, assumptions, and remaining gates
+
+The controlling agreements are in [design section 16.4](OINK-INTEGRATION.md#164-four-design-decisions-for-discussion).
+
+| Decision | Commitment carried into implementation | Phases |
+| --- | --- | --- |
+| Shared file digest | Ordinary SHA-256 of exact file bytes; `tyse/file/v1` identifies the scheme outside the hash. Preserve the interpretation of existing adapter identities. | P8, P10–P12 |
+| Accepted fonts | Reuse captured files, mapping and fallback order across ordinary rebuilds and chapter selections. Replacement requires explicit planning and application of the captured candidate. | P10–P13 |
+| Print designs | Provide author-independent bases, named derived definitions, explicit base revisions, and capture the resolved design for every render. | P9, P11–P13 |
+| PDF publication | Publish only complete, validated results for the current request. Failure preserves the last successful PDF with truthful status; superseded attempts cannot become current. | P12–P14 |
+
+Two design questions remain open in the discussion document. This plan does not
+silently mark them accepted:
+
+- **Prepared-project adoption:** use TySE's existing version-1 artifact contract
+  as the planning assumption. Confirm the adapter handoff in P7 before fixing
+  the producer schema. Prefer the implemented consumer contract unchanged;
+  additional producer evidence belongs in inventoried files, not unknown
+  descriptor fields. If the decision changes, revise the dependent gates.
+- **Font acceptance:** settle confidence thresholds and alternative-selection
+  rules by P10. Until then, qualification uses explicit fixture sources or
+  controlled HIGH-confidence matches. A successful `collect` exit does not
+  establish that every candidate is acceptable. Tests must cover lower-confidence
+  outcomes without assuming an as-yet-unagreed override policy.
+
+Configuration schemas, revision representations, internal generation identifiers,
+storage layout, PDF-validation tooling and exact command grammar are implementation
+choices to document in their phases. They support the agreed behavior and do not
+require authors to manage PDF serial numbers. Neither a new public Go API nor a
+new ecosystem-wide utility module is required for this milestone.
+
+### 14.3 Module and package boundaries
+
+Retain the external executable and artifact boundaries. The adapter orchestrates
+Hugo, fontfind and TySE; it does not duplicate their source interpretation,
+matching, shaping, layout or PDF algorithms. Proposed internal package names below
+describe responsibilities and may be combined where that makes the code simpler.
+
+| Owner / proposed location | Responsibility | Boundary |
+| --- | --- | --- |
+| Hugo + existing `internal/hugo`, `plan`, `assembly`, `resources`, `integration/oink/` | Preserve P0–P6 inspection, selection, assembly validation and resource capture | Hugo remains an unmodified process; retained assemblies stay immutable |
+| `hugo-adapter/internal/project`, `contract`, `workspace` | Extend settings, explicit stage records, shared file digests, retained inputs and atomic references | Separate desired state, accepted fonts, prepared inputs, render attempts and successful PDFs; retain existing contract meanings |
+| `hugo-adapter/internal/process` or equivalent small shared helper | Supervise external executables, timeouts, cancellation, bounded private diagnostics and invocation identities | Extract reusable behavior from the current Hugo runner only as needed; tool-specific parsing stays with each caller |
+| `hugo-adapter/internal/printdesign` | Resolve base revisions and derived definitions; order CSS and capture effective design inputs | No layout engine and no silent tracking of upstream design edits |
+| `hugo-adapter/internal/fontset` | Invoke fontfind, evaluate candidate reports/profile, retain candidates, apply an accepted set and reuse it | Fontfind owns discovery, acquisition, extraction and instancing; applying a candidate never rediscovers fonts |
+| `hugo-adapter/internal/preparation` | Derive qualified typesetter HTML/CSS, revalidate member agreement, bind design/fonts and emit the prepared-project inventory | Does not mutate an assembly or conceal unsupported source content; TySE retains the manifest as opaque JSON |
+| `hugo-adapter/internal/render` + `app` | Invoke TySE from captured inputs, validate PDF completion, retain results and coordinate publication | TySE owns rendering; neither process success alone nor a mapping commit publishes the full pipeline |
+| `hugo-adapter/internal/preview` | Serve completed PDFs and attempt status; notify clients after state publication | No layout or font discovery; client failures do not invalidate a good PDF |
+| `cmd/tyse-hugo`, `internal/cli` | Expose application operations with urfave/cli v3 and consistent text/JSON results | No subprocess calls to the adapter's own CLI and no stage algorithms in handlers |
+| `fontfind` | Existing requirements/collection CLI, saved catalogs, reports and portable resolved mapping | Fix genuine discovery/preparation defects upstream; application acceptance and pinning belong to the adapter |
+| `tyse` | Existing prepared-project consumer, explicit page-template arguments and atomic PDF writer | No Hugo-specific types, discovery at render time, or adapter design inheritance |
+| `pagelayout/content`, `css-box-layout`, `typography`, `khipu` and other owning renderer modules as needed | Qualify/fix faithful preformatted content and other specific rendering gaps | Route each reproducer to its actual owner; do not copy renderer algorithms into the adapter |
+
+The P0–P6 restriction against needing sibling changes applied to assembly. The
+PDF milestone may require narrowly scoped upstream rendering work. Such work
+must be named and tested at its owning boundary. This update records those
+dependencies without changing any sibling code.
+
+### 14.4 Stage records and invalidation
+
+Keep the original validated assembly, the resolved design snapshot, accepted
+font set, prepared project, render attempt and successful PDF distinguishable.
+Names such as `current-project` and `current-pdf` are conceptual references here,
+not prescribed filenames. Capture enough provenance to trace a PDF back through
+all of these inputs and the executable identities.
+
+| Change or event | Required behavior |
+| --- | --- |
+| Markdown or selected chapters change | Assemble/prepare/render the requested content; reuse the design's accepted fonts |
+| Derived CSS or page template changes | Capture a new resolved design and affected prepared/render inputs; keep old snapshots; reuse fonts if requirements are unchanged |
+| Resolved font requirements change | Mark the accepted set out of date; assembly may continue, but new preparation waits for explicit font plan/apply |
+| Catalog refresh or installation changes | Do not alter the accepted set; only an explicit re-evaluation can propose replacement |
+| New base design revision exists | Continue using the referenced revision until the author deliberately adopts another |
+| Pinned font or captured input missing/corrupt | Fail with a specific diagnostic; never silently substitute or rediscover |
+| Preparation fails | Preserve the previous valid prepared project and successful PDF |
+| Rendering of valid prepared input B fails | Keep B as valid prepared input, continue showing successful PDF A, and report B's failure |
+| An older attempt finishes after a newer request | Retain its outcome for diagnosis if useful, but do not publish it as current or overwrite the newer attempt's status |
+
+Reuse eligibility must include the relevant semantic inputs and consumer profile,
+not merely a human-readable name. Whole-design changes need not all invalidate
+fonts: font requirements and acceptance/profile compatibility determine font-set
+reuse. Supersession must detect intervening requests even if selection changes
+away and back to the same value.
+
+## 15. PDF phase order and gates
+
+All phases below are **planned**. Update each phase with actual evidence when it
+is implemented; the existing synthetic handoff probe is a baseline, not an exit
+record for these phases.
+
+| Phase | Deliverable | Prerequisite | Exit gate |
+| --- | --- | --- | --- |
+| P7 | Qualified downstream contract and faithful chapter-2 rendering profile | P6 and design review | Real toolchain renders the complete chapter through a disposable handoff; gaps resolved at their owners |
+| P8 | Settings/contracts, shared file digests, retained stage storage and process boundaries | P7 contract qualification | Old assembly state remains valid; new stage inputs and failures are represented safely |
+| P9 | Reusable base and named derived print designs | P8 and qualified template/CSS profile | Deterministic resolution and captured inputs survive edits to their originals |
+| P10 | Explicit font planning/application and persistent reuse | P9, P7 font profile and acceptance-policy decision | Accepted fonts remain stable until an exact reviewed candidate is applied |
+| P11 | Portable prepared-project production | P7 complete, P9–P10 | TySE consumes the relocated captured project and design without source-machine dependencies |
+| P12 | Supervised one-shot rendering and PDF publication | P11 | Success, failure, cancellation and supersession obey Decision 4 |
+| P13 | CLI integration and one-shot end-to-end acceptance | P8–P12 | Author workflow produces the actual chapter PDF and passes failure/reuse controls |
+| P14 | Browser preview of committed results | P12–P13 | Correct PDF and latest status survive updates, failures, reconnects and restarts |
+
+P7 has separable contract and renderer-compatibility work. P8 and independent
+design/font work may proceed once the relevant contracts are qualified while a
+named upstream rendering issue is still open. P7 remains incomplete, and P11's
+exit and the end-to-end milestone remain blocked, until the actual chapter is
+faithfully renderable. This permits progress without hiding the capability gate.
+Thin command wiring may accompany individual phases; P13 consolidates and
+qualifies the complete user workflow.
+
+### P7 — Qualify the downstream handoff and chapter profile
+
+**Owners:** adapter qualification fixtures; fontfind/TySE maintainers and the
+specific rendering modules identified by each reproducer.
+
+**Work:**
+
+- Record compatible executable, Go/toolchain and sibling revisions using
+  disposable fixtures. Recheck the review's failures against those exact inputs;
+  do not infer that a newer checkout still has or has fixed them.
+- Confirm [TySE's version-1 project contract](../../tyse/doc/PREPARED-PROJECT.md),
+  [fontfind collection/report behavior](../../fontfind/collection/README.md),
+  template arguments, consumer font profile and failure exits. TySE currently
+  reports human-readable completion on stderr; do not assume a JSON render API.
+- Establish a dedicated typesetter HTML/CSS profile. Handle stylesheet links
+  through an explicit preparation transform and ordered CSS. Unsupported
+  declarations are checked even when selectors do not match, so appending
+  overrides to the browser stylesheet cannot qualify it.
+- Retain TOC entries/links using supported generated markup. Turn the `<pre>`
+  whitespace rejection into an owning-module regression and provide faithful
+  line/indentation handling. Preserve author content; diagnostic removal of a
+  TOC or conversion of the listing to ordinary whitespace is not an exit path.
+
+**Acceptance:**
+
+1. A disposable real-Hugo chapter assembly, controlled fonts and explicit page
+   template produce a structurally valid PDF with the complete expected content.
+   Inspect every rendered page for directory-listing alignment, headings, TOC,
+   clipping and overflow. Record page geometry/count as observed, not guessed.
+2. The handoff/profile, transformation rules, unsupported features and exact
+   toolchain are recorded. Each required upstream fix has a focused regression
+   in its owning module and is rechecked through the executable handoff.
+3. Controlled font/profile failures and malformed inputs produce diagnostics;
+   the original site, theme and existing adapter assembly output remain intact.
+
+### P8 — Extend contracts, settings, storage and process supervision
+
+**Owners:** `project`, `contract`, `workspace`, shared process helper and `app`.
+
+**Work:** add versioned settings and stage records for selected print design,
+font/tool configuration, acceptance/profile identity, prepared inputs and render
+outcomes. Define migration/read compatibility for existing settings and retained
+P1–P6 records. Add ordinary byte SHA-256 as a distinct content digest; keep legacy
+`file-…` identities and structured request/recipe hashes under their old meanings.
+Reuse locking, immutable artifacts and atomic reference operations, extending
+their ownership rules only where new stages require it. Share process mechanics
+without moving Hugo-specific decoding into a generic runner.
+
+**Acceptance:**
+
+1. Old settings and assemblies remain readable and usable. Tests prove that
+   existing identities are not reinterpreted and that a shared file digest is
+   computed from captured bytes, never by stripping `file-`.
+2. Independent standard SHA-256 results match adapter, TySE inventory and
+   fontfind filename digests for the same fixture bytes. Structured identities
+   remain distinct and no new scheme field is injected into TySE v1 JSON.
+3. Incomplete writes, competing updates and interruption cannot expose a partial
+   stage as current. Captured records distinguish input acceptance from rendering
+   and publication, and retain referenced inputs used by older results.
+4. Controlled child processes establish argument/path handling, timeout,
+   cancellation/child cleanup and private diagnostic handling. P0–P6 process and
+   workspace regressions remain green; PDF tools are unnecessary for assembly.
+
+### P9 — Resolve and capture base and derived print designs
+
+**Owner:** `printdesign`, with adapter settings and external design assets.
+
+**Work:** specify a minimal versioned definition for a standalone base and a
+derived design referencing an exact base revision. Supply a qualified `book-a5`
+base usable without author adaptations and a `my-book` example. Define explicit
+setting replacement, whole-template replacement and ordered base/derived CSS
+within the separate publication/template style streams. Capture effective inputs
+and provenance before rendering. Keep arbitrary HTML merging and a general
+template-extension framework outside this first implementation.
+
+**Acceptance:**
+
+1. The base alone resolves successfully; a derived design changes only declared
+   values and preserves inherited defaults. Both work across proof selections.
+   Invalid references, revision mismatches, unsupported definitions and cycles
+   are diagnosed rather than silently resolved to another design.
+2. A rendered fixture demonstrates the intended CSS customization behavior,
+   including specificity, and the qualified article-break rule. File order
+   alone is not taken as evidence that an adaptation wins the cascade.
+3. Editing/deleting original templates, CSS or local resources after capture
+   leaves earlier snapshots usable. A deliberate base update or derived edit
+   yields new resolved evidence; upstream edits never change a pinned revision.
+4. The captured design resolves to concrete TySE template arguments. If multiple
+   template stylesheets must be materialized for its single `--template-css`
+   input, preserve ordering and relative resource bases explicitly and inventory
+   the result. Font-requirement changes are distinguishable from spacing changes.
+
+### P10 — Plan, apply and reuse accepted font sets
+
+**Owner:** adapter `fontset`; fontfind supplies the existing CLI operations.
+
+**Work:** implement font re-evaluation against saved catalogs and optional
+explicit provider refresh as separate operations. Run collection into an isolated
+candidate, preserving relative requirements paths and reporting changes in faces,
+bytes, axes, fallback order and confidence. Evaluate both process outcome and
+report, plus the agreed acceptance policy and consumer profile. Apply a candidate
+by identity after verifying its captured inputs and current target requirements;
+never rediscover during application. Retain the accepted mapping and every
+referenced font, including unused rules and fallbacks.
+
+**Acceptance:**
+
+1. First acceptance and replacement use the same plan/apply workflow. Editing a
+   catalog or original font between plan and apply does not change the candidate
+   being applied. Changed requirements or candidate tampering blocks application.
+2. Content edits and chapter-2/whole-book selection changes reuse identical
+   accepted font bytes and mapping with **zero fontfind discovery/collection,
+   catalog refresh, download or FontTools calls** during ordinary rebuilds.
+3. Explicit re-evaluation detects a changed candidate without replacing the
+   active set. Explicit refresh invokes only the selected provider; refreshing
+   catalogs alone does not activate fonts. Qualify the initial host provider
+   separately and use controlled providers for deterministic failure tests.
+4. No-match, unacceptable confidence, unsupported font format, missing report,
+   preparation failure and late collector error all preserve the accepted set.
+   Explicit-path sources retain their absence of match confidence. Missing or
+   corrupt pinned files fail without substitution; requirements drift prevents
+   new preparation until an applicable set is accepted.
+5. Mapping/files relocate together and preserve fallback/rule order. Do not
+   prune files referenced by retained projects; fontfind ownership metadata is
+   not a substitute for the adapter's complete inventory.
+
+### P11 — Produce and validate portable prepared projects
+
+**Owner:** `preparation`, with `assembly`, `resources`, `printdesign` and `fontset`.
+
+**Work:** derive a new typesetter representation from a validated retained
+assembly using P7's versioned transform. Bind resolved publication CSS and
+accepted fonts, revalidate selection/manifest/DOM agreement after transformation,
+and capture the complete dependency closure and evidence. Under the confirmed
+contract, emit exactly TySE v1's `schema_version`, `generation`, `html`, ordered
+`styles`, `manifest`, `fonts` and `files` fields. The descriptor does not inventory
+itself. Record the original assembly identity and transformation profile without
+mutating that assembly. The captured page scaffold remains an explicit render
+input, retained and inventoried alongside the project under adapter ownership.
+
+**Acceptance:**
+
+1. The real consumer accepts the emitted descriptor. Every designated file,
+   mapping target, unused font/fallback, content resource and preparation-evidence
+   file is inventoried with byte size and ordinary SHA-256. Paths, symlinks and
+   size limits follow the consumer contract; materialize portable regular files.
+2. The derived DOM preserves member identities/order, authored numbering,
+   heading anchors, internal references, TOC membership and preformatted text.
+   Removing linked styles never silently drops required presentation; the
+   qualified styles are explicit and ordered. The original assembly is unchanged.
+3. Relocating the prepared project **and captured design inputs** still renders
+   after removing access to the disposable source site, base/derived files,
+   original fonts, catalogs and caches. Template arguments use the relocated
+   capture. Historical source paths in provenance are not runtime dependencies.
+4. Missing/tampered mapping or resources, unsupported HTML/CSS, omitted closure,
+   escaped paths and a partially published collection block project acceptance
+   and preserve the previous project/PDF. Capture alone does not qualify an
+   image, table or other element for rendering.
+
+### P12 — Render once and publish eligible PDFs
+
+**Owner:** `render`, `app` and `workspace`; TySE remains an external renderer.
+
+**Work:** invoke TySE with the retained project and captured template inputs,
+writing to a separate candidate PDF outside immutable inputs. Record request,
+input/design/font and tool identities with each outcome. Define a concrete PDF
+validation check for complete parseable output and positive page count; neither
+a filename nor a `%PDF` prefix suffices. Choose its parser/tool dependency in
+this phase and document the runtime requirement. After successful rendering and
+validation, recheck request freshness and publish atomically. Do not parse TySE's
+human-readable completion message as a stable machine contract.
+
+**Acceptance:**
+
+1. A successful current render becomes the current PDF with matching provenance.
+   Process failure, timeout, cancellation, later-page failure, missing/truncated
+   output, validation failure and publication failure leave the old PDF byte-for-
+   byte intact. Existing input-alias protections remain effective.
+2. Valid prepared input B remains available after its render fails while PDF A
+   stays current. Status exposes both facts. A failure before any success reports
+   no current PDF, rather than fabricating one from a partial file.
+3. Controlled overlapping attempts prove that old completion cannot supersede
+   a newer request, including when that newer attempt fails or the user changes
+   selection away and back. Late failure cannot overwrite newer success status.
+4. Changing live design/font source files during a render cannot alter captured
+   inputs. Promotion failure or restart cannot expose a half-written current
+   record; any retained candidate is distinguishable from published success.
+
+### P13 — Expose and qualify the complete CLI workflow
+
+**Owner:** `internal/cli`, `cmd/tyse-hugo` and application-level acceptance tests.
+
+**Work:** extend the existing urfave/cli v3 CLI with design selection/inspection,
+font plan/show/apply, preparation, build and status operations. Commands below
+are planned vocabulary, not currently available interfaces. Finalize grammar
+and JSON schemas while keeping argument parsing separate from operations:
+
+| Planned operation | Behavior |
+| --- | --- |
+| Configure/select/inspect a named design | Save desired intent and explain resolved base revision and adaptations; do not accept new fonts implicitly |
+| `fonts plan` / `fonts plan --refresh-catalog macos` | Capture and compare a candidate, optionally refreshing the explicitly selected source first |
+| `fonts plan show FONT_PLAN_ID` / `fonts apply FONT_PLAN_ID` | Review retained evidence; apply those exact bytes subject to freshness/integrity checks |
+| `prepare` | Derive and retain the consumer project from a current validated assembly, design and accepted fonts |
+| `build` | Coordinate current assembly, preparation and TySE rendering with the existing explicit Hugo plan/apply prerequisites |
+| `status` | Distinguish desired proof/design, accepted fonts, prepared input, latest attempt and last successful PDF |
+| `serve` (P14) | Serve committed output/status; do not start discovery or typesetting as a side effect |
+
+**Acceptance:**
+
+1. From disposable site/theme copies, the documented executable workflow selects
+   chapter 2, resolves the base and derived design, plans/applies fonts, builds
+   the actual chapter PDF, edits content and builds again with pinned-font reuse.
+2. Existing `assemble` and all P6 controls remain functional without downstream
+   executables. `build` diagnoses missing/stale Hugo plans, design/font prerequisites
+   and unavailable tools without silently planning/applying replacements.
+3. Text and JSON report consistent stage identities/status; child failures,
+   cancellation and timeout preserve their distinctions. Commands work from a
+   directory different from the site/settings/work directory and do not expose
+   private process-environment values in reports.
+4. A repeatable executable acceptance entry point produces machine-readable
+   evidence and reviewable PDFs/pages, records exact toolchain/fixture identities,
+   and verifies the unchanged original inputs and ordinary website outputs.
+
+### P14 — Preview committed PDFs and build status
+
+**Owner:** adapter `preview` and CLI, following [the preview design](tyse-live-pdf-preview.md).
+
+**Work:** start with a loopback HTTP server, an HTML wrapper using the browser's
+PDF viewer, a direct PDF link and a status display. Serve only completed retained
+outputs. Bind each PDF URL/range request to one immutable published artifact;
+adding a query parameter to a mutable latest-file endpoint is insufficient.
+Then add SSE updates driven by committed result/status changes, including builds
+run by a separate CLI process. Observing those state records is distinct from
+watching Hugo output or scheduling builds.
+
+**Acceptance:**
+
+1. Manual refresh shows the committed PDF and latest status; first-run failure
+   shows no PDF. After success A and failed attempt B, the UI keeps A visible
+   with an explicit B-failed/showing-A message.
+2. Only committed eligible PDFs cause viewer replacement. Failure/status events
+   update the wrapper without discarding the PDF. Reconnection or server restart
+   reconstructs both last success and latest attempt from retained state.
+3. Range requests remain bound to the same PDF across a newer publication.
+   Slow/disconnected clients do not block builds or invalidate a good output.
+   The server confines reads to published artifacts and supports orderly shutdown.
+4. A browser smoke test on the initial supported host verifies display, update
+   and failure behavior; HTTP/SSE tests cover deterministic state transitions.
+   Browser-specific zoom/scroll retention is not part of this milestone.
+
+## 16. PDF milestone acceptance and validation
+
+### 16.1 Acceptance matrix
+
+The original A01–A12 remain assembly regression requirements. Add the following
+criteria; a phase's unit tests alone do not establish end-to-end completion.
+
+| ID | Required outcome | Primary evidence |
+| --- | --- | --- |
+| PDF01 | Actual chapter 2 contains its authored number, prose, headings, TOC entry/links and faithful directory listing, with no silent omissions | P7/P11/P13 DOM checks, independent PDF inspection and every-page visual review |
+| PDF02 | Hugo, the original site/theme, and ordinary web output remain unchanged | Disposable fixtures, pre/post original inventories and P6 website comparisons |
+| PDF03 | Base-only and derived designs resolve predictably; upstream edits cannot change a pinned base; old captures remain usable | P9 resolution/revision tests and rendered style controls |
+| PDF04 | Ordinary rebuilds and chapter selection reuse accepted files/mapping without discovery or external preparation calls | P10/P13 invocation counters and captured byte identities |
+| PDF05 | Explicit refresh/re-evaluation produces a reviewable candidate; apply uses captured bytes and rejects stale/tampered/ineligible candidates | P10 real CLI and controlled report/provider failures |
+| PDF06 | Shared byte digests agree across components while legacy adapter records keep their meanings | P8 known-byte vectors and old-record compatibility tests |
+| PDF07 | Project and captured design relocate and render without original fonts, catalogs, caches, design sources or site | P11/P13 disconnected-source render |
+| PDF08 | Descriptor, manifest/DOM and complete resource/mapping closure validate; corruption and unsupported features cannot promote | P11 real consumer rejection controls |
+| PDF09 | Required-font changes block preparation pending acceptance; spacing-only edits reuse fonts; missing pinned files never trigger substitution | P9–P11 drift controls |
+| PDF10 | Failed rendering of B preserves PDF A while retaining valid prepared B and truthful status | P12/P14 early/late failure, cancellation and publication controls |
+| PDF11 | Superseded completion and late failure cannot replace current output/status, including away-and-back selections | P12 deterministic concurrency controls |
+| PDF12 | Render provenance binds exact assembly, resolved design, fonts, tool identities and options; live edits cannot change captured inputs | P11/P12 capture and replay controls |
+| PDF13 | CLI workflow and text/JSON diagnostics are complete and P6 assembly remains independent | P13 executable acceptance and existing regression suites |
+| PDF14 | Browser preview shows only committed output, preserves A on B failure and recovers correct state on reconnect/restart | P14 browser smoke and HTTP/SSE/range tests |
+
+### 16.2 Fixtures, checks and retained evidence
+
+Use the established disposable real-Hugo site/theme copy as the integration
+fixture. Add a controlled saved catalog, licensed test font bytes, a base/derived
+design pair, a supported multi-chapter pagination control, and explicit failure
+fixtures. Keep normal tests offline and deterministic; host catalog refresh and
+real external preparation capabilities need separately named qualification runs.
+Do not delete or alter real installed fonts to prove reuse: remove only fixture
+sources and assert no discovery/provider calls.
+
+Validate at the appropriate boundary:
+
+- Unit/contract tests for digest compatibility, design resolution, freshness,
+  storage transitions and report policy; controlled processes for races and
+  failure paths that cannot be reliably induced with real tools.
+- Real fontfind and TySE executable handoffs for collection, strict inventory
+  consumption, relocation and supported font/HTML/CSS profiles.
+- Real Hugo-to-PDF runs for the milestone content, plus P0–P6 regressions when
+  shared infrastructure or external assembly assets change.
+- Independent PDF structure checking (for example `qpdf --check`), page rendering
+  and visual inspection of every acceptance page. Verify preformatted alignment,
+  content completeness, headings and article boundaries, not only exit status.
+
+With fixed inputs and toolchain, require equivalent content, page geometry and
+layout. Do not promise byte-identical PDFs across tool versions or timestamps
+unless separately established. File digests identify exact captured inputs;
+they do not by themselves prove visual fidelity or full environmental reproducibility.
+
+Retain a concise qualification report under `doc/qualification/` when each
+phase is executed, including commands, capabilities, versions/digests, test
+outcomes, failures still outstanding, and reviewable fixture/artifact references.
+Document prerequisites for repeating the run; ephemeral absolute paths alone
+are not durable evidence. This plan update runs no qualification builds and
+claims none of the new acceptance criteria as passed.
+
+### 16.3 Completion rule and subsequent work
+
+P7–P13 complete the one-shot PDF milestone when their gates and PDF01–PDF13 pass
+with the actual chapter and repeatable CLI evidence. P14 and PDF14 complete the
+browser-preview milestone. A successful synthetic render, a font mapping by
+itself, or an HTML package accompanied by an unvalidated PDF is insufficient.
+
+After those milestones, plan output listening and automatic rebuild scheduling
+using the committed-input protocol in design section 12. Keep weak live-output
+observation separately qualified; a quiet directory is not proof of Hugo build
+completion. Broader book/blog/documentation content, additional HTML/CSS/font
+profiles, live remote providers, native viewers and page-range extraction remain
+separate extensions. Internal identifiers and storage mechanics may evolve while
+preserving the agreed user-visible publication policy.
