@@ -13,7 +13,9 @@ Section 17 retains the earlier blocked result. **P8 is implemented and checked**
 as recorded in section 19. **P9 implements print-design resolution and capture**
 as recorded in section 20. **P10 implements font planning, application and
 persistent reuse**, as recorded in section 21. **P11 implements portable prepared
-projects**, as recorded in section 22. **P12–P14 are planned, not implemented.**
+projects**, as recorded in section 22. **P12 implements supervised one-shot
+rendering and PDF publication**, as recorded in section 23. **P13–P14 are planned,
+not implemented.**
 
 **Updated:** 2026-12-09. P6's completion record is dated 2026-12-04.
 
@@ -2200,7 +2202,8 @@ away and back to the same value.
 P7's initial qualification record is in section 17; section 18 closes its chapter
 rendering gate for the recorded `pre` profile and toolchain.
 P8's foundation, P9's design capture, P10's font workflow and P11's preparation are
-implemented in sections 19–22. P12–P14 are **planned**. Update each phase with actual evidence when it is
+implemented in sections 19–22. P12's rendering/publication implementation is recorded
+in section 23. P13–P14 are **planned**. Update each phase with actual evidence when it is
 implemented. A synthetic handoff probe is a baseline, not a substitute for the
 actual chapter's exit gate.
 
@@ -2401,6 +2404,9 @@ input, retained and inventoried alongside the project under adapter ownership.
    image, table or other element for rendering.
 
 ### P12 — Render once and publish eligible PDFs
+
+**Status:** implemented; see section 23 for the qpdf runtime dependency,
+publication/failure policy and disposable-fixture evidence.
 
 **Owner:** `render`, `app` and `workspace`; TySE remains an external renderer.
 
@@ -3642,3 +3648,164 @@ publish only a current successful result. Prepared-input admission cannot promis
 that arbitrary text will fit or paginate: render failure must continue to preserve
 the last successful PDF with truthful status. The broader list profile remains
 an explicit qualification follow-up; it is not silently enabled by this milestone.
+
+
+## 23. P12 implementation record — 2026-12-09
+
+P12 implements one-shot rendering from a retained P11 project, structural PDF
+validation and guarded publication. The actual chapter/base, chapter/derived and
+two-member control run through the production renderer/publication API. Hugo,
+OINK, TySE and fontfind remain external tools; their original sources and binaries
+are unchanged. CLI orchestration and browser preview remain P13 and P14.
+
+### 23.1 Module boundaries and runtime dependency
+
+| Owner | Implemented responsibility |
+| --- | --- |
+| `internal/render` | Revalidate/materialize a P11 project; construct fixed TySE arguments; capture invocation identities; supervise the process; capture and structurally validate PDF bytes; retain/read PDF provenance without selecting current output |
+| `internal/app.Renderer` | Select a running attempt, retain terminal outcomes, atomically select successful PDFs only for the current request/revision, expose separate latest-attempt/displayed-PDF status, recover abandoned attempts |
+| `internal/workspace` | Per-job OS lease, in addition to the existing owned job directories, immutable artifact writes and atomic current-reference updates |
+| `internal/project` | Optional `pipeline.tools.qpdf` settings, using the existing tool timeout/environment model; validator configuration participates in the pipeline identity |
+| `internal/pipeline` | Existing P8 record and dependency contracts; no incompatible stage-schema migration |
+| `internal/testfixture` | Shared disposable retained assembly/design/font fixture used by P11/P12 tests; no runtime rendering dependency |
+
+**Validator choice:** qpdf, qualified at **12.4.3**. The production
+`qpdf-structural-v1` policy runs `--check` followed by `--show-npages` on the same
+captured bytes. Each must finish with exit zero, complete cleanup and bounded
+logs. Warning/recovery exit 3 is rejected. The page count must be numeric and
+positive; the production validator does not assume the chapter always has two
+pages. A PDF signature and final EOF marker are preliminary checks only.
+
+qpdf's own installed help states that it checks syntax/structure, not actual page
+content or semantic correctness. The adapter therefore makes no visual, glyph
+coverage, accessibility or arbitrary-content pagination claim. There is no
+prefix-only fallback if the validator is missing or fails. The shared bounded
+resource reader currently limits a candidate PDF to **32 MiB**.
+
+Existing assembly/font settings need no qpdf entry. A render call requires a
+resolved absolute validator executable and explicitly captured environment, just
+as it requires a concrete TySE tool. Default budgets are two minutes for TySE and
+30 seconds per validator call; configured positive budgets override them. P13
+will connect saved settings and executable lookup to the author-facing workflow.
+See [the rendering API and policy](../internal/render/README.md).
+
+### 23.2 Capture, supervision and validation
+
+The renderer accepts the selected retained prepared-project reference for a
+registered request. It reopens P11's full captured input graph, allocates a fresh
+owned TySE job and materializes private regular copies of the portable project.
+The candidate PDF lives in `candidate/document.pdf`, outside `project/`; neither
+user-supplied output paths nor arbitrary extra rendering arguments are accepted.
+The immutable retained input directories are never render destinations.
+
+The retained launch record binds request, prepared project, project generation,
+assembly, resolved design and accepted fonts, plus descriptor SHA-256, TySE and
+qpdf executable hashes, concrete argument order, working directory, environment
+identities and time budgets. No environment values are serialized. Tool hashes
+are checked before/after invocation. Captured executable identity does not claim
+to capture the entire OS, interpreter or dynamic-library environment.
+
+A running attempt is retained and selected before TySE starts. The existing
+process supervisor applies timeouts, bounded stdout/stderr and process-group
+cleanup. Exit zero alone is insufficient: launch, cleanup and log capture must
+also be complete. TySE's human-readable completion message is never parsed.
+
+The candidate is captured only after orderly renderer completion. Its exact bytes
+are copied into `validation/document.pdf` for qpdf, then rechecked for mutation.
+The prepared job copies are verified before launch and after rendering/validation.
+Changing live author font/design files cannot change the render inputs; changing
+the materialized copies rejects the result. PDF evidence retains the byte digest,
+size, positive page count and supervised validator invocations. `render.ReadPDF`
+checks the retained byte/evidence/project relationship without invoking tools.
+
+Raw logs, process launch errors and detailed validation/publication failures stay
+in private inventoried attempt files; public attempt diagnostics are sanitized.
+The inherited P11 admission profile remains in force: unwrapped `pre`, generated
+markerless ToC and no authored lists. P12 does not broaden renderer qualification.
+
+### 23.3 Publication and restart behavior
+
+A complete terminal attempt and any validated PDF are retained first. One existing
+pipeline-state compare-and-swap then selects both attempt and PDF. Readers see
+one complete old or new selection. The prepared input, latest attempt and displayed
+PDF may intentionally refer to different generations.
+
+- Rendering, validation or publication failure leaves the prior PDF bytes and
+  reference intact. Prepared B remains selected/available if rendering B fails
+  while PDF A is displayed. Before any successful render there is no current PDF.
+- Cancellation stops external work, but short terminal-evidence/status writes use
+  a detached context so cancellation does not erase its outcome. Those writes
+  remain guarded by the registered request and state revision.
+- A stale success or late failure cannot replace a newer request's output/status,
+  including a newer failed request, away-and-back selections, and overlapping
+  attempts for the same request. Successful candidates may remain retained and
+  unselected; `RenderResult.Published` and the committed reference distinguish them.
+- If PDF retention/publication fails while storage remains usable, the current
+  attempt records failure. If storage prevents even that status write, the API
+  returns the failure and leaves the old committed selection intact. It does not
+  claim that an unwritten status is durable.
+- `Renderer.Recover` can later mark a still-running record as interrupted. A job
+  lease held for the complete attempt prevents recovery of an active adapter
+  owner. After owner exit, recovery preserves the previous PDF and never adopts
+  any orphan candidate or claims that an orphan process was cleaned up.
+
+Recovery is an explicit startup operation for P13/P14, not a new daemon or watcher.
+The storage guarantee remains atomic visibility, not directory-entry durability
+through power loss. P13 still owns desired-settings freshness and choosing the
+intended prepared project before registering/starting work.
+
+### 23.4 Disposable-fixture findings and acceptance
+
+The real P12 test begins with copied site Markdown and OINK content, runs the
+unchanged qualified Hugo assembly path, captures base/derived designs, explicitly
+plans/applies fonts, prepares each project, then invokes TySE and qpdf through
+`app.Renderer`:
+
+| Case | Page count | Publication result |
+| --- | --- | --- |
+| Chapter 2 / `book-a5` | 2 | Published; byte-identical to the direct qualified render |
+| Chapter 2 / `my-book` | 2 | Published; byte-identical to the direct qualified render |
+| Two-member control / `book-a5` | 3 | Published; authored numbering/order preserved |
+| Chapter 2 / deliberately tiny receiving frame | No published PDF | Actual TySE failure (`pagination incomplete at span 1: outcome 2`); valid prepared B retained, prior PDF A unchanged and status reports failure |
+
+The existing source-removal/relocation checks also run: the successful PDFs remain
+byte-identical after all disposable source/workspace paths are removed. Production
+publication is checked before source removal; the relocation replay is an
+independent consumer check. No new font discovery occurs during preparation or
+rendering.
+
+Deterministic controls cover early/later-page process failure, timeout,
+cancellation, launch failure, incomplete cleanup, output truncation, missing PDF,
+symlink output, malformed/truncated PDF, warning/invalid validator result,
+zero/non-numeric page count, mutated job inputs/validation bytes, changed tool
+executables, retained-provenance mismatches and PDF-storage failure. Real process
+controls exercise launch failure, timeout and cancellation at the rendering
+boundary. Real qpdf controls accept a valid one-page PDF and reject malformed,
+truncated and zero-page documents.
+
+Controlled overlapping renders exercise old success/late failure against newer
+success/failure, including A→B→A selection and same-request competition. Recovery
+refuses an active lease, records an abandoned attempt, and never publishes its
+candidate. Reopening the workspace preserves complete committed state. Failure
+before the first PDF fabricates no output; failures after success preserve its
+bytes and truthful status. Existing workspace atomic-write tests remain the
+reference-commit failure boundary.
+
+The full regression suite with every available real-tool opt-in passes with
+**zero skipped tests**. Final focused P12/settings/redaction checks, race tests,
+vet and CLI build pass. The final overlap checks inspect retained older success
+as well as failure, rather than relying solely on a rejected state update.
+
+Before/after inventories verify all **471 original site files** (including its
+33 Git metadata files), **1,303 cached OINK files**, installed/qualified Hugo and
+retained TySE/fontfind binaries are unchanged. The qpdf executable digest matches
+all recorded publication invocations. The tools remain the qualified Go 1.27.4,
+Hugo 0.170.1, OINK 1.7.0 and retained P7 downstream binaries, plus qpdf 12.4.3.
+No Git operation or sibling/site configuration edit was performed.
+
+Validation results and tool/source inventories are recorded in
+[qualification/p12](qualification/p12/README.md).
+
+**Next:** P13 can connect the author-facing CLI to design/font/preparation/render
+operations, desired-state request registration, status and recovery. No preview
+server, watcher or automatic font reevaluation was introduced by P12.

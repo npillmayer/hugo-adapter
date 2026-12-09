@@ -21,6 +21,7 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/printdesign"
 	"github.com/npillmayer/hugo-adapter/internal/process"
 	"github.com/npillmayer/hugo-adapter/internal/project"
+	"github.com/npillmayer/hugo-adapter/internal/render"
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
 )
 
@@ -66,7 +67,15 @@ func TestPreparationFailurePreservesProjectAndPDF(t *testing.T) {
 
 // TestRealPortablePreparation starts with Markdown through the unchanged P5
 // Hugo workflow. All sources, fonts, catalogs and export destinations are copies.
-func TestRealPortablePreparation(t *testing.T) {
+func TestRealPortablePreparation(t *testing.T) { realPortablePreparation(t, false) }
+
+func TestRealPDFPublication(t *testing.T) {
+	if os.Getenv("TYSE_P12_REPORT") == "" {
+		t.Skip("set TYSE_P12_REPORT and P11/P5 fixture inputs")
+	}
+	realPortablePreparation(t, true)
+}
+func realPortablePreparation(t *testing.T, publish bool) {
 	for _, k := range []string{"TYSE_P11_FONTFIND", "TYSE_P11_TYSE", "TYSE_P11_BODY_FONT", "TYSE_P11_CODE_FONT", "TYSE_P11_QPDF"} {
 		if os.Getenv(k) == "" {
 			t.Skip("set all TYSE_P11 tool/font inputs and P5 Hugo/site/OINK inputs")
@@ -75,6 +84,9 @@ func TestRealPortablePreparation(t *testing.T) {
 	f := realFixture(t)
 	ctx := context.Background()
 	keep := os.Getenv("TYSE_P11_OUTPUT")
+	if publish {
+		keep = ""
+	}
 	if keep != "" {
 		if !filepath.IsAbs(keep) {
 			t.Fatal("absolute output required")
@@ -185,6 +197,8 @@ func TestRealPortablePreparation(t *testing.T) {
 	}
 	var lastRef workspace.ArtifactRef
 	var state PipelineState
+	publicationResults := []any{}
+	var selectedPDF workspace.ArtifactRef
 	for _, tc := range []struct {
 		name, design string
 		assembly     workspace.ArtifactRef
@@ -244,6 +258,42 @@ func TestRealPortablePreparation(t *testing.T) {
 			t.Fatalf("%s pages=%d: %v", tc.name, pages, err)
 		}
 		pdfs[tc.name] = read(t, pdf)
+		if publish {
+			renderer := Renderer{Store: store}
+			out, err := renderer.Render(ctx, revision, state.Request, render.Options{TySE: project.ResolvedTool{Executable: os.Getenv("TYSE_P11_TYSE"), Timeout: 45 * time.Second}, QPDF: project.ResolvedTool{Executable: os.Getenv("TYSE_P11_QPDF"), Timeout: 30 * time.Second}})
+			if err != nil || !out.Published {
+				t.Fatalf("production publication: %v", err)
+			}
+			state, revision = out.State, out.Revision
+			selectedPDF = *state.PDF
+			_, published, err := render.ReadPDF(repo, selectedPDF)
+			if err != nil || !bytes.Equal(published, pdfs[tc.name]) {
+				t.Fatal("production PDF differs from direct qualified render", err)
+			}
+			status, err := renderer.Status()
+			if err != nil || !status.PDFMatchesLatest {
+				t.Fatal(status, err)
+			}
+			_, af, err := repo.Read(out.Attempt)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var launch render.Launch
+			var validation render.Validation
+			if err = contract.DecodeStrict(af["launch.json"], &launch); err != nil {
+				t.Fatal(err)
+			}
+			if err = contract.DecodeStrict(af["validation.json"], &validation); err != nil {
+				t.Fatal(err)
+			}
+			publicationResults = append(publicationResults, struct {
+				Name       string
+				Launch     render.Launch
+				Validation render.Validation
+				Published  bool
+			}{tc.name, launch, validation, true})
+		}
+
 		results = append(results, result{Name: tc.name, Pages: pages, Files: len(s.Descriptor().Files), PDF: contract.DigestBytes(pdfs[tc.name]), Descriptor: contract.DigestBytes(s.Files()["tyse-project.json"])})
 	}
 	if len(spy.calls) != calls {
@@ -256,6 +306,56 @@ func TestRealPortablePreparation(t *testing.T) {
 	afterFailure, afterRevision, e := stage.Current()
 	if e != nil || afterRevision != revision || !reflect.DeepEqual(afterFailure, state) {
 		t.Fatal("rejected presentation changed current project", e)
+	}
+	if publish {
+		// Valid captured geometry can still fail downstream pagination. Retain B,
+		// run the actual consumer, and preserve the last successfully published A.
+		tiny := definition
+		tiny.Settings = map[string]float64{"width": 559.370079, "height": 100, "margin_top": 40, "margin_bottom": 40, "margin_left": 40, "margin_right": 40}
+		raw := encoded(tiny)
+		put(t, baseFile, raw)
+		ds, err := printdesign.Resolve(ctx, printdesign.Reference{Name: "book-a5", File: baseFile, Revision: contract.DigestBytes(raw)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		dref, err := ds.Retain(ctx, repo)
+		if err != nil {
+			t.Fatal(err)
+		}
+		recipe, _ := contract.NewRecipeID("actual pagination failure")
+		state, revision, err = stage.Begin(ctx, revision, recipe)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var pref workspace.ArtifactRef
+		pref, state, revision, err = (Preparer{Store: store}).Prepare(ctx, revision, state.Request, preparation.Inputs{Assembly: chapter.Artifact, Design: dref, Fonts: fonts["book-a5"]})
+		if err != nil {
+			t.Fatal(err)
+		}
+		renderer := Renderer{Store: store}
+		out, renderErr := renderer.Render(ctx, revision, state.Request, render.Options{TySE: project.ResolvedTool{Executable: os.Getenv("TYSE_P11_TYSE"), Timeout: 45 * time.Second}, QPDF: project.ResolvedTool{Executable: os.Getenv("TYSE_P11_QPDF"), Timeout: 30 * time.Second}})
+		if renderErr == nil || out.Published {
+			t.Fatal("tiny receiving frame unexpectedly published")
+		}
+		state, revision, err = stage.Current()
+		if err != nil || *state.Prepared != pref || *state.PDF != selectedPDF {
+			t.Fatal("actual failure lost inputs/PDF", err)
+		}
+		lastRef = pref
+		status, err := renderer.Status()
+		if err != nil || status.PDFMatchesLatest || status.AttemptStatus != "failed" {
+			t.Fatal(status, err)
+		}
+		attempt, evidence, err := repo.Read(out.Attempt)
+		if err != nil {
+			t.Fatal(err)
+		}
+		publicationResults = append(publicationResults, struct {
+			Status  RenderStatus
+			Process process.ProcessSummary
+			Stderr  string
+		}{status, attempt.Attempt.Process, string(evidence["tyse.stderr.log"])})
+		put(t, os.Getenv("TYSE_P12_REPORT"), encoded(publicationResults))
 	}
 	// An older completion cannot select a project after a newer request begins.
 	oldState, oldRevision := state, revision

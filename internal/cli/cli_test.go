@@ -134,7 +134,7 @@ func TestPipelineSettingsRedactedByExistingShow(t *testing.T) {
 		t.Fatal(err)
 	}
 	tool := project.ToolSettings{Executable: "not-installed", ProcessEnvironment: project.Overrides{Set: map[string]string{"TOKEN": "private-pipeline-token"}}}
-	d, err = d.SetPipeline(project.PipelineSettings{SchemaVersion: 1, ConsumerProfile: contract.PreProfileV1, Designs: map[string]project.DesignSource{"base": {File: "not-installed.yaml", Revision: contract.DigestBytes([]byte("design"))}}, Tools: project.PipelineTools{TySE: tool, Fontfind: tool}})
+	d, err = d.SetPipeline(project.PipelineSettings{SchemaVersion: 1, ConsumerProfile: contract.PreProfileV1, Designs: map[string]project.DesignSource{"base": {File: "not-installed.yaml", Revision: contract.DigestBytes([]byte("design"))}}, Tools: project.PipelineTools{TySE: tool, Fontfind: tool, QPDF: &tool}})
 	if err != nil {
 		t.Fatal(err)
 	}

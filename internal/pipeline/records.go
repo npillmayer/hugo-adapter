@@ -1,6 +1,6 @@
 // Package pipeline defines retained PDF-stage records, not discovery, design
 // resolution, preparation or rendering algorithms. printdesign, fontset and
-// preparation own their workflows; supervised rendering remains P12 work.
+// preparation and render own their workflows.
 package pipeline
 
 import (
@@ -55,7 +55,7 @@ type Attempt struct {
 type PDF struct {
 	Attempt workspace.ArtifactRef `json:"attempt"`
 	File    string                `json:"file"`
-	// The P12 validator supplies evidence; P8 checks record/byte consistency only.
+	// render supplies structural evidence; this storage layer checks record/byte consistency only.
 	Checks []string `json:"checks"`
 }
 

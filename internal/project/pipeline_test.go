@@ -79,6 +79,22 @@ active: {proof: chapter}
 	if loaded.Settings().Publications["book"].PrintDesign != name {
 		t.Fatal("pipeline settings not retained")
 	}
+	// qpdf is optional for existing assembly/font settings, but an explicitly
+	// configured validator is resolved and included in the pipeline identity.
+	p.Tools.QPDF = &ToolSettings{Executable: "bin/qpdf", Timeout: "20s"}
+	withValidator, err := next.SetPipeline(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resolved, validatorID, err := withValidator.ResolvePipeline(nil)
+	if err != nil || resolved.QPDF == nil || resolved.QPDF.Executable != filepath.Join(root, "bin/qpdf") || validatorID == id {
+		t.Fatal("validator settings not bound", err)
+	}
+	p.Tools.QPDF.Timeout = "invalid"
+	if _, err = next.SetPipeline(p); err == nil {
+		t.Fatal("invalid validator timeout accepted")
+	}
+	p.Tools.QPDF = nil
 	p.Tools.TySE.Timeout = "invalid"
 	if _, err = d.SetPipeline(p); err == nil {
 		t.Fatal("invalid tool timeout accepted")

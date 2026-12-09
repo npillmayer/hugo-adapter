@@ -1,0 +1,153 @@
+{
+  "command": [
+    "$GO",
+    "test",
+    "./...",
+    "-count=1",
+    "-timeout=240s",
+    "-v"
+  ],
+  "exit": 0,
+  "tools": {
+    "/opt/homebrew/bin/hugo": "1f6941b430767077b6eb9d595d9f8c6e23df0fed6aa9073bf547d5a6b0448c73",
+    "$QUALIFIED_HUGO": "f2431d94f12b181637c87a08620a23b1bc0e51450659a953e8ef48e740331937",
+    "$P7_RUN/bin/tyse": "eb654b30d3da4bddf96a7f6b1f603a1366d0eb672946ad8fbcf1022b75b72e94",
+    "$P7_RUN/bin/fontfind": "2e1489f639f5155d929fdecac2a2bc047b9f0a315e1e5a0f3c8aabc1ec81a20f"
+  },
+  "originals": {
+    "$ORIGINAL_SITE": {
+      "files": 471,
+      "unchanged": true,
+      "sha256": "d8698f249520da08898c3d24da4c17f45086df2934ac77876ebb174869eba293",
+      "unchanged_after_final_checks": true
+    },
+    "$OINK_CACHE": {
+      "files": 1303,
+      "unchanged": true,
+      "sha256": "d78a82054a384e058671deb39b7edcfd9aefd091f231fc297414cf3af69aa915",
+      "unchanged_after_final_checks": true
+    }
+  },
+  "tools_unchanged": true,
+  "vet": {
+    "command": [
+      "$GO",
+      "vet",
+      "./..."
+    ],
+    "exit": 0
+  },
+  "build": {
+    "command": [
+      "$GO",
+      "build",
+      "-buildvcs=false",
+      "-o",
+      "$P12_WORK/tyse-hugo",
+      "./cmd/tyse-hugo"
+    ],
+    "exit": 0
+  },
+  "final_checks": {
+    "focused": {
+      "command": [
+        "$GO",
+        "test",
+        "./internal/app",
+        "./internal/project",
+        "./internal/cli",
+        "-run",
+        "Test(Render|RealPDF|PipelineExtension|PipelineSettings)",
+        "-count=1",
+        "-timeout=180s",
+        "-v"
+      ],
+      "exit": 0
+    },
+    "race": {
+      "command": [
+        "$GO",
+        "test",
+        "-race",
+        "./...",
+        "-count=1",
+        "-timeout=240s"
+      ],
+      "exit": 0
+    },
+    "vet": {
+      "command": [
+        "$GO",
+        "vet",
+        "./..."
+      ],
+      "exit": 0
+    },
+    "build": {
+      "command": [
+        "$GO",
+        "build",
+        "-buildvcs=false",
+        "-o",
+        "$P12_WORK/tyse-hugo",
+        "./cmd/tyse-hugo"
+      ],
+      "exit": 0
+    }
+  },
+  "tools_unchanged_after_final_checks": true,
+  "date": "2026-12-09",
+  "phase": "P12",
+  "pdf_validation": {
+    "profile": "qpdf-structural-v1",
+    "qpdf_version": "12.4.3",
+    "qpdf_sha256": "1dc6a420b1a01060786a61d9c545b2b6ac13512e7f106a949f9d026dd25ba9ef",
+    "matches_all_publication_invocations": true,
+    "max_pdf_bytes": 33554432,
+    "policy": "Zero-exit structural check and positive page count; warnings fail; unchanged captured bytes/inputs; no visual correctness claim"
+  },
+  "full_suite_skipped_tests": 0,
+  "qualification": {
+    "hugo": "isolated official 0.170.1; installed 0.172.0 unchanged and outside current gate",
+    "oink": "1.7.0 disposable copies",
+    "go": "1.27.4 darwin/arm64",
+    "consumer": "retained qualified P7 TySE/fontfind binaries; no sibling rebuild",
+    "profile": "P11 tyse-pre-v1/oink-print-design-v1; generated markerless ToC only, authored lists excluded"
+  },
+  "environment": {
+    "GOTOOLCHAIN": "local",
+    "GOWORK": "off",
+    "GOPROXY": "off",
+    "GOSUMDB": "off",
+    "CGO_ENABLED": "0 for full opt-in suite; 1 for final focused/race/vet/build",
+    "GOCACHE": "/private/tmp/tyse-p12-gocache"
+  },
+  "evidence_note": "Full opt-in suite passed before the final private-failure-log retention, same-request overlap assertions and qpdf redaction test refinement. Final focused real P12/settings/redaction checks and the race suite cover final source. No Go source changed after those checks. PDFs, font/catalog payloads and tool binaries remain disposable.",
+  "real_results": [
+    {
+      "name": "chapter-base",
+      "pages": 2,
+      "pdf_sha256": "3f1f0eb0feef246f5e1afcb0cbb5f013514ad970cad29430b646f5bae94110c5",
+      "published": true
+    },
+    {
+      "name": "chapter-derived",
+      "pages": 2,
+      "pdf_sha256": "6cd8d6b3e004333a6ebc81317e85f20cfcc92bc195396307bd0ecd23a2120e75",
+      "published": true
+    },
+    {
+      "name": "control-base",
+      "pages": 3,
+      "pdf_sha256": "1db68771f6bba43d72f8788cdbd8b6c3c7fcedf9d93469ac834e76ed72647d94",
+      "published": true
+    }
+  ],
+  "actual_failure": {
+    "message": "tyse: pagination incomplete at span 1: outcome 2",
+    "attempt_status": "failed",
+    "pdf_matches_latest": false,
+    "prepared_B_retained": true,
+    "prior_pdf_A_preserved": true
+  }
+}

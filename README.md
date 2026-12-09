@@ -14,8 +14,9 @@ transitions. P9 resolves and captures pinned base and derived print designs,
 including the qualified [book-a5 and my-book examples](print-designs/README.md).
 P10 adds explicit font planning/application, isolated catalog refresh and
 persistent reuse of accepted mappings and font bytes. P11 produces and validates
-portable prepared projects with captured design inputs. Supervised rendering,
-pipeline CLI integration and preview remain P12–P14 work; the CLI still exposes
+portable prepared projects with captured design inputs. P12 adds supervised
+one-shot rendering and atomic PDF publication. Pipeline CLI integration and
+preview remain P13–P14 work; the CLI still exposes
 the assembly workflow.
 
 Use Go 1.25 or newer. The adapter's toolchain requirement is independent of
@@ -144,6 +145,10 @@ The internal packages provide these boundaries:
 - `internal/preparation`: versioned assembly transformation, bounded HTML/CSS
   admission, complete portable projects and independent relocated validation.
   See the [preparation profile and API](internal/preparation/README.md).
+- `internal/render`: supervised TySE invocation, structural qpdf validation and
+  retained PDF provenance. Application orchestration publishes current results
+  atomically and preserves the previous PDF on failure. See the
+  [rendering API and policy](internal/render/README.md).
 - `internal/pipeline`: typed, versioned captured-design/font/prepared/render/PDF
   records, byte inventories and verified retained dependency graphs.
 - `internal/cli`: urfave command grammar, typed edits, service orchestration,

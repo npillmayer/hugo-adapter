@@ -24,8 +24,9 @@ type DesignSource struct {
 	Revision contract.ContentDigest `yaml:"revision"`
 }
 type PipelineTools struct {
-	TySE     ToolSettings `yaml:"tyse"`
-	Fontfind ToolSettings `yaml:"fontfind"`
+	TySE     ToolSettings  `yaml:"tyse"`
+	Fontfind ToolSettings  `yaml:"fontfind"`
+	QPDF     *ToolSettings `yaml:"qpdf,omitempty"`
 }
 type ToolSettings struct {
 	Executable         string    `yaml:"executable"`
@@ -51,7 +52,11 @@ func (s PipelineSettings) Validate() error {
 			return fmt.Errorf("invalid pinned print design")
 		}
 	}
-	for _, t := range []ToolSettings{s.Tools.TySE, s.Tools.Fontfind} {
+	tools := []ToolSettings{s.Tools.TySE, s.Tools.Fontfind}
+	if s.Tools.QPDF != nil {
+		tools = append(tools, *s.Tools.QPDF)
+	}
+	for _, t := range tools {
 		if t.Executable == "" || !contract.Text(t.Executable) {
 			return fmt.Errorf("pipeline tool executable is required")
 		}
@@ -97,6 +102,7 @@ type PipelineContext struct {
 	ConsumerProfile  string                 `json:"consumer_profile"`
 	TySE             ResolvedTool           `json:"tyse"`
 	Fontfind         ResolvedTool           `json:"fontfind"`
+	QPDF             *ResolvedTool          `json:"qpdf,omitempty"`
 	Catalogs         []CatalogSettings      `json:"catalogs"`
 	AcceptancePolicy string                 `json:"acceptance_policy"`
 }
@@ -136,6 +142,13 @@ func (d *Document) ResolvePipeline(baseEnv []string) (PipelineContext, contract.
 	}
 	if c.Fontfind, err = resolve(s.Pipeline.Tools.Fontfind); err != nil {
 		return c, "", err
+	}
+	if s.Pipeline.Tools.QPDF != nil {
+		v, e := resolve(*s.Pipeline.Tools.QPDF)
+		if e != nil {
+			return c, "", e
+		}
+		c.QPDF = &v
 	}
 	for _, cat := range s.Pipeline.Fonts.Catalogs {
 		cat.Path = resolvePath(base, cat.Path)

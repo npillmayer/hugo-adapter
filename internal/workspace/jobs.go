@@ -98,3 +98,18 @@ func (s *Store) WriteJob(job Job, name string, data []byte) error {
 	}
 	return writeNew(s.root, path.Join("jobs", string(job.Generation), name), data)
 }
+
+// WithJobLease holds an OS lock for the complete downstream attempt, including
+// publication. Recovery may acquire it only after the owner has exited. It is
+// independent of the short workspace transaction lock.
+func (s *Store) WithJobLease(job Job, fn func() error) error {
+	if err := s.checkJob(job); err != nil {
+		return err
+	}
+	unlock, err := lock(s.root, path.Join("jobs", string(job.Generation), ".lease"))
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	return fn()
+}

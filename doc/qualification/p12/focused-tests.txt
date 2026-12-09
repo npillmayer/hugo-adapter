@@ -1,0 +1,106 @@
+=== RUN   TestRealPDFPublication
+    preparation_test.go:252: rendering chapter-base
+    preparation_test.go:252: rendering chapter-derived
+    preparation_test.go:252: rendering control-base
+    preparation_test.go:422: chapter/base, chapter/derived and two-member control descriptors render; all relocate byte-identically after source/workspace removal; preparation calls no external tools
+--- PASS: TestRealPDFPublication (24.60s)
+=== RUN   TestRealPDFValidator
+=== RUN   TestRealPDFValidator/valid
+=== RUN   TestRealPDFValidator/malformed
+=== RUN   TestRealPDFValidator/zero-pages
+=== RUN   TestRealPDFValidator/truncated
+--- PASS: TestRealPDFValidator (3.69s)
+    --- PASS: TestRealPDFValidator/valid (1.07s)
+    --- PASS: TestRealPDFValidator/malformed (0.85s)
+    --- PASS: TestRealPDFValidator/zero-pages (0.90s)
+    --- PASS: TestRealPDFValidator/truncated (0.86s)
+=== RUN   TestRenderSupervisedTimeoutAndCancellation
+=== RUN   TestRenderSupervisedTimeoutAndCancellation/timeout
+=== RUN   TestRenderSupervisedTimeoutAndCancellation/cancel
+=== RUN   TestRenderSupervisedTimeoutAndCancellation/launch
+--- PASS: TestRenderSupervisedTimeoutAndCancellation (2.86s)
+    --- PASS: TestRenderSupervisedTimeoutAndCancellation/timeout (1.12s)
+    --- PASS: TestRenderSupervisedTimeoutAndCancellation/cancel (0.88s)
+    --- PASS: TestRenderSupervisedTimeoutAndCancellation/launch (0.86s)
+=== RUN   TestRenderPublicationFailuresAndStatus
+=== RUN   TestRenderPublicationFailuresAndStatus/failed
+=== RUN   TestRenderPublicationFailuresAndStatus/later-page
+=== RUN   TestRenderPublicationFailuresAndStatus/cancelled
+=== RUN   TestRenderPublicationFailuresAndStatus/timed_out
+=== RUN   TestRenderPublicationFailuresAndStatus/output_limit
+=== RUN   TestRenderPublicationFailuresAndStatus/descendant_cleanup
+=== RUN   TestRenderPublicationFailuresAndStatus/launch_failed
+=== RUN   TestRenderPublicationFailuresAndStatus/incomplete
+=== RUN   TestRenderPublicationFailuresAndStatus/missing
+=== RUN   TestRenderPublicationFailuresAndStatus/truncated
+=== RUN   TestRenderPublicationFailuresAndStatus/invalid
+=== RUN   TestRenderPublicationFailuresAndStatus/qpdf-warning
+=== RUN   TestRenderPublicationFailuresAndStatus/zero-pages
+=== RUN   TestRenderPublicationFailuresAndStatus/bad-count
+=== RUN   TestRenderPublicationFailuresAndStatus/symlink
+=== RUN   TestRenderPublicationFailuresAndStatus/mutate-input
+=== RUN   TestRenderPublicationFailuresAndStatus/validation-change
+--- PASS: TestRenderPublicationFailuresAndStatus (18.40s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/failed (0.99s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/later-page (0.95s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/cancelled (0.97s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/timed_out (0.96s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/output_limit (0.96s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/descendant_cleanup (0.97s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/launch_failed (1.00s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/incomplete (1.03s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/missing (0.98s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/truncated (0.99s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/invalid (0.97s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/qpdf-warning (0.98s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/zero-pages (0.98s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/bad-count (0.99s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/symlink (1.07s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/mutate-input (0.95s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/validation-change (0.99s)
+=== RUN   TestRenderCancellationAndPromotionFailure
+=== RUN   TestRenderCancellationAndPromotionFailure/cancel-render
+=== RUN   TestRenderCancellationAndPromotionFailure/cancel-validation
+=== RUN   TestRenderCancellationAndPromotionFailure/pdf-storage
+--- PASS: TestRenderCancellationAndPromotionFailure (5.58s)
+    --- PASS: TestRenderCancellationAndPromotionFailure/cancel-render (1.68s)
+    --- PASS: TestRenderCancellationAndPromotionFailure/cancel-validation (1.72s)
+    --- PASS: TestRenderCancellationAndPromotionFailure/pdf-storage (2.17s)
+=== RUN   TestRenderOverlappingCompletionAndLateFailure
+=== RUN   TestRenderOverlappingCompletionAndLateFailure//
+=== RUN   TestRenderOverlappingCompletionAndLateFailure//failed
+=== RUN   TestRenderOverlappingCompletionAndLateFailure/failed/
+=== RUN   TestRenderOverlappingCompletionAndLateFailure/failed/failed
+--- PASS: TestRenderOverlappingCompletionAndLateFailure (9.95s)
+    --- PASS: TestRenderOverlappingCompletionAndLateFailure// (2.70s)
+    --- PASS: TestRenderOverlappingCompletionAndLateFailure//failed (2.45s)
+    --- PASS: TestRenderOverlappingCompletionAndLateFailure/failed/ (2.49s)
+    --- PASS: TestRenderOverlappingCompletionAndLateFailure/failed/failed (2.32s)
+=== RUN   TestRenderRecoveryAndCapturedInputs
+--- PASS: TestRenderRecoveryAndCapturedInputs (1.54s)
+=== RUN   TestRenderStorageFailureBeforeFirstPDF
+--- PASS: TestRenderStorageFailureBeforeFirstPDF (1.08s)
+=== RUN   TestRenderToolFreshnessAndEvidence
+=== RUN   TestRenderToolFreshnessAndEvidence/tyse
+=== RUN   TestRenderToolFreshnessAndEvidence/qpdf
+=== RUN   TestRenderToolFreshnessAndEvidence/descriptor
+=== RUN   TestRenderToolFreshnessAndEvidence/pages
+=== RUN   TestRenderToolFreshnessAndEvidence/project
+--- PASS: TestRenderToolFreshnessAndEvidence (3.31s)
+    --- PASS: TestRenderToolFreshnessAndEvidence/tyse (0.86s)
+    --- PASS: TestRenderToolFreshnessAndEvidence/qpdf (0.86s)
+    --- PASS: TestRenderToolFreshnessAndEvidence/descriptor (0.17s)
+    --- PASS: TestRenderToolFreshnessAndEvidence/pages (0.17s)
+    --- PASS: TestRenderToolFreshnessAndEvidence/project (0.17s)
+=== RUN   TestRenderSameRequestCompetition
+--- PASS: TestRenderSameRequestCompetition (1.57s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/app	73.131s
+=== RUN   TestPipelineExtensionPreservesAssemblyV1
+--- PASS: TestPipelineExtensionPreservesAssemblyV1 (0.01s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/project	0.392s
+=== RUN   TestPipelineSettingsRedactedByExistingShow
+--- PASS: TestPipelineSettingsRedactedByExistingShow (0.04s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/cli	0.863s
