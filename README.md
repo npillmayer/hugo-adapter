@@ -10,8 +10,10 @@ P6 supplies the `tyse-hugo` CLI using **urfave/cli v3.14.0**, with disposable
 end-to-end milestone tests. P7 qualifies the downstream chapter-2 handoff with
 unwrapped preformatted content. P8 adds optional pipeline settings, shared byte
 digests/process supervision, retained stage records and atomic pipeline-state
-transitions. Design resolution, font acceptance, preparation/render orchestration
-and preview remain P9–P14 work; the CLI still exposes the assembly workflow.
+transitions. P9 resolves and captures pinned base and derived print designs,
+including the qualified [book-a5 and my-book examples](print-designs/README.md).
+Font acceptance, preparation/render orchestration and preview remain P10–P14
+work; the CLI still exposes the assembly workflow.
 
 Use Go 1.25 or newer. The adapter's toolchain requirement is independent of
 the example site's Go 1.27.4 requirement. Direct dependencies are
@@ -130,6 +132,9 @@ The internal packages provide these boundaries:
 - `internal/app`: verified-plan launch, source observation, immutable assembly
   results, and atomic promotion that respects the latest registered request;
   separate PDF-stage state transitions preserve accepted inputs and prior PDFs.
+- `internal/printdesign`: strict local design definitions, pinned inheritance and
+  assets, explicit replacement/CSS order, portable immutable capture and concrete
+  TySE template arguments. It performs no discovery or rendering.
 - `internal/pipeline`: typed, versioned captured-design/font/prepared/render/PDF
   records, byte inventories and verified retained dependency graphs.
 - `internal/cli`: urfave command grammar, typed edits, service orchestration,

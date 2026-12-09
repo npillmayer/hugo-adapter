@@ -10,7 +10,8 @@ chapter renders with its original ToC and aligned six-line listing. The installe
 Hugo 0.172.0 is still unqualified, and TySE needs a module-graph synchronization;
 the successful run used isolated Hugo 0.170.1 and a disposable TySE modfile.
 Section 17 retains the earlier blocked result. **P8 is implemented and checked**
-as recorded in section 19. **P9–P14 are planned, not implemented.**
+as recorded in section 19. **P9 implements print-design resolution and capture**
+as recorded in section 20. **P10–P14 are planned, not implemented.**
 
 **Updated:** 2026-12-09. P6's completion record is dated 2026-12-04.
 
@@ -2197,7 +2198,8 @@ away and back to the same value.
 
 P7's initial qualification record is in section 17; section 18 closes its chapter
 rendering gate for the recorded `pre` profile and toolchain.
-P8's foundation is implemented in section 19. P9–P14 are **planned**. Update each phase with actual evidence when it is
+P8's foundation and P9's design capture are implemented in sections 19–20.
+P10–P14 are **planned**. Update each phase with actual evidence when it is
 implemented. A synthetic handoff probe is a baseline, not a substitute for the
 actual chapter's exit gate.
 
@@ -2291,6 +2293,9 @@ without moving Hugo-specific decoding into a generic runner.
    workspace regressions remain green; PDF tools are unnecessary for assembly.
 
 ### P9 — Resolve and capture base and derived print designs
+
+**Status:** implemented on 2026-12-09; section 20 records the definition format,
+capture boundaries, A5 rendering controls and remaining consumer responsibilities.
 
 **Owner:** `printdesign`, with adapter settings and external design assets.
 
@@ -3088,3 +3093,174 @@ actual font-policy evaluation and explicit plan/apply reuse; P11 produces qualif
 prepared input; P12 supplies supervised rendering and full PDF validation/publication.
 P13–P14 still own the user-facing pipeline commands and preview. P8's internal
 state transitions do not claim those later milestones are implemented.
+
+
+## 20. P9 implementation record — 2026-12-09
+
+### 20.1 Delivered boundaries and definition format
+
+**P9 is implemented.** `internal/printdesign` owns definition loading, pinned
+inheritance, effective-input resolution, immutable capture and materialization.
+`app.CaptureDesign` connects the selected publication's explicit `printDesign`
+to the P8 repository. It retains a design artifact and selects no pipeline state.
+No font discovery/acceptance, publication preparation, production render or new
+CLI workflow is implemented by this phase.
+
+The external [print-designs package](../print-designs/README.md) supplies a usable
+[book-a5 base](../print-designs/book-a5/design.json) and a
+[my-book derived example](../print-designs/my-book/design.json). The definition
+format is strict JSON with its own `schema_version: 1` and
+`profile: "tyse-pre-v1"`; adapter settings remain YAML. Unknown/duplicate fields,
+nulls, unsupported versions/profiles, invalid references, cycles and missing or
+changed assets fail. There is no implicit design registry, network lookup,
+latest-version selection or automatic pin refresh.
+
+A selected definition and each inherited base are pinned by the ordinary SHA-256
+of their exact definition-file bytes. Each definition's `files` map pins all its
+owned assets by ordinary byte SHA-256. This closes an important gap: pinning only
+a definition that names editable CSS would not pin the design. Editing an asset
+without updating its manifest fails. Updating the base manifest without updating
+a derived design's base pin also fails. Adoption is explicit at each reference.
+
+The supplied pins are:
+
+| Definition | Definition-file SHA-256 |
+| --- | --- |
+| `book-a5` | `753e662dcbedc9d9bd8b879fea538b2afbbf197a4de587f85eed749a685ab965` |
+| `my-book` | `686e85e78b5f8ae0027ef4a9e507dc359e4ae82a41f33e6efd0056c1e933dd7c` |
+
+A publication can explicitly select either name through P8's existing settings
+extension. Settings loading still launches no tool; the legacy `pageTemplate`
+assembly field remains metadata and does not implicitly select a print design.
+Tests resolve both designs for chapter-2 and whole-book proof settings and obtain
+the same respective design identity. The design belongs to the publication.
+
+### 20.2 Replacement, cascade and resource policy
+
+Version 1 has six numeric geometry settings in CSS px: `width`, `height`,
+`margin_top`, `margin_right`, `margin_bottom`, `margin_left`. A base supplies all
+six; a derived definition replaces only supplied keys. It can replace the entire
+page-template HTML or the entire font-requirements YAML. Publication CSS and
+page-template CSS append independently, base first then derived, with sequence
+order retained. Empty CSS lists add nothing; they do not erase base styles.
+
+Geometry generates `.tyse-page` and `.tyse-main` rules; replacement scaffolds
+retain those classes. Embedded template CSS precedes generated geometry and then
+the ordered base/derived template styles. Geometry settings are authored defaults,
+not a claim about final computed geometry if an author overrides them in CSS.
+The materialized `template.css` contains the complete ordered template stream for
+TySE's single `--template-css` argument. The separate publication style sequence
+is returned for P11's project descriptor. Both original sheets and the generated
+combined CSS are inventoried.
+
+The base uses low-specificity selectors. Normal CSS specificity, inline styles
+and `!important` still apply; file order alone is insufficient. A real four-glyph
+PDF control proves the expected red/blue/green/red result for equal specificity,
+a stronger base ID selector, a normal inline declaration, and a derived important
+declaration. Inspection reads decoded PDF page commands, excluding embedded font
+streams, and is supplemented by raster review.
+
+The qualified article rule is exactly `main > section { break-before:page; }`.
+The higher-specificity adjacent-section rule is absent. Thus the first article
+starts after front matter too. A named derived control deliberately sets the same
+selector to `break-before:auto` and places all its content on one page. No content
+or ToC markup is rewritten for this behavior.
+
+The bounded consumer still loads no CSS imports or image URLs. P9 rejects at-rules,
+resource lookups and resource-bearing templates, rather than producing a combined
+stylesheet whose relative URLs would silently change meaning. The shared resource
+scanner adds a separate standalone-CSS mode; ordinary assembly-resource traversal
+is unchanged. It handles comments/strings as tokens and checks complete rule
+boundaries. General CSS/DSL compatibility remains consumer validation; this check
+is a capture/concatenation boundary, not a second layout engine.
+
+Explicit local font `path` sources are supported as captured resources. Paths
+resolve relative to the owning requirements file, stay inside its definition's
+root and must name pinned assets. Effective `requirements.yaml` rewrites them to
+`fonts/<byte-sha256>.<extension>`. Consequently local font-byte changes also change
+the effective requirements digest used by P8 stage guards. Spacing-only edits
+preserve it. Fontfind `find` requests remain unchanged in meaning and cause no
+lookup during resolution. P10 still owns strict fontfind-schema validation,
+matching, capability checks and acceptance policy; P9 does not equate capture or
+a font-file extension with renderer compatibility.
+
+### 20.3 Captured evidence and downstream binding
+
+A capture contains original definitions/assets, ordered provenance, effective
+settings/template/styles/requirements, generated geometry and combined template
+CSS. `resolved.json` inventories these bytes and identifies the sources. The
+captured design revision is the ordinary digest of that evidence file, distinct
+from the selected definition pin. Storage allocation retains its own P8 artifact
+ID; repeat resolution of the same relative-source inputs is deterministic.
+
+`Snapshot.Retain` uses the existing `designs` namespace. `printdesign.Open` verifies
+the P8 artifact and P9 evidence without consulting originals. `Materialize` writes
+only to an empty disposable destination and returns concrete absolute paths;
+`Binding.TemplateArgs` produces `--template <captured-html> --template-css
+<captured-template.css>`. Requirements and ordered publication CSS have separate
+bindings. A failed/interrupted materialization can leave unselected job files,
+never a new current design, accepted font set or PDF.
+
+Tests edit and delete disposable originals after capture, reopen retained inputs,
+and materialize them under paths containing spaces. Revision mismatches, changes
+to the base pin, whole-template replacement, inherited defaults, font-byte drift,
+symlink/path escapes and cancellation are covered. Real collection from captured
+local-path requirements still selects the same two font files after its editable
+source tree is removed. No original font files are changed.
+
+### 20.4 Rendering qualification and verification
+
+The base supplies actual A5 geometry, approximately **419.528 × 595.276 pt**,
+with one receiving frame and no running heads, folios or mirrored margins.
+It retains P7's 16 px body text, explicit static Gentium Plus/Inconsolata requests,
+markerless original ToC and 12 px `white-space:pre` listing. `my-book` changes the
+left margin, heading color, paragraph spacing and page background. Neither design
+re-enables wrapping or assumes the full browser assembly stylesheet is supported.
+
+| Disposable render control | Observed outcome |
+| --- | --- |
+| `book-a5`, retained P7 chapter-2 prepared HTML | Two A5 pages: contents, then the complete chapter with aligned six-line listing |
+| `my-book`, same chapter | Two A5 pages; inherited content and intended CSS/geometry adaptations visible |
+| Base and derived front-matter/two-article controls | Three pages each; the first and second articles both start new pages |
+| Explicit derived `break-before:auto` control | One page, with front matter and both articles |
+| Four-glyph cascade control | Equal-specificity override, base ID specificity, inline style and important override verified in PDF drawing commands |
+| Whole-template replacement plus width/height changes | One 300 × 225 pt page from a 400 × 300 CSS-px scaffold |
+| Relocated chapter capture after source deletion | Byte-identical PDF to the initial base chapter render |
+
+These are executable design tests using a fixture project builder, not an
+implementation of P11 or P12. The chapter input is the unchanged retained P7
+prepared HTML; original Hugo sources are not edited. PDF structure/page counts
+are checked with qpdf, page boxes and cascade colors through decoded page data,
+and all distinct output pages through Poppler rasterization and visual inspection.
+The P7 text-extraction/link/accessibility qualifications are not broadened.
+
+The [P9 evidence directory](qualification/p9/README.md) records tools, before/after
+inventories, tests, render outcomes and representative raster proofs. The full
+adapter suite, real-Hugo P2–P6 fixtures, P8 digest handoff and P9 rendering controls
+pass with their opt-ins enabled. Race tests, `go vet` and the CLI build also pass.
+The tool context remains P7's isolated official Hugo 0.170.1, OINK 1.7.0, Go 1.27.4
+and the retained qualified fontfind/TySE binaries. No sibling module graph is
+changed; installed Hugo 0.172.0 remains outside the version gate.
+
+Before/after inventories confirm the original site, cached theme and tool binaries
+are unchanged. All mutable author inputs, catalogs, font copies, captures,
+collections, projects and PDFs used by tests are disposable. No Git operation
+was performed.
+
+### 20.5 Plan refinements and next work
+
+1. Pin all design assets transitively through the definition manifest, not just
+   the definition's path or name. P13 should make deliberate pin adoption convenient;
+   P9 supplies no silent refresh or new author command.
+2. For the current resource-free CSS profile, materialize template CSS by ordered
+   concatenation and fail unsupported dependencies. General URL rebasing/import
+   flattening is not needed to qualify this milestone and remains future work.
+3. Keep effective font requirements separate from overall design evidence.
+   Rebased local-font paths bind their bytes to the existing requirements digest;
+   P10 can distinguish spacing-only design edits from font-input changes.
+4. The agreed first-article rule intentionally changes the chapter proof from
+   P7's one-page qualification layout to contents plus chapter on two A5 pages.
+   This is a design behavior, not a renderer regression or a source rewrite.
+5. P10 is next: saved-catalog planning, acceptance-policy evaluation, exact
+   candidate application and persistent font reuse. P11–P14 still own portable
+   preparation, supervised rendering/publication, CLI integration and preview.

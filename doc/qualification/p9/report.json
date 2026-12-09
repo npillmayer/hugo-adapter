@@ -1,0 +1,68 @@
+{
+  "command": [
+    "/Users/npi/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.4.darwin-arm64/bin/go",
+    "test",
+    "./...",
+    "-count=1",
+    "-timeout=240s",
+    "-v"
+  ],
+  "exit": 0,
+  "tools": {
+    "/opt/homebrew/bin/hugo": "1f6941b430767077b6eb9d595d9f8c6e23df0fed6aa9073bf547d5a6b0448c73",
+    "$P7_RUN/hugo-portable/Payload/hugo": "f2431d94f12b181637c87a08620a23b1bc0e51450659a953e8ef48e740331937",
+    "$P7_RUN/final-run/bin/tyse": "eb654b30d3da4bddf96a7f6b1f603a1366d0eb672946ad8fbcf1022b75b72e94",
+    "$P7_RUN/final-run/bin/fontfind": "2e1489f639f5155d929fdecac2a2bc047b9f0a315e1e5a0f3c8aabc1ec81a20f"
+  },
+  "originals": {
+    "/Users/npi/Documents/privat/Sprache/Blog/TySE/tyse-docs": {
+      "files": 471,
+      "unchanged": true,
+      "sha256": "d8698f249520da08898c3d24da4c17f45086df2934ac77876ebb174869eba293"
+    },
+    "/Users/npi/Library/Caches/hugo_cache/modules/filecache/modules/pkg/mod/github.com/pgsty/oink@v1.7.0": {
+      "files": 1303,
+      "unchanged": true,
+      "sha256": "d78a82054a384e058671deb39b7edcfd9aefd091f231fc297414cf3af69aa915"
+    }
+  },
+  "tools_unchanged": true,
+  "inventory_check_note": "The initial report wrapper excluded .git in the after scan but included it in the before scan. Comparison with the same complete file set confirms 471/471 original-site files unchanged (438 site files plus 33 Git metadata files).",
+  "race_tests": {
+    "command": "go test -race ./... -count=1 -timeout=120s",
+    "exit": 0
+  },
+  "vet": {
+    "command": "go vet ./...",
+    "exit": 0
+  },
+  "build": {
+    "command": "go build -buildvcs=false -o $P9_WORK/tyse-hugo ./cmd/tyse-hugo",
+    "exit": 0
+  },
+  "scope": "P9 print-design resolution/capture; full P2-P6 Hugo controls, P8 digest handoff and opt-in P9 fontfind/TySE/qpdf rendering controls. No P10-P14 production workflows.",
+  "designs": {
+    "book-a5": "753e662dcbedc9d9bd8b879fea538b2afbbf197a4de587f85eed749a685ab965",
+    "my-book": "686e85e78b5f8ae0027ef4a9e507dc359e4ae82a41f33e6efd0056c1e933dd7c"
+  },
+  "pdf_checks": [
+    "qpdf --check",
+    "qpdf --show-npages",
+    "decoded MediaBox",
+    "decoded cascade page-stream colors",
+    "byte-identical relocated chapter",
+    "Poppler raster review of every distinct output page"
+  ],
+  "pdf_inspection_tools": {
+    "qpdf_version": "qpdf version 12.4.3",
+    "qpdf_sha256": "1dc6a420b1a01060786a61d9c545b2b6ac13512e7f106a949f9d026dd25ba9ef"
+  },
+  "fonts": {
+    "body": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8",
+    "code": "127875d255d4c5973ca57267a43bb9d1c04397e6c7d236984a595b6cdcb12b7c"
+  },
+  "qualification_input": {
+    "path": "doc/qualification/p7-pre/chapter-prepared.html",
+    "sha256": "065d3331a00bf5f31ae3e1c2e9b16b19191c22b74a243fbcf6a6429aadf15283"
+  }
+}

@@ -1,0 +1,9 @@
+/* Low-specificity defaults. Derived CSS follows; normal CSS specificity applies. */
+body { font-size:16px; hyphens:none; color:#202020; }
+h1 { font-size:24px; margin-top:12px; margin-bottom:12px; }
+h2 { font-size:18px; margin-top:14px; margin-bottom:8px; }
+p { margin-bottom:10px; }
+code { font-family:monospace; }
+pre { white-space:pre; font-family:monospace; font-size:12px; margin-top:8px; margin-bottom:12px; }
+.tyse-toc { list-style:none; padding:0; margin-bottom:12px; }
+main > section { break-before:page; }

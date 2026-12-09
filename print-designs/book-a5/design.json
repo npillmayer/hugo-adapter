@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "name": "book-a5",
+  "profile": "tyse-pre-v1",
+  "settings": {
+    "width": 559.370079,
+    "height": 793.700787,
+    "margin_top": 40,
+    "margin_right": 40,
+    "margin_bottom": 40,
+    "margin_left": 40
+  },
+  "template": "pages.html",
+  "requirements": "requirements.yaml",
+  "content_styles": [
+    "publication.css"
+  ],
+  "template_styles": [
+    "pages.css"
+  ],
+  "files": {
+    "pages.html": "09efd2df52a1ba88a999b7ff4c056e0839e7bb4db2736cea6a179764aa9a7ff5",
+    "pages.css": "2e481c1205849a8fee4ab9ecc74fc85834fe77f0c7ec6103d3b8cae9aa84114b",
+    "publication.css": "721996272796a39684388794cf892d5730b1ca0bc0ed1ddc7c9b31883d64d9d9",
+    "requirements.yaml": "78a2124ee39d31075305143a01f50961c5bea4a463c8490b90a1b539500704ee"
+  }
+}

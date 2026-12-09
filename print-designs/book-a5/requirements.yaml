@@ -1,0 +1,11 @@
+default:
+  find:
+    name: ["Gentium Plus"]
+    weight: [400]
+    slant: [upright]
+rules:
+  - family: monospace
+    find:
+      name: ["Inconsolata"]
+      weight: [400]
+      slant: [upright]

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "name": "my-book",
+  "profile": "tyse-pre-v1",
+  "base": {
+    "name": "book-a5",
+    "file": "../book-a5/design.json",
+    "revision": "753e662dcbedc9d9bd8b879fea538b2afbbf197a4de587f85eed749a685ab965"
+  },
+  "settings": {
+    "margin_left": 44
+  },
+  "content_styles": [
+    "publication.css"
+  ],
+  "template_styles": [
+    "pages.css"
+  ],
+  "files": {
+    "publication.css": "5a4da234c4ad2108da1b08605f733e8afc4f680665a41283fd44828345f63c1f",
+    "pages.css": "6f9b79116d324fcb97e7bf2c24887d670debbd9787db365f12f961bda00d9448"
+  }
+}

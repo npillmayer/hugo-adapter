@@ -1,0 +1,66 @@
+[
+  {
+    "name": "base-chapter",
+    "pages": 2,
+    "Width": 419.527542,
+    "Height": 595.275604,
+    "sha256": "3f1f0eb0feef246f5e1afcb0cbb5f013514ad970cad29430b646f5bae94110c5",
+    "design": "b5a9e5ef401c1867e7e8086b26e0f47edbe50f7e8f1286731b33d7541acf96a9"
+  },
+  {
+    "name": "derived-chapter",
+    "pages": 2,
+    "Width": 419.527542,
+    "Height": 595.275604,
+    "sha256": "6cd8d6b3e004333a6ebc81317e85f20cfcc92bc195396307bd0ecd23a2120e75",
+    "design": "9fe34747cdfd438bea726a11dd58652cadc6ed4cfb17b9cefb5eb89da4c33e1c"
+  },
+  {
+    "name": "base-control",
+    "pages": 3,
+    "Width": 419.527542,
+    "Height": 595.275604,
+    "sha256": "d47a2310b8e4f7fe40da58e2148a8c6caee572595d6364a5fbaacbb909e95506",
+    "design": "b5a9e5ef401c1867e7e8086b26e0f47edbe50f7e8f1286731b33d7541acf96a9"
+  },
+  {
+    "name": "derived-control",
+    "pages": 3,
+    "Width": 419.527542,
+    "Height": 595.275604,
+    "sha256": "b0def1c48a89c97bb3877d97b9282cdb448278572d418259d725f8710b867446",
+    "design": "9fe34747cdfd438bea726a11dd58652cadc6ed4cfb17b9cefb5eb89da4c33e1c"
+  },
+  {
+    "name": "compact-control",
+    "pages": 1,
+    "Width": 419.527542,
+    "Height": 595.275604,
+    "sha256": "531067c44438b767e419e3ed3cfe05af1cabab82a7b78d47ec4e35abdfde60ed",
+    "design": "7ab5f3b12c880c0d24bea9f61a5f05ed6d2a77f432641cc2295afdadefdfe5e7"
+  },
+  {
+    "name": "cascade",
+    "pages": 1,
+    "Width": 419.527542,
+    "Height": 595.275604,
+    "sha256": "dfc5042c3ca9b5c4e459368c25ad606b4189f9b9eef4979d2f1a5eea1bb3aa59",
+    "design": "6779b915360d704a94be5d7e6f13939b896c0d85a7dc830d9584370e4468fe27"
+  },
+  {
+    "name": "replacement",
+    "pages": 1,
+    "Width": 300,
+    "Height": 225,
+    "sha256": "af99139ea369eb08454902956ed677e57d640118390b1b24363cc5c88007a7d8",
+    "design": "7add91ee7f7d89b8217881c24623f53960a7c1742070a547a54d71cc8a597371"
+  },
+  {
+    "name": "relocated-chapter",
+    "pages": 2,
+    "Width": 419.527542,
+    "Height": 595.275604,
+    "sha256": "3f1f0eb0feef246f5e1afcb0cbb5f013514ad970cad29430b646f5bae94110c5",
+    "design": "b5a9e5ef401c1867e7e8086b26e0f47edbe50f7e8f1286731b33d7541acf96a9"
+  }
+]

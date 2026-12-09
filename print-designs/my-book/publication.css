@@ -1,0 +1,3 @@
+/* Same selectors as the base: these later declarations win. */
+h1 { color:#245c57; }
+p { margin-bottom:12px; }

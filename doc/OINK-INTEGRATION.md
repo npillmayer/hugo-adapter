@@ -3372,8 +3372,10 @@ apply when accepting a new set?
 #### Decision 3 — Reuse base print designs, derive named designs, and capture each resolved design
 
 **Status:** the base/derived design model and capture of the resolved design for
-each render are **agreed (2026-12-07)**. Implementation is pending; the concrete
-configuration format and customization interface remain to be specified.
+each render are **agreed (2026-12-07)**. P9 implements the initial definition,
+resolution and capture interface; see [plan section 20](OINK-INTEGR-PLAN.md#20-p9-implementation-record--2026-12-09)
+and the [design format](../print-designs/README.md). Render orchestration remains
+later work.
 
 Keep Hugo assembly templates and TySE page templates distinct. Hugo's templates
 assemble selected content into HTML. TySE's page template supplies the receiving

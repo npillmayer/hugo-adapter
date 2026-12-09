@@ -14,6 +14,18 @@ type cssRef struct{ value, kind string }
 // dependency cannot be mistaken for successful closure. Strings/comments are
 // consumed as units; URLs inside them are not discovered with regex matching.
 func cssDependencies(data []byte) ([]cssRef, bool, error) {
+	return scanCSS(data, false)
+}
+
+// StandaloneCSS checks that concatenation cannot change a stylesheet's resource
+// base or at-rule placement. It is not a consumer CSS/layout conformance check.
+// The initial print-design profile admits no at-rules or resource lookups.
+func StandaloneCSS(data []byte) error {
+	_, _, err := scanCSS(data, true)
+	return err
+}
+
+func scanCSS(data []byte, standalone bool) ([]cssRef, bool, error) {
 	if len(data) > 4<<20 || !utf8.Valid(data) {
 		return nil, false, fmt.Errorf("unsupported CSS size/encoding")
 	}
@@ -132,10 +144,16 @@ func cssDependencies(data []byte) ([]cssRef, bool, error) {
 	if len(stack) > 0 {
 		return nil, false, fmt.Errorf("unclosed CSS construct")
 	}
+	if standalone && len(tokens) > 0 && (tokens[len(tokens)-1].kind != "punct" || tokens[len(tokens)-1].value != "}") {
+		return nil, false, fmt.Errorf("standalone print CSS requires complete rule blocks")
+	}
 	var refs []cssRef
 	localFonts := false
 	functions := "|rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color|color-mix|calc|min|max|clamp|linear-gradient|radial-gradient|conic-gradient|repeating-linear-gradient|repeating-radial-gradient|repeating-conic-gradient|format|tech|local|cubic-bezier|steps|nth-child|nth-of-type|not|is|where|has|supports|layer|"
 	for i, t := range tokens {
+		if standalone && (t.kind == "at" || t.kind == "url" || t.kind == "function" && t.value == "local") {
+			return nil, false, fmt.Errorf("standalone print CSS forbids at-rules and resource lookups")
+		}
 		if t.kind == "function" {
 			if !strings.Contains(functions, "|"+t.value+"|") {
 				return nil, false, fmt.Errorf("unsupported CSS function: %s", t.value)
