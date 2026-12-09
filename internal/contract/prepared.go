@@ -22,7 +22,7 @@ type PreparedProject struct {
 }
 
 // Validate checks descriptor shape and captured bytes. Resource closure, member
-// agreement, CSS admission and consumer font compatibility remain P11 work.
+// agreement, CSS admission and consumer font compatibility belong to preparation.
 func (p PreparedProject) Validate(files map[string][]byte) error {
 	if p.SchemaVersion != 1 || strings.TrimSpace(p.Generation) == "" || p.Styles == nil || len(p.Files) == 0 || len(p.Files) > 4096 {
 		return fmt.Errorf("invalid prepared-project v1 descriptor")

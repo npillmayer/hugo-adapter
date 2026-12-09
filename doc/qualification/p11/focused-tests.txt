@@ -1,0 +1,102 @@
+=== RUN   TestPortableProductionAndSourceIndependence
+--- PASS: TestPortableProductionAndSourceIndependence (0.52s)
+=== RUN   TestPortableMutationRejection
+=== RUN   TestPortableMutationRejection/html-number
+=== RUN   TestPortableMutationRejection/pre-text
+=== RUN   TestPortableMutationRejection/manifest
+=== RUN   TestPortableMutationRejection/mapping-escape
+=== RUN   TestPortableMutationRejection/missing-unused
+=== RUN   TestPortableMutationRejection/missing-resource
+=== RUN   TestPortableMutationRejection/collection-identity
+=== RUN   TestPortableMutationRejection/extra-closure
+=== RUN   TestPortableMutationRejection/late-collection-failure
+=== RUN   TestPortableMutationRejection/style-order
+=== RUN   TestPortableMutationRejection/escape
+=== RUN   TestPortableMutationRejection/self-inventory
+--- PASS: TestPortableMutationRejection (0.28s)
+    --- PASS: TestPortableMutationRejection/html-number (0.00s)
+    --- PASS: TestPortableMutationRejection/pre-text (0.00s)
+    --- PASS: TestPortableMutationRejection/manifest (0.00s)
+    --- PASS: TestPortableMutationRejection/mapping-escape (0.00s)
+    --- PASS: TestPortableMutationRejection/missing-unused (0.00s)
+    --- PASS: TestPortableMutationRejection/missing-resource (0.00s)
+    --- PASS: TestPortableMutationRejection/collection-identity (0.00s)
+    --- PASS: TestPortableMutationRejection/extra-closure (0.00s)
+    --- PASS: TestPortableMutationRejection/late-collection-failure (0.00s)
+    --- PASS: TestPortableMutationRejection/style-order (0.00s)
+    --- PASS: TestPortableMutationRejection/escape (0.00s)
+    --- PASS: TestPortableMutationRejection/self-inventory (0.00s)
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention/p_{white-space:pre-wrap}
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention/.never_{border-collapse:collapse}
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention/p_{background:url(pic.png)}
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention/p_{font-size:0}
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention/p_{margin:1vh}
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention/p_{hyphens:auto}
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention/pre_code_{white-space:normal}
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention/p:nth-child(2)_{color:red}
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention/.tyse-toc_{list-style:disc}
+--- PASS: TestRejectUnsupportedPresentationBeforeRetention (1.13s)
+    --- PASS: TestRejectUnsupportedPresentationBeforeRetention/p_{white-space:pre-wrap} (0.09s)
+    --- PASS: TestRejectUnsupportedPresentationBeforeRetention/.never_{border-collapse:collapse} (0.11s)
+    --- PASS: TestRejectUnsupportedPresentationBeforeRetention/p_{background:url(pic.png)} (0.00s)
+    --- PASS: TestRejectUnsupportedPresentationBeforeRetention/p_{font-size:0} (0.11s)
+    --- PASS: TestRejectUnsupportedPresentationBeforeRetention/p_{margin:1vh} (0.11s)
+    --- PASS: TestRejectUnsupportedPresentationBeforeRetention/p_{hyphens:auto} (0.10s)
+    --- PASS: TestRejectUnsupportedPresentationBeforeRetention/pre_code_{white-space:normal} (0.11s)
+    --- PASS: TestRejectUnsupportedPresentationBeforeRetention/p:nth-child(2)_{color:red} (0.10s)
+    --- PASS: TestRejectUnsupportedPresentationBeforeRetention/.tyse-toc_{list-style:disc} (0.10s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/preparation	3.064s
+=== RUN   TestRealDesignRendering
+=== RUN   TestRealDesignRendering/base-chapter
+    render_test.go:244: 2 pages, 419.528 x 595.276 pt, retained design b5a9e5ef401c1867e7e8086b26e0f47edbe50f7e8f1286731b33d7541acf96a9
+=== RUN   TestRealDesignRendering/derived-chapter
+    render_test.go:244: 2 pages, 419.528 x 595.276 pt, retained design 9fe34747cdfd438bea726a11dd58652cadc6ed4cfb17b9cefb5eb89da4c33e1c
+=== RUN   TestRealDesignRendering/base-control
+    render_test.go:244: 3 pages, 419.528 x 595.276 pt, retained design b5a9e5ef401c1867e7e8086b26e0f47edbe50f7e8f1286731b33d7541acf96a9
+=== RUN   TestRealDesignRendering/derived-control
+    render_test.go:244: 3 pages, 419.528 x 595.276 pt, retained design 9fe34747cdfd438bea726a11dd58652cadc6ed4cfb17b9cefb5eb89da4c33e1c
+=== RUN   TestRealDesignRendering/compact-control
+    render_test.go:244: 1 pages, 419.528 x 595.276 pt, retained design 7ab5f3b12c880c0d24bea9f61a5f05ed6d2a77f432641cc2295afdadefdfe5e7
+=== RUN   TestRealDesignRendering/cascade
+    render_test.go:244: 1 pages, 419.528 x 595.276 pt, retained design 6779b915360d704a94be5d7e6f13939b896c0d85a7dc830d9584370e4468fe27
+=== RUN   TestRealDesignRendering/replacement
+    render_test.go:244: 1 pages, 300.000 x 225.000 pt, retained design 7add91ee7f7d89b8217881c24623f53960a7c1742070a547a54d71cc8a597371
+=== RUN   TestRealDesignRendering/relocated-chapter
+    render_test.go:244: 2 pages, 419.528 x 595.276 pt, retained design b5a9e5ef401c1867e7e8086b26e0f47edbe50f7e8f1286731b33d7541acf96a9
+--- PASS: TestRealDesignRendering (2.10s)
+    --- PASS: TestRealDesignRendering/base-chapter (0.37s)
+    --- PASS: TestRealDesignRendering/derived-chapter (0.37s)
+    --- PASS: TestRealDesignRendering/base-control (0.19s)
+    --- PASS: TestRealDesignRendering/derived-control (0.16s)
+    --- PASS: TestRealDesignRendering/compact-control (0.17s)
+    --- PASS: TestRealDesignRendering/cascade (0.16s)
+    --- PASS: TestRealDesignRendering/replacement (0.17s)
+    --- PASS: TestRealDesignRendering/relocated-chapter (0.35s)
+=== RUN   TestPortableDesignReconstructsPinnedInputs
+=== RUN   TestPortableDesignReconstructsPinnedInputs/asset-pin
+=== RUN   TestPortableDesignReconstructsPinnedInputs/style-order
+=== RUN   TestPortableDesignReconstructsPinnedInputs/requirements
+=== RUN   TestPortableDesignReconstructsPinnedInputs/extra-file
+--- PASS: TestPortableDesignReconstructsPinnedInputs (0.00s)
+    --- PASS: TestPortableDesignReconstructsPinnedInputs/asset-pin (0.00s)
+    --- PASS: TestPortableDesignReconstructsPinnedInputs/style-order (0.00s)
+    --- PASS: TestPortableDesignReconstructsPinnedInputs/requirements (0.00s)
+    --- PASS: TestPortableDesignReconstructsPinnedInputs/extra-file (0.00s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/printdesign	2.976s
+=== RUN   TestStrictScalarWireTypes
+--- PASS: TestStrictScalarWireTypes (0.00s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/contract	0.314s
+=== RUN   TestPreparationFailurePreservesProjectAndPDF
+--- PASS: TestPreparationFailurePreservesProjectAndPDF (0.24s)
+=== RUN   TestRealPortablePreparation
+    preparation_test.go:238: rendering chapter-base
+    preparation_test.go:238: rendering chapter-derived
+    preparation_test.go:238: rendering control-base
+    preparation_test.go:322: chapter/base, chapter/derived and two-member control descriptors render; all relocate byte-identically after source/workspace removal; preparation calls no external tools
+--- PASS: TestRealPortablePreparation (18.18s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/app	19.028s

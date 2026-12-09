@@ -269,3 +269,23 @@ func (s Service) ReadPlan(ref workspace.ArtifactRef) (Plan, map[string][]byte, e
 }
 
 func (s Service) repo() pipeline.Repository { return pipeline.Repository{Store: s.Store} }
+
+// ValidateCollection rechecks portable collected bytes and their original report
+// against a captured design. It does not assert that a user accepted the result.
+func ValidateCollection(design *printdesign.Snapshot, policy, output string, report []byte, files map[string][]byte) (Review, error) {
+	e := design.Evidence()
+	inputs := design.Files()
+	roles, err := loadRequirements(inputs[e.Requirements])
+	if err != nil {
+		return Review{}, err
+	}
+	r, err := inspectCollection(policy, output, roles, report, files)
+	if err != nil {
+		return r, err
+	}
+	paths, err := mappingPaths(files["fonts.yaml"], roles)
+	if err != nil {
+		return r, err
+	}
+	return r, explicitBytes(roles, paths, inputs, files)
+}

@@ -30,42 +30,12 @@ type Assembler struct {
 	Plans  plan.Service
 	Runner hugo.Runner
 }
-type Launch struct {
-	Generation  contract.GenerationID  `json:"generation"`
-	Plan        contract.PlanID        `json:"plan_id"`
-	Request     contract.Request       `json:"request"`
-	Executable  hugo.ToolIdentity      `json:"executable"`
-	Directory   string                 `json:"directory"`
-	Args        []string               `json:"args"`
-	Environment contract.EnvironmentID `json:"environment_id"`
-	Destination string                 `json:"destination"`
-	Started     time.Time              `json:"started"`
-	ClockPolicy string                 `json:"clock_policy"`
-}
-type InventoryFile struct {
-	Path   string                `json:"path"`
-	Size   int                   `json:"size"`
-	Digest contract.FileRevision `json:"digest"`
-}
-type Result struct {
-	SchemaVersion     int                           `json:"schema_version"`
-	Status            string                        `json:"status"`
-	Launch            Launch                        `json:"launch"`
-	Process           hugo.ProcessSummary           `json:"process"`
-	Manifest          contract.Manifest             `json:"manifest"`
-	Mapping           resources.Mapping             `json:"mapping"`
-	HTML              string                        `json:"html"`
-	ManifestPath      string                        `json:"manifest_path"`
-	RawHTMLDigest     contract.FileRevision         `json:"raw_html_digest"`
-	HTMLDigest        contract.FileRevision         `json:"html_digest"`
-	Validation        contract.ValidationProfile    `json:"validation_profile"`
-	Normalization     contract.NormalizationProfile `json:"normalization_profile"`
-	SourceDigest      contract.FileRevision         `json:"source_digest"`
-	SourceConsistency string                        `json:"source_consistency"`
-	Checks            []string                      `json:"checks"`
-	Pending           []string                      `json:"pending"`
-	Hyperlinks        []string                      `json:"hyperlinks"`
-}
+
+// These aliases preserve the application API; assembly owns its retained schema.
+type Launch = assembly.Launch
+type InventoryFile = assembly.InventoryFile
+type Result = assembly.Result
+
 type Outcome struct {
 	Generation  contract.GenerationID `json:"generation"`
 	Status      string                `json:"status"`
@@ -142,7 +112,7 @@ func (a Assembler) Assemble(ctx context.Context, settings string, env []string, 
 		if c.Plan.Basis.Options.Clock != "" {
 			clock = "fixed: " + c.Plan.Basis.Options.Clock
 		}
-		launch = Launch{generation, c.Plan.ID, c.Plan.Request, c.Plan.Basis.Tool, c.Plan.Launch.Directory, args, c.Environment.Identity(), destination, time.Now().UTC(), clock}
+		launch = Launch{Generation: generation, Plan: c.Plan.ID, Request: c.Plan.Request, Executable: c.Plan.Basis.Tool, Directory: c.Plan.Launch.Directory, Args: args, Environment: c.Environment.Identity(), Destination: destination, Started: time.Now().UTC(), ClockPolicy: clock}
 		if err := s.WriteBuild(generation, "launch.json", encoded(launch)); err != nil {
 			return err
 		}
@@ -236,7 +206,7 @@ func (a Assembler) Assemble(ctx context.Context, settings string, env []string, 
 		inventory := []InventoryFile{}
 		for name, data := range validated.Files {
 			files["publication/"+name] = data
-			inventory = append(inventory, InventoryFile{name, len(data), contract.FileHash(data)})
+			inventory = append(inventory, InventoryFile{Path: name, Size: len(data), Digest: contract.FileHash(data)})
 		}
 		sort.Slice(inventory, func(i, j int) bool { return inventory[i].Path < inventory[j].Path })
 		files["inventory.json"] = encoded(struct {

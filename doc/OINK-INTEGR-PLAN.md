@@ -12,8 +12,8 @@ the successful run used isolated Hugo 0.170.1 and a disposable TySE modfile.
 Section 17 retains the earlier blocked result. **P8 is implemented and checked**
 as recorded in section 19. **P9 implements print-design resolution and capture**
 as recorded in section 20. **P10 implements font planning, application and
-persistent reuse**, as recorded in section 21. **P11–P14 are planned, not
-implemented.**
+persistent reuse**, as recorded in section 21. **P11 implements portable prepared
+projects**, as recorded in section 22. **P12–P14 are planned, not implemented.**
 
 **Updated:** 2026-12-09. P6's completion record is dated 2026-12-04.
 
@@ -2199,8 +2199,8 @@ away and back to the same value.
 
 P7's initial qualification record is in section 17; section 18 closes its chapter
 rendering gate for the recorded `pre` profile and toolchain.
-P8's foundation, P9's design capture and P10's font workflow are implemented in
-sections 19–21. P11–P14 are **planned**. Update each phase with actual evidence when it is
+P8's foundation, P9's design capture, P10's font workflow and P11's preparation are
+implemented in sections 19–22. P12–P14 are **planned**. Update each phase with actual evidence when it is
 implemented. A synthetic handoff probe is a baseline, not a substitute for the
 actual chapter's exit gate.
 
@@ -2364,6 +2364,10 @@ referenced font, including unused rules and fallbacks.
    not a substitute for the adapter's complete inventory.
 
 ### P11 — Produce and validate portable prepared projects
+
+**Status:** implemented and checked on 2026-12-09; section 22 records portable
+production/validation, real chapter and control renders, and the explicit
+restriction to the generated markerless ToC for lists in this initial profile.
 
 **Owner:** `preparation`, with `assembly`, `resources`, `printdesign` and `fontset`.
 
@@ -3431,3 +3435,210 @@ font-set references into a portable prepared project. P13 should expose this
 workflow with explicit policy/configuration, candidate review/application and
 provider refresh commands. It must not bypass the P10 gates or rediscover fonts
 during normal preparation/rendering.
+
+## 22. P11 implementation record — 2026-12-09
+
+### 22.1 Implemented boundary
+
+**P11 is implemented for the chapter-2 profile.** `internal/preparation` now
+produces a portable TySE version-1 project from a retained validated assembly,
+captured print design and explicitly accepted font set. Preparation invokes no
+Hugo, fontfind, catalog, download, FontTools or TySE process. The real consumer
+is exercised separately in disposable qualification tests.
+
+| Owner | Implemented responsibility |
+| --- | --- |
+| `assembly` | Shared retained-result schema and revalidation of normalized assembly bytes, original request/manifest, member DOM, hyperlinks and resource closure |
+| `preparation` | Versioned transform, bounded HTML/CSS/scaffold admission, complete project/evidence inventory, immutable capture, regular-file materialization and independent relocated validation |
+| `printdesign` | Portable capture verification by reconstructing the resolved design from its captured pinned definitions/assets; no original-path access |
+| `fontset` | Accepted target/policy access and reusable verification of collected mapping/font bytes against the captured requirements and original report |
+| `app.Preparer` | Validation/retention followed by atomic prepared-input/font selection for a registered pipeline request, with expected revision/request checks |
+| `pipeline`, `workspace` | Existing P8 retained dependency records and current-state transitions; no new prepared-stage schema or namespace |
+
+The former `app.Launch`, `app.Result` and `app.InventoryFile` types remain aliases
+of the shared assembly schema. Their serialized shape is unchanged. Strict
+contract decoding now delegates scalar wire types such as `time.Time` to their
+own unmarshaler, while preserving duplicate/unknown/null-field checks. No new Go
+dependency or renderer-library import was added.
+
+The [preparation package guide](../internal/preparation/README.md) defines the
+API and exact initial profile. P12 still owns supervised rendering and PDF
+publication. P13 owns translating current saved settings into captured inputs,
+desired-state freshness checks and author-facing commands; this phase does not
+add a `prepare` command to the CLI.
+
+### 22.2 Qualified transformation and binding
+
+The transformation identity is **`oink-print-design-v1`**, under consumer profile
+`tyse-pre-v1`. It recognizes exactly the current structural assembly stylesheet,
+whose ordinary SHA-256 is
+`2b84b47c2961840e283379bfec725a933b41efead81772a2a4f44c38dc18cc05`.
+It removes only its single unqualified stylesheet-link token. All other HTML
+bytes are preserved, including authored pre/code whitespace. Unknown linked CSS
+or additional link qualifiers fail preparation; changing the integration sheet
+requires deliberate transform qualification.
+
+The captured print design's ordered content styles replace the structural sheet.
+This carries the P7/P9 choice into production: the browser-oriented sheet contains
+declarations outside the consumer profile, while print presentation is owned by
+the explicitly selected reusable/derived design. The original HTML, stylesheet
+and entire captured resource closure remain in inventoried evidence.
+
+Before transformation, preparation rechecks the retained assembly's successful
+process/result, launch, file inventory, manifest request/selection, normalized
+member DOM and complete static-resource closure. It does not normalize the
+members a second time. After transformation it rechecks the original member
+sequence, authored numbers, titles, wrappers, ToC membership, IDs and internal
+references. It also compares the portable derived HTML with the exact transform.
+Neither page numbering nor a different ToC representation is introduced.
+
+The original manifest stays byte-identical. Its original HTML/style URLs are
+source provenance; the descriptor supplies the actual local document and ordered
+print stylesheet paths. This distinction is explicit in the transform evidence.
+No browser URL is fetched during preparation, validation or materialization.
+
+Content CSS uses a deliberately bounded grammar: simple selectors/combinators,
+font/color/spacing/article-break properties and markerless-list settings. Every
+declaration is checked, including nonmatching rules. Unsupported properties,
+values, at-rules, URL/function lookups, complex selectors and inline styles fail.
+The design must establish `hyphens:none` on body, unwrapped `pre` where needed,
+and a markerless generated ToC where needed. Scaffold admission currently covers
+one page template and one main receiver, resolved P9 geometry and background
+paint overrides. Broader content or scaffold capabilities need their own tests.
+
+### 22.3 Portable project and validation
+
+The bundle contains:
+
+```text
+project/
+  tyse-project.json
+  document.html
+  manifest.json
+  fonts.yaml
+  fonts/fontfind-<sha256>.ttf
+  design/                         complete captured P9 design
+  evidence/preparation.json       generation, profile, transform, input references
+  evidence/assembly/              original retained assembly and resource closure
+  evidence/font-acceptance.json
+  evidence/font-candidate/        plan, raw report and captured catalog bytes
+```
+
+The descriptor emits exactly `schema_version`, `generation`, `html`, ordered
+`styles`, `manifest`, `fonts` and `files`. Every other file is inventoried with
+size and ordinary byte SHA-256; the descriptor does not inventory itself. All
+mapping targets survive, including unused rules and fallbacks. Captured design
+inputs, including the scaffold and merged template stylesheet, are inventoried
+inside the project and still passed explicitly through `--template` and
+`--template-css`. The managed `stage.json` stays outside the consumer project.
+
+`Build` accepts explicit captured references, including intentional historical
+inputs. It checks publication/design identity and effective font requirements,
+then verifies the mapping/report/policy/font bytes through P10's acceptance gates.
+It neither discovers fonts nor selects a new accepted font set.
+
+`Retain` stores the complete project without selecting it. `Open` checks the
+retained dependency graph and compares portable evidence with those actual source
+records. `app.Preparer` selects fonts and prepared input together only after these
+checks, using P8's expected revision/request guard. Failed validation, cancellation
+or a superseded completion preserves the previous prepared project/PDF. It does
+not publish a PDF or change the publication's P10 accepted-font registry.
+
+`Materialize` creates regular private files in an empty destination and writes
+the descriptor last. It returns concrete input arguments only after completion.
+It never overwrites an existing destination; a failed write may leave unselected
+job files. PDF outputs must be outside the retained input tree.
+
+`Load` validates a relocated bundle independently of the original workspace. It
+rechecks the descriptor and file inventory, original assembly closure, exact
+transformation, captured design reconstructed from its pins, ordered styles,
+collection outcome, accepted review and complete mapping/font closure. Historical
+source/catalog/tool paths remain evidence and are not opened. Missing, tampered,
+extra or inconsistent producer files fail; no repair or substitution is attempted.
+These checks establish internal consistency and profile admission, not producer
+authentication or a new act of font acceptance.
+
+Descriptor bounds are 1 MiB, 4096 files, 64 MiB per file and 512 MiB total, matching
+TySE v1. The current materialized reader further limits individual files to 32 MiB,
+consistent with existing resource/font capture. Each file's size/digest is checked
+before it is retained, so understated sizes cannot bypass the aggregate bound.
+All symlink components are rejected, even when their target remains inside the
+project. Capture alone never grants rendering support to an image or table.
+
+### 22.4 Actual consumer findings and profile refinement
+
+The main positive tests start with Markdown in a disposable copy of `tyse-docs`
+and run the real P5 Hugo assembly workflow. Fontfind plans and applies controlled
+saved-catalog selections for both design names before preparation. These are
+separate publication/design acceptances; later preparation reuses them.
+
+| Prepared case | Outcome |
+| --- | --- |
+| Original chapter 2, `book-a5` | Real consumer accepts descriptor; qpdf passes; 2 pages; 25 inventoried files |
+| Original chapter 2, `my-book` | Real consumer accepts descriptor; qpdf passes; 2 pages; 28 inventoried files, with base/derived style order preserved |
+| Chapter 2 plus a disposable control member | Real consumer accepts descriptor; qpdf passes; 3 pages; 25 inventoried files; authored numbers 2 and 9, navigation order, two-entry ToC, duplicate local heading names and rewritten cross-member reference retained |
+| Each bundle relocated after source/workspace deletion | Independent validation and rendering succeed; each PDF is byte-identical to its first render |
+| Preparation tool calls | Zero; only qualification tests invoke TySE/qpdf |
+
+Before the relocation renders, the test deletes its copied site/theme/integration
+package, design definitions, source fonts, saved catalog, caches and adapter
+workspace. The complete portable bundle and the explicitly supplied executables
+remain. This verifies runtime independence from the historical paths in evidence.
+PDF structure/page counts and exact relocation equality are checked; P7/P9's
+visual-layout qualifications are not broadened into a general layout guarantee.
+
+**An additional authored-list control exposed a consumer limitation.** The
+retained qualified P7 TySE executable fails with
+`pagination incomplete at span 3: outcome 2` when the added control member contains
+an ordinary visible-marker unordered list. Disposable reductions showed:
+
+| Reduction of the failing two-member project | Result |
+| --- | --- |
+| Remove only the authored list | Success, 3 pages |
+| Remove the control's preformatted block | Same span-3 failure |
+| Remove the generated ToC | Failure at span 2 |
+| Keep only the control member | Failure at span 2 |
+
+This is not evidence that preparation should flatten lists or change authored
+content. The initial producer profile now rejects authored lists and visible
+list-style declarations with a diagnostic. The generated markerless ToC remains
+unchanged and is qualified with multiple entries. The original assembly still
+retains the rejected list. A focused future consumer investigation should use
+the retained reproducer before expanding admission; these probes do not locate
+the root cause in a particular sibling implementation or claim that all current
+list code is broken. No sibling code or binary was changed to conceal the result.
+
+### 22.5 Verification and next phase
+
+[P11 qualification evidence](qualification/p11/README.md) retains commands,
+outcomes, source/tool identities, descriptors, manifests, prepared HTML, font
+mappings, render summaries and the reduced list-failure probes. Font binaries,
+raw host catalog inventory and PDFs remain in disposable storage.
+
+Deterministic tests cover exact closure, unused font retention, source-independent
+load, changed numbering/preformatted text/manifest, mapping escapes, missing
+resources/fonts, reordered styles, extra files, late collection failure, corrupt
+invocation evidence, unqualified HTML/CSS and symlinks. Captured-design tests
+reconstruct pinned inheritance after source deletion and reject inconsistent
+assets, requirements or stylesheet order even when outer inventories are updated.
+State tests cover failure preserving the existing project/PDF and an older
+completion being unable to replace a newer request's prepared selection.
+
+The full adapter regression suite with P2–P6, P8, P9, P10 and P11 real-tool opt-ins
+passes without skips. Final focused P11/P9 checks include the strengthened portable
+validation. Race tests, vet and CLI build pass. The qualified tools remain official
+Hugo 0.170.1, OINK 1.7.0, Go 1.27.4 and the retained P7 fontfind/TySE executables;
+P7's temporary-modfile qualification still applies. Installed Hugo 0.172.0 remains
+outside the version gate.
+
+Before/after inventories confirm all 471 original site files (including 33 Git
+metadata files), 1,303 cached OINK files and checked tool binaries are unchanged.
+All mutable test inputs and outputs are disposable. No Git operation or sibling
+module/configuration change was performed.
+
+**Next:** P12 can consume the retained project and its concrete relocated template
+binding, run TySE into a separate candidate PDF, validate complete output and
+publish only a current successful result. Prepared-input admission cannot promise
+that arbitrary text will fit or paginate: render failure must continue to preserve
+the last successful PDF with truthful status. The broader list profile remains
+an explicit qualification follow-up; it is not silently enabled by this milestone.

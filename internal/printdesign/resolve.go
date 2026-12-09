@@ -124,8 +124,13 @@ func Resolve(ctx context.Context, ref Reference) (*Snapshot, error) {
 	if total > maxBytes || count > maxFiles {
 		return nil, fmt.Errorf("design capture limit exceeded")
 	}
+	return resolveLayers(ctx, ref.Name, layers)
+}
+
+// resolveLayers is shared by source resolution and portable capture verification.
+func resolveLayers(ctx context.Context, name string, layers []layer) (*Snapshot, error) {
 	files := map[string][]byte{}
-	e := Evidence{SchemaVersion: 1, Name: ref.Name, Profile: contract.PreProfileV1, Settings: map[string]float64{}, Sources: []Source{}, ContentStyles: []string{}, TemplateStyles: []string{"geometry.css"}}
+	e := Evidence{SchemaVersion: 1, Name: name, Profile: contract.PreProfileV1, Settings: map[string]float64{}, Sources: []Source{}, ContentStyles: []string{}, TemplateStyles: []string{"geometry.css"}}
 	var reqLayer layer
 	for i, l := range layers {
 		prefix := fmt.Sprintf("sources/%02d", i)

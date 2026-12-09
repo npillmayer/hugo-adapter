@@ -1,6 +1,6 @@
 // Package pipeline defines retained PDF-stage records, not discovery, design
-// resolution, preparation or rendering algorithms. printdesign owns resolution;
-// fontset, preparation and rendering workflows belong to later phases.
+// resolution, preparation or rendering algorithms. printdesign, fontset and
+// preparation own their workflows; supervised rendering remains P12 work.
 package pipeline
 
 import (

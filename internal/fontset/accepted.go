@@ -34,6 +34,8 @@ type Accepted struct {
 
 func (a *Accepted) Reference() workspace.ArtifactRef     { return a.ref }
 func (a *Accepted) Requirements() contract.ContentDigest { return a.requirements }
+func (a *Accepted) Target() Target                       { return a.target }
+func (a *Accepted) Policy() string                       { return a.policy }
 func (a *Accepted) Review() Review {
 	b, _ := json.Marshal(a.review)
 	var r Review

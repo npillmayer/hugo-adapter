@@ -14,6 +14,7 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/contract"
 	"github.com/npillmayer/hugo-adapter/internal/pipeline"
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
+	"reflect"
 )
 
 type Source struct {
@@ -56,6 +57,65 @@ func (s *Snapshot) Files() map[string][]byte {
 		f[n] = bytes.Clone(b)
 	}
 	return f
+}
+
+// FromFiles verifies an exported capture without consulting its original paths.
+func FromFiles(files map[string][]byte) (*Snapshot, error) {
+	copy := map[string][]byte{}
+	for n, b := range files {
+		copy[n] = bytes.Clone(b)
+	}
+	s, err := snapshot(copy)
+	if err != nil {
+		return nil, err
+	}
+	layers := []layer{}
+	total, count := 0, 0
+	for i, src := range s.evidence.Sources {
+		prefix := fmt.Sprintf("sources/%02d", i)
+		if src.Definition != prefix+"/definition.json" {
+			return nil, fmt.Errorf("invalid captured definition path")
+		}
+		raw := copy[src.Definition]
+		if len(raw) > 1<<20 {
+			return nil, fmt.Errorf("captured definition exceeds limit")
+		}
+		var d Definition
+		if err := contract.DecodeStrict(raw, &d); err != nil {
+			return nil, err
+		}
+		if err := d.validate(); err != nil {
+			return nil, err
+		}
+		if d.Name != src.Name || i == 0 && d.Base != nil || i > 0 && (d.Base == nil || d.Base.Name != layers[i-1].definition.Name || d.Base.Revision != layers[i-1].revision) {
+			return nil, fmt.Errorf("captured inheritance differs from pins")
+		}
+		l := layer{definition: d, raw: raw, files: map[string][]byte{}, revision: src.Revision}
+		total += len(raw)
+		count++
+		for n, digest := range d.Files {
+			b, ok := copy[prefix+"/assets/"+n]
+			if !ok || contract.DigestBytes(b) != digest {
+				return nil, fmt.Errorf("captured asset differs from definition pin: %s", n)
+			}
+			l.files[n] = b
+			total += len(b)
+			count++
+		}
+		layers = append(layers, l)
+	}
+	if total > maxBytes || count > maxFiles {
+		return nil, fmt.Errorf("captured design exceeds limits")
+	}
+	resolved, err := resolveLayers(context.Background(), s.evidence.Name, layers)
+	if err != nil {
+		return nil, err
+	}
+	if !reflect.DeepEqual(resolved.files, copy) {
+		return nil, fmt.Errorf("captured design differs from resolved pinned inputs")
+	}
+
+	return s, nil
 }
 func snapshot(files map[string][]byte) (*Snapshot, error) {
 	var e Evidence

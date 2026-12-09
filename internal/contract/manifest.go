@@ -59,6 +59,11 @@ func fieldsJSON(data []byte, typ reflect.Type) error {
 	for typ.Kind() == reflect.Pointer {
 		typ = typ.Elem()
 	}
+	// Scalar wire types such as time.Time own their JSON shape. The outer
+	// duplicate/null checks still apply; Decode calls their strict unmarshaler.
+	if reflect.PointerTo(typ).Implements(reflect.TypeFor[json.Unmarshaler]()) {
+		return nil
+	}
 	switch typ.Kind() {
 	case reflect.Struct:
 		var obj map[string]json.RawMessage

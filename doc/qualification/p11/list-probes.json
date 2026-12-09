@@ -1,0 +1,27 @@
+[
+  {
+    "name": "original-list",
+    "exit": 1,
+    "stderr": "tyse: pagination incomplete at span 3: outcome 2\n"
+  },
+  {
+    "name": "no-authored-list",
+    "exit": 0,
+    "stderr": "Wrote $P11_WORK/reproduced-list-probes/no-authored-list.pdf: 3 pages, 768 glyphs\n"
+  },
+  {
+    "name": "no-control-pre",
+    "exit": 1,
+    "stderr": "tyse: pagination incomplete at span 3: outcome 2\n"
+  },
+  {
+    "name": "no-toc",
+    "exit": 1,
+    "stderr": "tyse: pagination incomplete at span 2: outcome 2\n"
+  },
+  {
+    "name": "control-only",
+    "exit": 1,
+    "stderr": "tyse: pagination incomplete at span 2: outcome 2\n"
+  }
+]

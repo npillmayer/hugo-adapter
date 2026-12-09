@@ -13,9 +13,10 @@ digests/process supervision, retained stage records and atomic pipeline-state
 transitions. P9 resolves and captures pinned base and derived print designs,
 including the qualified [book-a5 and my-book examples](print-designs/README.md).
 P10 adds explicit font planning/application, isolated catalog refresh and
-persistent reuse of accepted mappings and font bytes. Preparation/render
-orchestration and preview remain P11–P14 work; the CLI still exposes the assembly
-workflow.
+persistent reuse of accepted mappings and font bytes. P11 produces and validates
+portable prepared projects with captured design inputs. Supervised rendering,
+pipeline CLI integration and preview remain P12–P14 work; the CLI still exposes
+the assembly workflow.
 
 Use Go 1.25 or newer. The adapter's toolchain requirement is independent of
 the example site's Go 1.27.4 requirement. Direct dependencies are
@@ -140,6 +141,9 @@ The internal packages provide these boundaries:
 - `internal/fontset`: explicit collection candidates, HIGH/MODERATE acceptance,
   static TrueType qualification, atomic application and complete font reuse;
   separate provider refresh. See the [font workflow](internal/fontset/README.md).
+- `internal/preparation`: versioned assembly transformation, bounded HTML/CSS
+  admission, complete portable projects and independent relocated validation.
+  See the [preparation profile and API](internal/preparation/README.md).
 - `internal/pipeline`: typed, versioned captured-design/font/prepared/render/PDF
   records, byte inventories and verified retained dependency graphs.
 - `internal/cli`: urfave command grammar, typed edits, service orchestration,

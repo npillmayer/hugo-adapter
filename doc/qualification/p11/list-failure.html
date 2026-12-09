@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/>
+<title>Using OINK Starter — chapter-2</title>
+<meta name="tyse-config-revision" content="config-6a77bd98cb4cd7c72d270f6ec0cf6cbc6bcd9438e05aaa91b3068cc8fa8b22d0"/>
+<meta name="tyse-page-template" content="book-a5"/>
+<meta name="tyse-normalization" content="member-dom-v1"/>
+
+	<meta name="generator" content="Hugo 0.170.1"/>
+</head>
+<body data-tyse-publication="starter-book">
+<nav aria-label="Contents" data-tyse-toc="true"><ul class="tyse-toc">
+<li><a href="#tyse-656e-2f626f6f6b2f30322d737472756374757265">2. Understand the Structure</a></li><li><a href="#tyse-656e-2f626f6f6b2f7031312d636f6e74726f6c">9. Portable control</a></li>
+</ul></nav>
+
+<main><section id="tyse-656e-2f626f6f6b2f30322d737472756374757265" data-tyse-source="/book/02-structure" data-tyse-source-file="book/02-structure.md" data-tyse-source-url="/manual/book/02-structure/" data-tyse-role="chapter" data-tyse-number="2">
+<h1>2. Understand the Structure</h1>
+<p>The starter keeps each responsibility in one obvious place.</p>
+<h2 id="tyse-656e-2f626f6f6b2f30322d737472756374757265--map">Directory overview<a class="td-heading-self-link" href="#tyse-656e-2f626f6f6b2f30322d737472756374757265--map" aria-label="Link to this heading"></a>
+</h2>
+<pre><code class="language-text">hugo.yaml          site identity, languages, and optional integrations
+data/home/         one compact landing-page file per language
+content/blog/      posts, design notes, and releases
+content/docs/      the four-part documentation tree
+content/book/      this sequential tutorial
+.github/workflows/ GitHub Pages and Cloudflare Pages deployment</code></pre><h2 id="tyse-656e-2f626f6f6b2f30322d737472756374757265--navigation">Navigation follows content<a class="td-heading-self-link" href="#tyse-656e-2f626f6f6b2f30322d737472756374757265--navigation" aria-label="Link to this heading"></a>
+</h2>
+<p>The <code>menus.main</code> front matter on each section root creates the top navigation and its dropdowns. The directory tree below Docs and Book creates their sidebars.</p>
+<h2 id="tyse-656e-2f626f6f6b2f30322d737472756374757265--translations">Translations stay together<a class="td-heading-self-link" href="#tyse-656e-2f626f6f6b2f30322d737472756374757265--translations" aria-label="Link to this heading"></a>
+</h2>
+<p>English uses <code>.md</code>; Chinese and French peers use <code>.zh.md</code> and <code>.fr.md</code>. Keep the files side by side and use matching explicit heading IDs.</p>
+
+</section>
+<section id="tyse-656e-2f626f6f6b2f7031312d636f6e74726f6c" data-tyse-source="/book/p11-control" data-tyse-source-file="book/p11-control.md" data-tyse-source-url="/manual/book/p11-control/" data-tyse-role="chapter" data-tyse-number="9">
+<h1>9. Portable control</h1>
+<h2 id="tyse-656e-2f626f6f6b2f7031312d636f6e74726f6c--map">Shared heading<a class="td-heading-self-link" href="#tyse-656e-2f626f6f6b2f7031312d636f6e74726f6c--map" aria-label="Link to this heading"></a>
+</h2>
+<p>See <a href="#tyse-656e-2f626f6f6b2f30322d737472756374757265--map">chapter two</a>.</p>
+<ul>
+<li>First list item</li>
+<li>Second list item</li>
+</ul>
+<pre><code class="language-text">first  column
+second column</code></pre>
+</section>
+</main>
+
+</body></html>

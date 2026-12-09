@@ -53,6 +53,39 @@ func resolve(t *testing.T, ref Reference) *Snapshot {
 	}
 	return s
 }
+
+func TestPortableDesignReconstructsPinnedInputs(t *testing.T) {
+	root := fixtures(t)
+	s := resolve(t, reference(t, root, "my-book"))
+	if err := os.RemoveAll(root); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := FromFiles(s.Files()); err != nil || got.Revision() != s.Revision() {
+		t.Fatalf("portable design: %v", err)
+	}
+	for _, mutation := range []string{"asset-pin", "style-order", "requirements", "extra-file"} {
+		t.Run(mutation, func(t *testing.T) {
+			files, e := s.Files(), s.Evidence()
+			switch mutation {
+			case "asset-pin":
+				files[e.ContentStyles[0]] = []byte("body {hyphens:none}")
+			case "style-order":
+				e.ContentStyles[0], e.ContentStyles[1] = e.ContentStyles[1], e.ContentStyles[0]
+			case "requirements":
+				files[e.Requirements] = append(files[e.Requirements], '\n')
+				e.RequirementsDigest = contract.DigestBytes(files[e.Requirements])
+			case "extra-file":
+				files["unexpected.css"] = []byte("p {color:red}")
+			}
+			delete(files, "resolved.json")
+			e.Files, _ = contract.Inventory(files)
+			files["resolved.json"], _ = json.Marshal(e)
+			if _, err := FromFiles(files); err == nil {
+				t.Fatal("accepted capture inconsistent with pinned source design")
+			}
+		})
+	}
+}
 func edit(t *testing.T, root, name string, fn func(*Definition)) Reference {
 	t.Helper()
 	ref := reference(t, root, name)
