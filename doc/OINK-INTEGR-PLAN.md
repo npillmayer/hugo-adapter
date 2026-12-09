@@ -3,11 +3,16 @@
 **Status:** P0 qualified for the explicit local-replacement context in section 7.
 P1–P6 are implemented and checked as recorded in sections 8–13.
 The chapter-2 assembly milestone is complete within the qualified context.
-The CLI uses **urfave/cli v3.14.0**. P7–P14 below plan the next milestone:
-chapter-2 preparation, PDF publication, and browser preview. These phases are
-**planned, not implemented**.
+The CLI uses **urfave/cli v3.14.0**. P7–P14 below cover the next milestone:
+chapter-2 preparation, PDF publication, and browser preview. **P7 is qualified
+for the explicit toolchain and unwrapped `pre` profile in section 18:** the actual
+chapter renders with its original ToC and aligned six-line listing. The installed
+Hugo 0.172.0 is still unqualified, and TySE needs a module-graph synchronization;
+the successful run used isolated Hugo 0.170.1 and a disposable TySE modfile.
+Section 17 retains the earlier blocked result. **P8 is implemented and checked**
+as recorded in section 19. **P9–P14 are planned, not implemented.**
 
-**Updated:** 2026-12-07. P6's completion record is dated 2026-12-04.
+**Updated:** 2026-12-09. P6's completion record is dated 2026-12-04.
 
 **Design basis:** [OINK-INTEGRATION.md](OINK-INTEGRATION.md), especially sections
 9.6–9.7 (inspection/planning), 10 (chapter-2 templates), 11.3–11.4
@@ -18,8 +23,11 @@ and defines the exit gates for each milestone.
 **Reading this plan:** sections 1–13 retain the completed assembly milestone and
 its historical scope and evidence. Their PDF/preview exclusions and statements
 about a future typesetter CLI describe that milestone. [Section 14](#14-hugo-to-pdf-milestone)
-starts the new plan, based on the now-available TySE and fontfind CLIs. No code,
-configuration, sibling module, or original site changes accompany this update.
+starts the new plan, based on the now-available TySE and fontfind CLIs. Sections
+17–18 record P7 work using disposable fixtures. Section 18 changes the external
+assembly stylesheet and its digest, and narrowly fixes the adapter's recognition
+of official release banners. Sibling code, installed Hugo and the original site
+remain unchanged.
 
 P0 has experimental evidence from disposable fixtures; P1 now supplies the
 adapter foundation, P2 supplies configuration inspection, and P3 supplies the
@@ -2187,9 +2195,11 @@ away and back to the same value.
 
 ## 15. PDF phase order and gates
 
-All phases below are **planned**. Update each phase with actual evidence when it
-is implemented; the existing synthetic handoff probe is a baseline, not an exit
-record for these phases.
+P7's initial qualification record is in section 17; section 18 closes its chapter
+rendering gate for the recorded `pre` profile and toolchain.
+P8's foundation is implemented in section 19. P9–P14 are **planned**. Update each phase with actual evidence when it is
+implemented. A synthetic handoff probe is a baseline, not a substitute for the
+actual chapter's exit gate.
 
 | Phase | Deliverable | Prerequisite | Exit gate |
 | --- | --- | --- | --- |
@@ -2204,13 +2214,17 @@ record for these phases.
 
 P7 has separable contract and renderer-compatibility work. P8 and independent
 design/font work may proceed once the relevant contracts are qualified while a
-named upstream rendering issue is still open. P7 remains incomplete, and P11's
-exit and the end-to-end milestone remain blocked, until the actual chapter is
-faithfully renderable. This permits progress without hiding the capability gate.
+named upstream rendering issue is still open. The actual chapter must be faithfully
+renderable before P7 closes or P11 can meet its exit gate. Section 18 now supplies
+that rendering evidence; it does not implement P11 or the end-to-end milestone.
 Thin command wiring may accompany individual phases; P13 consolidates and
 qualifies the complete user workflow.
 
 ### P7 — Qualify the downstream handoff and chapter profile
+
+**Status:** qualified on 2026-12-09 within section 18's explicit context. General
+Hugo-version support and a clean TySE `-mod=readonly` build are separate remaining
+toolchain tasks; they were not silently bypassed or changed upstream.
 
 **Owners:** adapter qualification fixtures; fontfind/TySE maintainers and the
 specific rendering modules identified by each reproducer.
@@ -2228,9 +2242,9 @@ specific rendering modules identified by each reproducer.
   through an explicit preparation transform and ordered CSS. Unsupported
   declarations are checked even when selectors do not match, so appending
   overrides to the browser stylesheet cannot qualify it.
-- Retain TOC entries/links using supported generated markup. Turn the `<pre>`
-  whitespace rejection into an owning-module regression and provide faithful
-  line/indentation handling. Preserve author content; diagnostic removal of a
+- Retain TOC entries/links using the original supported `ul`/`li` markup. Qualify
+  the owning modules' `pre` support and faithful line/indentation handling.
+  The selected initial policy is no optional wrapping. Preserve author content; diagnostic removal of a
   TOC or conversion of the listing to ordinary whitespace is not an exit path.
 
 **Acceptance:**
@@ -2246,6 +2260,9 @@ specific rendering modules identified by each reproducer.
    the original site, theme and existing adapter assembly output remain intact.
 
 ### P8 — Extend contracts, settings, storage and process supervision
+
+**Status:** implemented and checked on 2026-12-09; see section 19. P8 supplies
+internal contracts/storage transitions, not the P9–P14 application workflows.
 
 **Owners:** `project`, `contract`, `workspace`, shared process helper and `app`.
 
@@ -2516,8 +2533,9 @@ Retain a concise qualification report under `doc/qualification/` when each
 phase is executed, including commands, capabilities, versions/digests, test
 outcomes, failures still outstanding, and reviewable fixture/artifact references.
 Document prerequisites for repeating the run; ephemeral absolute paths alone
-are not durable evidence. This plan update runs no qualification builds and
-claims none of the new acceptance criteria as passed.
+are not durable evidence. The planning update itself ran no qualification builds.
+The subsequent P7 record below distinguishes its measured controls from the
+still-open chapter-rendering gate and later implementation criteria.
 
 ### 16.3 Completion rule and subsequent work
 
@@ -2533,3 +2551,540 @@ completion. Broader book/blog/documentation content, additional HTML/CSS/font
 profiles, live remote providers, native viewers and page-range extraction remain
 separate extensions. Internal identifiers and storage mechanics may evolve while
 preserving the agreed user-visible publication policy.
+
+## 17. P7 downstream qualification record — 2026-12-07
+
+**Historical record:** the blocked outcomes and owning-module tasks below describe
+the 2026-12-07 checkouts. Section 18 supersedes their current-status claims after
+the upstream list/whitespace work and the 2026-12-09 rerun. Original evidence is
+retained unchanged.
+
+### 17.1 Outcome and scope
+
+**P7 is partially qualified, not complete.** The current external Hugo assembly,
+fontfind collection and TySE version-1 prepared-project handoff work in disposable
+fixtures. A relocated synthetic project renders successfully using captured fonts
+after its original font file and saved catalog are removed. The actual chapter
+still cannot render faithfully because the consumer rejects preformatted text.
+Forcing normal whitespace produces a visibly incorrect directory listing and
+does not satisfy the gate.
+
+**No necessary `w3c-dom` improvement was demonstrated for this chapter.** Its
+existing detached style API correctly resolves the `pre` policy and retains the
+source text. The blocking restrictions are in `pagelayout/content` and the
+preparation/typography path, not in parsing that CSS value or inheriting it.
+The detailed ownership conclusions are in sections 17.4–17.5.
+
+This qualification changes documentation and fixture scripts only. Production
+adapter and sibling code are unchanged. Hugo was invoked only on disposable
+site/theme copies, with external settings, local OINK replacement, disabled
+workspaces/module-network access and a fixed Hugo clock. No Git commands were
+issued. No catalog refresh, remote font acquisition or FontTools execution was
+performed.
+
+### 17.2 Tested context and reproducible evidence
+
+The retained [P7 evidence guide](qualification/p7/README.md) contains the repeat
+command, fixture inputs, public-API DOM probe and inspected page images. The
+[report](qualification/p7/report.json) records commands, expected rejections,
+process outcomes, executable hashes and source-file fingerprints. Temporary
+paths are normalized to `$WORK`; the executable reproduction is
+[probe.py](qualification/p7/probe.py).
+
+| Input | Qualified instance |
+| --- | --- |
+| Platform/toolchain | Darwin/arm64; cached Go 1.27.4, `CGO_ENABLED=0` |
+| Hugo/OINK | Hugo 0.170.1+withdeploy; disposable copy of cached OINK 1.7.0 selected by explicit local replacement |
+| Adapter | Current P6 CLI, freshly built; external configure/plan/apply/assemble sequence |
+| Consumer | Current TySE CLI, freshly built, using `--publication`, explicit `--template` and separate PDF output |
+| Font provider | Controlled saved fontconfig catalog, exact Gentium Plus / numeric weight 400 / upright request |
+| Captured font | `fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf`; ordinary SHA-256 verified from bytes |
+| Page scaffold | Captured TySE example template; measured 480 × 660 pt pages, not an implemented `book-a5` design |
+| Independent PDF checks | qpdf syntax/stream validation, Poppler page information/rasterization, visual inspection of all three control pages |
+
+Before/after inventories match for all **438 original site files**, **1,303 cached
+OINK files** and **11 external integration-package files**. The Hugo executable
+hash is unchanged. Go source/module files fingerprinted in ten modules remain
+unchanged. Neither library test runs nor these probes are a qualification of
+ordinary Hugo module resolution or additional operating systems.
+
+### 17.3 Measured handoff and chapter controls
+
+| Control | Observed result | Interpretation |
+| --- | --- | --- |
+| Real chapter-2 assembly | Success; one authored chapter numbered 2, generated contents entry, expected heading IDs and six code lines | Existing P6 assembly remains a usable input |
+| Exact font collection | Exit 0, `published`, HIGH confidence; repeat exit 0, `unchanged`, same font bytes | Collection and content-addressed mapping work |
+| Family substring request `Gentium` | Exit 0, MODERATE confidence | Process success does not settle the adapter's acceptance policy |
+| Missing family request | Exit 1, no JSON result | Failure handling must not require every invocation to emit a report |
+| Relocated synthetic prepared project | Exit 0; two PDF pages after fixture font source/catalog removal; all pages inspected | Consumer artifact contract works for this supported content |
+| Raw chapter HTML | `input.resource` rejects linked stylesheet | Preparation needs explicit supported stylesheet binding |
+| Link removed; original assembly CSS supplied explicitly | Rejects `white-space:pre-wrap`, `overflow-wrap:anywhere`, `max-width:100%`, `border-collapse`, `list-style` | Nonmatching declarations are still audited; trailing overrides cannot qualify this stylesheet |
+| Minimal explicit CSS, unchanged TOC list | Rejects unsupported `ul`/`li` and list-item display; also reports effective `pre` | Generated TOC representation and preformatted layout are distinct concerns |
+| TOC adapted to `div`/`p`, preserving links/text; original `pre` retained | Rejects effective `white-space:pre` on `pre`, `code` and its text node | This is the remaining full-chapter blocker after the fixture's representation adaptation |
+| Explicit `pre { white-space:pre-wrap }` | Authored CSS profile rejects the value | A different supported DOM keyword does not bypass the consumer profile |
+| Diagnostic `pre { white-space:normal }` | Exit 0, one structurally valid PDF page; visual inspection shows collapsed lines and columns | Disqualified experiment, not an acceptable production transform |
+| Unknown descriptor field, missing/tampered font, escaped HTML path | Exit 1 in every case; previous PDF bytes preserved | Strict input verification and error preservation work in these controls |
+| Failed chapter render over a prior successful PDF | Exit 1; previous PDF unchanged | Existing TySE atomic-output behavior supports Decision 4; adapter coordination is still P12 work |
+| CFF fixture collection then consumption | Fontfind exits 0; TySE exits 1 because the fixture lacks GSUB | Obtained bytes need consumer qualification; this rejection precedes a CFF-specific PDF check and does not qualify every CFF font |
+
+Repeated collection establishes fontfind's existing byte reuse. Persistent
+adapter acceptance across ordinary rebuilds, with no collection calls, remains
+P10 work and is not claimed by this probe.
+
+The fixture TOC transform retains all original IDs and fragment links, and the
+exact six-line directory text has SHA-256
+`f4c2a24d9680857f021d10f031fed63b69e51a83625157f292b4fdf086a0bb03`
+before and after adaptation. It uses spaces, with no tabs. These checks do not
+claim clickable PDF-link support. The candidate stylesheet is deliberately
+minimal; it is not the final publication design.
+
+The prepared-project controls use the existing exact version-1 fields and
+ordinary SHA-256 inventory. Adding a `digest_scheme` field is rejected, confirming
+that the agreed external scheme label cannot be added silently to this strict
+descriptor. Technical interoperability is qualified; this record does not change
+the discussion document's pending formal adoption of the consumer contract.
+
+### 17.4 `w3c-dom`: necessary changes versus future extensions
+
+The standalone [DOM probe](qualification/p7/dom_probe.go.txt), with its
+[recorded results](qualification/p7/dom-probe.json), uses public CSSOM and
+`style/textstyle` APIs against the real chapter and small controlled documents.
+It confirms:
+
+- The actual `pre` and nested `code` resolve to `WhiteSpace == "pre"`. All six
+  lines, repeated spaces and decoded text bytes survive styling unchanged.
+- All six supported whitespace keywords inherit through descendants. The HTML
+  `pre` hint also reaches a nested highlighting span; author declarations and
+  `inherit`/`initial`/`unset` behave as expected.
+- Later author sheets can select `pre-wrap`; explicit `font-family:monospace`
+  and unitless line height resolve correctly. Normal-whitespace overrides change
+  the policy value, not the DOM text bytes themselves.
+- `overflow-wrap:anywhere` already has checked grammar and CSS inheritance;
+  `display:list-item` and percentage `max-width` already parse. Their rejection
+  in this pipeline is a narrower consumer decision.
+
+Accordingly, do not add font lookup, whitespace collapsing, line breaking,
+pagination, list-marker layout or linked-resource fetching to `w3c-dom` to
+unblock P7. Its boundary is detached source style and HTML/CSS semantics.
+Relevant existing contracts are [source snapshots](../../w3c-dom/style/textstyle/README.md),
+[resolution](../../w3c-dom/style/textstyle/resolve.go), and
+[declaration validation](../../w3c-dom/style/textstyle/declaration.go).
+
+Two extensions are useful **only when a broader text profile is pursued**:
+
+1. Add checked `tab-size` metadata, declaration parsing and an inherited detached
+   value, retaining whether the author supplied a space-count factor or a length.
+   Actual tab-stop advances belong downstream with font metrics. The current
+   checked declaration API rejects `tab-size:4`; this chapter contains no tabs,
+   so it is not a P7 prerequisite.
+2. Carry typed `overflow-wrap` and `word-break` policy in detached text snapshots
+   if consumers need those policies after source detachment. Grammar helpers and
+   property-map inheritance already exist; do not implement another parser.
+   Add defaults, CSS-wide inheritance, invalid-value and detached-value tests
+   when extending the snapshot contract. Neither policy is needed to preserve
+   this chapter's six explicit lines under a qualified `pre` profile.
+
+The chapter's code currently inherits `serif` unless author CSS changes it.
+The base print design should explicitly request and pin a suitable monospace
+face for code. The successful explicit-family probe establishes that this does
+not require DOM font discovery. Expanding general HTML user-agent defaults is
+separate from the minimal rendering fix.
+
+### 17.5 Owning-module work needed to close the chapter gate
+
+| Owner | Required work or qualification | Evidence / boundary |
+| --- | --- | --- |
+| Adapter preparation | Qualified ordered CSS; supported generated TOC markup with entries/anchors intact; explicit code-font requirements | The fixture removes only stylesheet linkage and changes generated list containers; retained assembly remains immutable |
+| `pagelayout/content` | Admit the chosen preformatted profile in authored and effective checks; propagate whitespace to the box style; preserve line/space source mappings during extraction | [profile.go](../../pagelayout/content/profile.go) accepts normal-only text policies; [project.go](../../pagelayout/content/project.go) checks normal and hardcodes `WhiteSpaceNormal`; [extract.go](../../pagelayout/content/extract.go) always calls `NormalizeNormal` |
+| `css-box-layout/text` with the content extractor | Provide policy-aware processing with mappings for preserved runs, segment breaks and line edges as needed by the selected profile | Existing [normal.go](../../css-box-layout/text/normal.go) deliberately collapses/trims; box-level whitespace enums and box-retention behavior already exist |
+| `pagelayout/preparation/typography` | Accept and map the qualified policy into paragraph preparation without weakening it | [input.go](../../pagelayout/preparation/typography/input.go) currently rejects all non-normal whitespace |
+| `typography` / `khipu` integration | Qualify preserved spacing, mandatory newlines, line-edge treatment and allowed wrapping; extend neutral policies where needed | [resolver.go](../../typography/glyphing/resolver.go) selects fixed spacing only for `pre-wrap`; [khipu whitespace contract](../../khipu/doc/WHITESPACE.md) distinguishes elasticity, discardability and break eligibility |
+
+Removing the `pre` guard alone would still send the text through normal-space
+collapse and an incompatible preparation policy. Likewise, selecting fixed-width
+spaces alone does not ensure preserved indentation or mandatory line breaks.
+Keep these behaviors covered through extraction, shaping, fitting and final
+paint rather than masking them with NBSP substitution, inserted markup or source
+text rewrites in the adapter.
+
+The next upstream regression should preserve the chapter's six lines and columns
+through the full path, with an explicit qualified monospace font. Add focused
+controls for leading/trailing spaces, blank lines, nested styled spans, page
+continuation and long lines at the supported width. Define whether the initial
+profile is `pre` (no optional wrapping) or `pre-wrap` (preserved breaks/spaces with
+wrapping), and diagnose unsupported variants. Recheck the real chapter PDF and
+all its pages before closing P7. No sibling implementation was attempted here.
+
+### 17.6 Regression evidence and plan consequences
+
+The following existing suites passed under the recorded Go toolchain:
+
+- `w3c-dom`: `go test -mod=readonly ./style/... -count=1 -timeout=90s` (six packages).
+- `tyse`: `go test -mod=readonly ./... -count=1 -timeout=90s`.
+- `fontfind`: `go test -mod=readonly ./collection ./cmd/fontfind -count=1 -timeout=90s`,
+  with live API and real FontTools test configuration disabled.
+- `css-box-layout`: focused existing `TestWhitespace*` and
+  `TestCSSNormalWhitespace` tests in `layout` and `text`.
+
+These establish current contracts, including deliberate rejections. They do not
+establish newly implemented preformatted layout. Font-confidence acceptance and
+the final renderer-compatible font set remain application qualification work;
+the MODERATE and CFF controls make that boundary concrete.
+
+**Gate accounting:** P7's artifact-contract and controlled-failure portions are
+qualified; the complete-chapter render and owning-module extension regressions
+are outstanding. P8 can proceed on the qualified existing contract assumption.
+P11's exit and PDF01 remain blocked until the preformatted-content work passes.
+P8–P14 and the wider PDF acceptance matrix are not marked complete. No new
+`w3c-dom` phase is required for the demonstrated blocker; route the next rendering
+work to the owners above and retain the DOM probe as a boundary regression.
+
+## 18. P7 requalification: unwrapped preformatted content — 2026-12-09
+
+### 18.1 Outcome and authorized stylesheet policy
+
+**P7's chapter-rendering gate is met in the qualified context below.** A fresh
+real-Hugo chapter-2 assembly passes through fontfind collection, a portable
+version-1 prepared project and the current TySE renderer. The result is one
+480 × 660 pt page with 684 reported glyphs. All chapter prose, headings, the
+generated ToC entry and the six-line directory listing are visible. The listing's
+description column aligns across all six rows; no line wraps or clips.
+
+The requested assembly policy is now:
+
+```css
+pre { white-space: pre; }
+```
+
+The former `overflow-wrap:anywhere` declaration was removed together with
+`pre-wrap`. Preserve authored line breaks and spaces without optional wrapping;
+do not shrink or rewrite long lines. The current consumer permits horizontal
+text overflow for the exact preformatted owner. A print design must choose a
+suitable font size/frame width; this chapter fits without invoking overflow.
+Tabs follow the downstream fixed-four-space policy, not tab stops. `pre-wrap`,
+other deferred whitespace modes, `tab-size` and authored overflow controls remain
+outside the qualified profile.
+
+The external package's `package.json` inventory was updated with the new CSS
+digest, `file-2592e9430e9675704841d1b7011edcd4710eacfc4cf3c930754732e7d5eb98de`.
+The package identity therefore changes: existing plans must be replanned against
+it, as already required by P4 freshness checks. Existing assembly generations
+were not edited.
+
+The reproducible [qualification guide](qualification/p7-pre/README.md),
+[probe](qualification/p7-pre/probe.py), [report](qualification/p7-pre/report.json),
+captured HTML/manifest/template, font mapping and inspected rasters are retained
+separately from the earlier P7 evidence. They are qualification artifacts, not
+an implementation of adapter preparation, print-design resolution or rendering.
+
+### 18.2 Toolchain findings and bounded adapter repair
+
+| Input or control | Observed result and consequence |
+| --- | --- |
+| Installed Homebrew Hugo 0.172.0 | Inspection reports `unqualified_hugo_version`; planning exits 3 before configuration decoding. This release has not been qualified. Installed executable bytes remain unchanged. |
+| Isolated official Hugo 0.170.1 | Downloaded the official withdeploy Darwin package, verified its SHA-256 against the release API and checksum file, then used `pkgutil --expand-full` in disposable storage. No package installation or change to Hugo source/binary was made. |
+| Official release banner | Includes `-c8b03de9564cf846a3986e879727d638bb96ab33` before `+withdeploy`. The adapter incorrectly rejected this form despite the qualified numeric release. |
+| Adapter repair | `internal/hugo/inspect.go` now recognizes the optional full 40-hex commit suffix. The exact release gate remains 0.170.1. Tests cover Homebrew/official success and newer-release/prerelease rejection before configuration probes; the real-OINK test's version guard accepts the same banner form. |
+| TySE build from unchanged checkout | `-mod=readonly` refuses the stale module graph. An explicitly enabled disposable `-modfile` build succeeds; sibling `go.mod`/`go.sum` remain unchanged. |
+| Required TySE graph delta | `github.com/npillmayer/uax` changes from `v0.3.0-alpha1` to `v0.3.0-alpha1.0.20261208153712-7a046efcdcb2`. Relative replacements become absolute only inside the temporary modfile. The [normalized delta](qualification/p7-pre/tyse-modfile.diff) is retained. |
+| Other inputs | Darwin/arm64, cached Go 1.27.4, `CGO_ENABLED=0`; freshly built adapter and fontfind; OINK 1.7.0 copied from the cache and selected by explicit local replacement. Workspaces and module network access disabled; fixed Hugo clock. |
+
+The downloaded package SHA-256 is
+`7ea695a10c15d9997e73f07902a6e8d1cc18bb59368b0526a282afbf6ebf83aa`.
+Executable identities/build information and source fingerprints are in the report.
+This qualifies the official 0.170.1 binary as well as recognizing its banner;
+it does not extend the decoder or external package to 0.172.0. Normal use still
+needs an explicitly qualified Hugo executable and synchronization of TySE's
+module graph. No sibling implementation was changed during this rerun.
+
+### 18.3 Prepared HTML, CSS and accepted fixture fonts
+
+The fresh assembly contains exactly `/book/02-structure`, authored number `2`,
+and one generated contents entry. The derived HTML removes only the single
+linked-stylesheet element and supplies captured CSS through the descriptor's
+ordered `styles` array. The original `ul`, `li`, `pre` and `code` elements remain;
+there is no ToC-container substitution and no source-text rewrite. IDs and
+fragment links are unchanged. The six-line listing retains SHA-256
+`f4c2a24d9680857f021d10f031fed63b69e51a83625157f292b4fdf086a0bb03`.
+
+The [qualified fixture stylesheet](qualification/p7-pre/publication.css) uses
+16px body text, explicit heading sizes/spacing, `hyphens:none`, a markerless ToC,
+and 12px unwrapped monospace code. Its page scaffold is a captured TySE example
+with a 512px-wide main content frame. This is a measured qualification design,
+not an implementation of the requested `book-a5` design.
+
+Controlled saved-catalog discovery selects Gentium Plus Regular for body text
+and Inconsolata Regular for the `monospace` rule, both at HIGH confidence. Ordinary
+SHA-256 identities are:
+
+| Role | Captured static TrueType bytes |
+| --- | --- |
+| Body: Gentium Plus | `fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8` |
+| Code: Inconsolata | `127875d255d4c5973ca57267a43bb9d1c04397e6c7d236984a595b6cdcb12b7c` |
+
+Inconsolata came from the existing local runtime font bundle. No font download,
+catalog refresh, FontTools operation or implicit fallback was used. Repeat
+collection reports `unchanged` and reuses both exact font files. After deleting
+the disposable source fonts and saved catalog, the prepared projects still
+render from their captured bytes. Moving the chapter project produces a
+byte-identical PDF. This establishes portable fixture reuse, not P10's persistent
+adapter font-acceptance workflow.
+
+An earlier Courier New candidate collected successfully but failed at PDF paint
+because its `EBDT` bitmap table is outside the static-outline backend profile.
+That diagnostic and source digest are retained. The successful Inconsolata choice
+is explicit; neither discovery confidence nor a `.ttf` extension alone establishes
+consumer compatibility. The existing Go-Regular CFF control still fails for its
+missing GSUB table, without claiming that every CFF font has the same limitation.
+
+### 18.4 Measured controls and remaining profile boundaries
+
+| Control | Observed result |
+| --- | --- |
+| Configure → plan → apply → assemble with isolated Hugo | All succeed; validated chapter, ToC, manifest and revised CSS are captured. |
+| Original HTML, including stylesheet link | Rejected with `input.resource`; explicit stylesheet binding is still preparation work. |
+| Link removed; complete revised assembly CSS supplied | Still rejected for `max-width:100%` and `border-collapse`; there is no longer a list or whitespace rejection. Nonmatching declarations are still audited. |
+| Original chapter structure + dedicated print CSS + captured fonts | Success: one 480 × 660 pt page; qpdf passes; every visible element inspected with Poppler rasterization. |
+| Relocated chapter after source-font/catalog removal | Success; PDF bytes identical to the first successful chapter render. |
+| Synthetic relocated consumer control | Success: two 480 × 660 pt pages; qpdf passes and both raster pages inspected. |
+| Explicit `pre-wrap` override | Located unsupported-value failure, rather than wrapping or silently collapsing text. |
+| Failed `pre-wrap` render over a successful chapter PDF | Exit 1; previous chapter PDF bytes unchanged. |
+| Unknown descriptor field, missing/tampered font, escaped HTML path | Exit 1 for each; previous successful PDF unchanged. |
+| MODERATE family match / missing family | MODERATE remains a successful collection requiring application policy; missing family exits 1 with no JSON report. |
+| Public DOM probe | Six original lines, inherited whitespace and explicit-family behavior remain correct. No new `w3c-dom` prerequisite is demonstrated. |
+
+Visible PDF content and page geometry are qualified. Clickable PDF links, numbered
+ToC page references, search/copy text and accessibility remain outside this gate.
+An additional pdfplumber/pdfminer text-extraction attempt could not handle the
+embedded font's cmap format 12; it was not used as acceptance evidence.
+
+After the run, all **438 original site files**, **1,303 cached OINK files**, and
+**11 revised integration-package files** match their pre-run inventories. Both
+the installed and isolated Hugo executables are unchanged. Go source/module
+fingerprints in twelve modules match their pre-run values, taken after the
+intentional adapter banner fix. The captured assembly is also unchanged by
+preparation and rendering. No Git commands were issued.
+
+### 18.5 Regression evidence and phase consequences
+
+The following checks passed; exact output is retained beside the report:
+
+- Adapter: `go test -mod=readonly ./... -count=1 -timeout=120s`.
+- Adapter inspection and integration packages with real-Hugo fixtures enabled:
+  chapter 2, selection/full-book controls and original website preservation.
+- TySE: `go test -mod=readonly -modfile=<disposable modfile> ./... -count=1 -timeout=120s`.
+- Fontfind: `go test -mod=readonly ./collection ./cmd/fontfind -count=1 -timeout=120s`.
+- Pagelayout: `go test -mod=readonly ./content ./preparation/typography -run '(Pre|Whitespace|List|Marker)' -count=1 -timeout=120s`.
+- Tytui: `go test -mod=readonly ./demo -run '(Pre|List|Marker)' -count=1 -timeout=120s`.
+
+The pagelayout and tytui regressions exercise admitted preformatted content,
+source mappings, retained output, list markers and continuation through the
+public path. They supplement the executable chapter proof. The maintained
+upstream contracts are [WHITESPACE.md](../../tytui/doc/WHITESPACE.md) and
+[LIST-STYLE.md](../../tytui/doc/LIST-STYLE.md); pagelayout's earlier whitespace
+proposal is archived.
+
+**Plan revisions:**
+
+1. Close P7's list/whitespace rendering blocker for this explicit `pre` profile.
+   Remove the proposed ToC-container workaround from subsequent preparation work.
+   Keep the earlier failed artifacts as historical evidence.
+2. Carry the no-wrap decision into P9's design requirements and P11's qualified
+   CSS profile. Choose/pin a code font explicitly; `<pre>` implies no font lookup.
+   Neither `pre-wrap` nor tab-stop/`tab-size` work is a prerequisite for this slice.
+3. Keep P11's stylesheet-link transform, explicit ordered CSS and resource/member
+   validation requirements. Changing this one assembly rule does not qualify the
+   entire browser-oriented stylesheet for TySE.
+4. Record operational follow-ups: synchronize TySE's module graph and separately
+   qualify Hugo 0.172.0 before claiming support for the installed version. Do not
+   replace the exact release gate with an untested version range.
+5. At P7's close, P8–P14 remained planned; section 19 subsequently implements P8.
+   P11 and PDF01 no longer depend on an unresolved pre/list
+   renderer capability, but still require their adapter implementations, accepted
+   design/font workflow, publication controls and full end-to-end acceptance.
+
+## 19. P8 implementation record — 2026-12-09
+
+### 19.1 Delivered boundaries
+
+**P8 is implemented.** Existing assembly settings, identities, workspace ownership
+and artifact formats retain their meanings. The new foundation supplies optional
+PDF-pipeline settings, ecosystem file digests, the exact TySE v1 descriptor shape,
+versioned stage records, private shared process supervision and atomic stage-state
+transitions. No design resolution, font-discovery/acceptance algorithm, preparation
+transform, render orchestration, preview server or additional CLI workflow is
+claimed. Those remain P9–P14 work.
+
+| Owner | Implemented responsibility |
+| --- | --- |
+| `internal/project/pipeline.go` | Optional schema-v1 pipeline settings; named pinned design sources; explicit tool executable/timeout/environment settings; saved catalog references; explicit policy name; publication `printDesign`; path/environment resolution and recipe identity |
+| `internal/contract/digest.go`, `prepared.go` | Standard byte SHA-256, sorted file inventories and byte verification, a distinct structured recipe identity, the bounded `tyse-pre-v1` profile identifier and exact prepared-project v1 fields |
+| `internal/process/` | Shared no-shell runner, bounded output, cancellation/timeouts, descendant cleanup, private results, executable-byte identity and invocation identity binding argv/directory/environment |
+| `internal/hugo/process.go` | Existing Hugo-facing type aliases over the shared implementation; Hugo decoding and qualified-version policy remain in `internal/hugo` |
+| `internal/workspace/` | Existing locking/atomic inventory storage extended with explicit stage namespaces and isolated downstream jobs; old build-generation layout remains unchanged |
+| `internal/pipeline/records.go` | Captured design, font candidate, accepted font set, prepared input, render attempt and validated-PDF evidence records; immutable byte capture and transitive dependency verification |
+| `internal/app/pipeline.go` | One atomic pipeline-state reference, fresh request tokens, CAS updates, accepted-input selection and publication guards; failure/supersession do not replace the previous PDF |
+| `internal/cli/configure.go` | Existing configure/show output also redacts pipeline tool environment values; no new PDF commands |
+
+### 19.2 Settings and compatibility
+
+The existing top-level `schemaVersion: 1` remains unchanged. Old files are read
+without an implicit migration or rewrite. A new optional `pipeline` mapping has
+its own `schemaVersion: 1`. Publications may explicitly name `printDesign`; this
+does not reinterpret their existing `pageTemplate` assembly metadata. A design
+source names a local definition file and its expected ordinary byte digest.
+
+The shape below is illustrative; the zero digest and design path are placeholders
+for a future P9 definition, not an installed or validated print design:
+
+```yaml
+schemaVersion: 1
+# Existing hugo, workDir, publications, proofs and active settings remain.
+pipeline:
+  schemaVersion: 1
+  consumerProfile: tyse-pre-v1
+  designs:
+    book-print:
+      file: ../designs/book.yaml
+      revision: "0000000000000000000000000000000000000000000000000000000000000000"
+  tools:
+    tyse:
+      executable: ../bin/tyse
+      timeout: 2m
+    fontfind:
+      executable: ../bin/fontfind
+      timeout: 2m
+  fonts:
+    catalogs:
+      - provider: fontconfig
+        path: ../catalogs/fonts.txt
+    # acceptancePolicy is optional until P10 resolves an explicit named policy.
+publications:
+  starter-book:
+    root: /book
+    language: en
+    pageTemplate: book-a5
+    printDesign: book-print
+```
+
+`Document.SetPipeline` and `PublicationEdit.PrintDesign` perform validated,
+comment-preserving edits. `ResolvePipeline` resolves filesystem paths relative
+to the settings file and captures each tool's explicit environment separately.
+Bare executable names remain unresolved until a future invoking stage chooses
+the executable; settings loading launches nothing. The default downstream timeout
+is two minutes, with a checked positive duration override. Only the initially
+qualified saved `fontconfig` catalog provider is admitted by this settings slice;
+downloads, refresh and FontTools capabilities are not implicitly enabled.
+
+`acceptancePolicy` is a named reference, not a threshold implementation. P8 does
+not choose the still-open confidence/alternative rules. P10 must recognize and
+evaluate the chosen policy before creating accepted-font evidence; an arbitrary
+name or successful collection is not itself application acceptance.
+
+New readers continue to accept P1–P6 settings and artifacts. Older executables
+reject the new optional YAML fields, consistent with strict settings decoding;
+this is forward-read compatibility, not a claim that older binaries understand
+PDF settings. Tests prove that adding/selecting a print design leaves the existing
+Hugo assembly request revision unchanged. Pipeline recipe identities bind the
+assembly request and resolved print context separately, including tool environment
+identities and pinned design revision. No environment values are serialized in
+that resolved context or incidental command formatting.
+
+### 19.3 Digests and downstream descriptor
+
+`ContentDigest`, `DigestBytes` and `DigestReader` use ordinary SHA-256 over exact
+captured bytes. `FileDigestScheme == "tyse/file/v1"` is an external scheme name;
+it is never prepended to those bytes. The existing `FileRevision`, `FileHash`,
+`FileHashReader`, request revisions and workspace ownership inventories are
+unchanged. No migration strips a `file-` prefix or relabels a legacy hash.
+
+The new sorted `InventoryFile` entries contain exactly `path`, byte `size` and
+`sha256`. The prepared-project descriptor contains exactly the consumer's existing
+seven fields: `schema_version`, `generation`, `html`, `styles`, `manifest`, `fonts`,
+and `files`. Unknown scheme fields, missing/duplicate paths, changed bytes,
+overlapping designated files and consumer size-limit violations are rejected.
+P8 validates shape and captured bytes; resource closure, manifest/member agreement,
+font-mapping closure and actual HTML/CSS/font support remain P11 responsibilities.
+
+The real executable handoff test collects the controlled Gentium Plus fixture,
+compares independent standard SHA-256 with the adapter inventory and fontfind's
+filename, removes the disposable source font, relocates the prepared package and
+passes it to the qualified TySE consumer. All agree on
+`fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8`.
+This verifies the new Go descriptor against the real consumer without changing
+TySE v1 JSON or importing renderer/fontfind libraries into the adapter.
+
+### 19.4 Retention, state and interruption semantics
+
+The workspace now admits `designs`, `font-candidates`, `font-sets`,
+`prepared-projects`, `render-attempts`, `pdfs` and `pipeline-states` alongside the
+unchanged P1–P6 namespaces. Each payload has an immutable `stage.json` record and
+standard byte inventory; its enclosing `.tyse-artifact.json` still uses the
+legacy workspace format/digests. Reads verify both layers and the retained input
+graph. Accepted sets refer to exact candidates and requirements/policy identities;
+prepared inputs refer to the validated assembly, design and accepted font set;
+attempts bind prepared input and captured tool invocation; PDF records bind a
+successful attempt and validator evidence. A PDF signature/check-name record is
+not a substitute for P12's future PDF validator.
+
+`Repository.Retain` publishes no current reference. `Stages.Begin` allocates a fresh
+request token even when the desired recipe changes A→B→A. `Stages.Advance` selects
+completed stages using both the expected state revision and current request token.
+All selected stage pointers are committed together through the single
+`current-pipeline` reference. This avoids separate, partially updated current-PDF
+and attempt-status files. An old accepted font set, prepared project and successful
+PDF can intentionally remain selected while a new request is pending or fails.
+
+A font candidate cannot be selected as an accepted set. A changed prepared input
+must use the selected accepted fonts. A newly selected attempt must match the
+current request/prepared input, and a newly published PDF must refer to that
+successful attempt. Merely retaining a successful attempt does not publish PDF.
+The caller can retain superseded outcomes for diagnosis, but their state update
+fails. No garbage collection is added: older PDF/input graphs remain available.
+
+`AllocateJob`, `OpenJobOutput` and `WriteJob` provide isolated mutable directories
+under `jobs/<generation>/output`, with an exact owner marker and write-once private
+logs outside the tool's output. They cannot select partial output as a stage.
+Existing `builds/<generation>/hugo` APIs and markers are unchanged. Interrupted or
+failed writes can leave unselected artifacts/job output, never a partial current
+stage. As before, atomic visibility is qualified; power-loss durability and
+noncooperating external edits are not upgraded into stronger guarantees.
+
+### 19.5 Verification and P7 constraints carried forward
+
+All tests use disposable fixtures. The [P8 evidence](qualification/p8/README.md)
+retains the command/tool/input report, full integration test output, race output
+and P6 CLI acceptance record. Checks passed:
+
+- `go test ./... -count=1 -timeout=120s` with downstream integrations disabled.
+- `go test ./... -count=1 -timeout=240s -v` with P2–P6 real-Hugo fixtures and the
+  P8 real digest/consumer handoff explicitly enabled; no opt-in test was skipped.
+- `go test -race ./... -count=1 -timeout=120s` without external integrations.
+- `go vet ./...` and `go build -buildvcs=false` of the CLI into disposable storage.
+
+New regressions cover settings read/edit compatibility, unchanged assembly
+identity, environment redaction, standard-versus-legacy digests, exact consumer
+shape, byte corruption, accepted-input/render/publication separation, stale and
+competing updates, A→B→A supersession, cancellation before commit, failed partial
+artifact writes, transitive input retention and job ownership/symlink boundaries.
+Existing helper-process tests moved with their owner into `internal/process` and
+still cover argument/path boundaries, no shell expansion, explicit environment,
+bounded private diagnostics, timeout/cancellation and descendant cleanup.
+
+The explicit test context is the P7-qualified isolated official Hugo 0.170.1,
+cached OINK 1.7.0, Go 1.27.4 and the retained P7 fontfind/TySE binaries. The TySE
+binary therefore retains P7's documented temporary-modfile qualification; P8
+does not update sibling dependencies or build tools implicitly. Installed Hugo
+0.172.0 remains unqualified. The `tyse-pre-v1` record/profile identity carries the
+unwrapped-pre decision and qualified static-font boundary, without admitting the
+remaining unsupported browser CSS or assuming every TrueType file is suitable.
+
+Before/after inventories confirm all **438 original site files** and **1,303 cached
+OINK files** are unchanged, as are installed/isolated Hugo and downstream executable
+bytes. No sibling code or configuration was edited. No Git operation was performed.
+
+**Next:** P9 can build design resolution/capture on these contracts; P10 supplies
+actual font-policy evaluation and explicit plan/apply reuse; P11 produces qualified
+prepared input; P12 supplies supervised rendering and full PDF validation/publication.
+P13–P14 still own the user-facing pipeline commands and preview. P8's internal
+state transitions do not claim those later milestones are implemented.

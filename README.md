@@ -7,7 +7,11 @@ P3 supplies the external OINK assembly package and member DOM normalization.
 P4 adds verified overlay planning and application to adapter-owned storage.
 P5 executes, validates, captures, and promotes one-shot assemblies.
 P6 supplies the `tyse-hugo` CLI using **urfave/cli v3.14.0**, with disposable
-end-to-end milestone tests. PDF/typesetting and preview remain deferred.
+end-to-end milestone tests. P7 qualifies the downstream chapter-2 handoff with
+unwrapped preformatted content. P8 adds optional pipeline settings, shared byte
+digests/process supervision, retained stage records and atomic pipeline-state
+transitions. Design resolution, font acceptance, preparation/render orchestration
+and preview remain P9–P14 work; the CLI still exposes the assembly workflow.
 
 Use Go 1.25 or newer. The adapter's toolchain requirement is independent of
 the example site's Go 1.27.4 requirement. Direct dependencies are
@@ -110,8 +114,10 @@ The internal packages provide these boundaries:
 - `internal/contract`: versioned request/manifest types, independent identity
   types, exact JSON contracts, and deterministic member anchors.
 - `internal/workspace`: ownership checks, inventory-verified artifacts, fresh
-  generations, atomic file/reference replacement, and writer locks.
-- `internal/hugo`: source inventory, supervised processes, version-qualified
+  generations/jobs, atomic file/reference replacement, and writer locks.
+- `internal/process`: shared explicit command execution, cancellation/descendant
+  cleanup, bounded private diagnostics and captured executable/invocation identities.
+- `internal/hugo`: source inventory, shared process supervision, version-qualified
   config/mount probes, redacted reports, private evidence, and freshness checks.
 - `internal/integration`: versioned local package inventory, compatibility,
   upstream bindings, claimed paths, and format/locator metadata.
@@ -122,7 +128,10 @@ The internal packages provide these boundaries:
 - `internal/resources`: publication URL mapping, bounded CSS dependency traversal,
   PNG/JPEG and font-file capture, with explicit unsupported-feature failures.
 - `internal/app`: verified-plan launch, source observation, immutable assembly
-  results, and atomic promotion that respects the latest registered request.
+  results, and atomic promotion that respects the latest registered request;
+  separate PDF-stage state transitions preserve accepted inputs and prior PDFs.
+- `internal/pipeline`: typed, versioned captured-design/font/prepared/render/PDF
+  records, byte inventories and verified retained dependency graphs.
 - `internal/cli`: urfave command grammar, typed edits, service orchestration,
   safe result presentation, and read-only desired/retained-state reporting.
 
@@ -133,6 +142,20 @@ that returned document for subsequent saves. `Resolve` takes an explicit
 environment snapshot and computes desired state without probing the site.
 The [chapter-2 fixture](internal/project/testdata/chapter-2.yaml) illustrates
 the schema; its paths are placeholders for tests, not an installed setup.
+
+The optional `pipeline.schemaVersion: 1` extension and publication `printDesign`
+field are documented in [P8's implementation record](doc/OINK-INTEGR-PLAN.md#19-p8-implementation-record--2026-12-09).
+They do not change the outer settings version or assembly request identity.
+`SetPipeline` and `ResolvePipeline` expose the internal settings API; dedicated
+CLI commands follow in later phases. `configure show` redacts all tool environment
+overrides. Assembly-only settings need neither downstream tools nor design files.
+New consumers read P1–P6 files unchanged; older binaries reject the new optional
+fields rather than silently ignoring them.
+
+`contract.ContentDigest` is ordinary file-byte SHA-256 (`tyse/file/v1` names the
+scheme outside the hash). Existing `FileRevision`/`file-…` hashes and workspace
+inventories retain their original domain-prefixed meaning. Pipeline payloads have
+an additional byte inventory; the TySE v1 descriptor gets no new scheme field.
 
 Storage is initially qualified on Darwin/arm64. Locking is implemented for
 Darwin and Linux; other platforms return an unsupported-write error. References

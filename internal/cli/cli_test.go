@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/npillmayer/hugo-adapter/internal/contract"
 	"github.com/npillmayer/hugo-adapter/internal/hugo"
 	"github.com/npillmayer/hugo-adapter/internal/project"
 )
@@ -123,6 +124,26 @@ func TestConfigurationWorkflowAndRedaction(t *testing.T) {
 	d, _ = project.Load(file)
 	if len(d.Settings().Hugo.ConfigFiles) != 2 || d.Settings().Hugo.AssemblyConfig != previous {
 		t.Fatal("preparation not idempotent")
+	}
+}
+
+func TestPipelineSettingsRedactedByExistingShow(t *testing.T) {
+	file, _ := configured(t)
+	d, err := project.Load(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tool := project.ToolSettings{Executable: "not-installed", ProcessEnvironment: project.Overrides{Set: map[string]string{"TOKEN": "private-pipeline-token"}}}
+	d, err = d.SetPipeline(project.PipelineSettings{SchemaVersion: 1, ConsumerProfile: contract.PreProfileV1, Designs: map[string]project.DesignSource{"base": {File: "not-installed.yaml", Revision: contract.DigestBytes([]byte("design"))}}, Tools: project.PipelineTools{TySE: tool, Fontfind: tool}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = d.Save(); err != nil {
+		t.Fatal(err)
+	}
+	r, out, stderr := invoke(t, file, "configure", "show")
+	if r.ExitCode != 0 || strings.Contains(out+stderr, "private-pipeline-token") || !strings.Contains(out, "redacted") {
+		t.Fatal("pipeline environment leaked through assembly CLI", out, stderr)
 	}
 }
 func TestSettingsPathAndSourceOnlyAreExplicit(t *testing.T) {

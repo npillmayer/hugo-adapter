@@ -1,0 +1,701 @@
+{
+  "chapter_generation": "generation-ce6741d9dd870f087fd45cc93fbad28f",
+  "chapter_html_digest": "file-fb9a02a5ddf9bfa4e91c6879e930b5e93f58603e11fff05e6afbae91ade23836",
+  "chapter_plan": "plan-e0214688cf32e962b2f4d006c9169fee48ed1a2ec4224f989edb0d609861db35",
+  "checks": [
+    "CLI first-use chapter 2",
+    "no implicit use/apply/build",
+    "exact overlay review",
+    "JSON and text state distinction",
+    "changed proof rejected before Hugo",
+    "Hugo nonzero status preserved",
+    "zero-exit resource validation failure preserves current",
+    "all/two/no-TOC/chapter controls",
+    "authored numbering and prose/code/headings",
+    "immutable artifact independent of raw build",
+    "copied authored inputs/theme unchanged (empty Hugo build lock allowed)",
+    "original site/theme inventories unchanged",
+    "helper exit 17, timeout 124 and SIGINT 130",
+    "failed re-apply does not claim desired compatibility"
+  ],
+  "commands": [
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "configure",
+        "site",
+        "--source",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/site",
+        "--hugo-executable",
+        "$P7_RUN/hugo-portable/Payload/hugo",
+        "--hugo-config",
+        "hugo.yaml",
+        "--environment",
+        "development",
+        "--work-dir",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/work",
+        "--integration-dir",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/integration",
+        "--prepare-assembly",
+        "--git-info=false",
+        "--clock",
+        "2026-12-04T12:00:00Z",
+        "--base-url",
+        "https://example.test/manual/",
+        "--set-env",
+        "HUGO_MODULE_REPLACEMENTS=github.com/pgsty/oink -\u003e /var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/oink",
+        "--set-env",
+        "PRIVATE_TOKEN=\u003credacted\u003e"
+      ],
+      "exit_code": 0,
+      "status": "saved"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "configure",
+        "publication",
+        "starter-book",
+        "--root",
+        "/book",
+        "--language",
+        "en",
+        "--order",
+        "navigation",
+        "--chapter-numbers",
+        "authored",
+        "--root-content",
+        "include",
+        "--page-template",
+        "book-a5"
+      ],
+      "exit_code": 0,
+      "status": "saved"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "configure",
+        "proof",
+        "chapter-2",
+        "--publication",
+        "starter-book",
+        "--include",
+        "/book/02-structure",
+        "--root-content",
+        "omit",
+        "--toc=true"
+      ],
+      "exit_code": 0,
+      "status": "saved"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "status"
+      ],
+      "exit_code": 0,
+      "status": "observed"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "configure",
+        "use",
+        "chapter-2"
+      ],
+      "exit_code": 0,
+      "status": "saved"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "inspect",
+        "--source-only"
+      ],
+      "exit_code": 0,
+      "status": "source-only"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "inspect"
+      ],
+      "exit_code": 0,
+      "status": "effective"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "hugo",
+        "plan",
+        "--details"
+      ],
+      "exit_code": 0,
+      "status": "verified",
+      "plan_id": "plan-e0214688cf32e962b2f4d006c9169fee48ed1a2ec4224f989edb0d609861db35"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "status"
+      ],
+      "exit_code": 0,
+      "status": "observed"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "hugo",
+        "plan",
+        "show",
+        "plan-e0214688cf32e962b2f4d006c9169fee48ed1a2ec4224f989edb0d609861db35",
+        "--details"
+      ],
+      "exit_code": 0,
+      "status": "verified"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "hugo",
+        "apply"
+      ],
+      "exit_code": 2,
+      "status": "failed"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "hugo",
+        "apply",
+        "plan-e0214688cf32e962b2f4d006c9169fee48ed1a2ec4224f989edb0d609861db35"
+      ],
+      "exit_code": 0,
+      "status": "applied"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "assemble"
+      ],
+      "exit_code": 0,
+      "status": "validated",
+      "generation": "generation-ce6741d9dd870f087fd45cc93fbad28f"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "assemble"
+      ],
+      "exit_code": 5,
+      "status": "failed",
+      "generation": "generation-f5f70e42dd50cba6bce7a9144bc406a9"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "configure",
+        "proof",
+        "whole-book",
+        "--publication",
+        "starter-book",
+        "--all",
+        "--root-content",
+        "inherit"
+      ],
+      "exit_code": 0,
+      "status": "saved"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "status"
+      ],
+      "exit_code": 0,
+      "status": "observed"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "configure",
+        "use",
+        "whole-book"
+      ],
+      "exit_code": 0,
+      "status": "saved"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "assemble"
+      ],
+      "exit_code": 3,
+      "status": "failed"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "hugo",
+        "apply",
+        "plan-e0214688cf32e962b2f4d006c9169fee48ed1a2ec4224f989edb0d609861db35"
+      ],
+      "exit_code": 3,
+      "status": "failed"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "status"
+      ],
+      "exit_code": 0,
+      "status": "observed"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "hugo",
+        "plan"
+      ],
+      "exit_code": 0,
+      "status": "verified",
+      "plan_id": "plan-787848e831a60f2f45f3f4f53b6cbf7500ea0257785cf613fc677e2a8b8ddac0"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "hugo",
+        "apply",
+        "plan-787848e831a60f2f45f3f4f53b6cbf7500ea0257785cf613fc677e2a8b8ddac0"
+      ],
+      "exit_code": 0,
+      "status": "applied"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "assemble"
+      ],
+      "exit_code": 0,
+      "status": "validated",
+      "generation": "generation-c39026d33628b65ce0fca6065542c7f1"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "configure",
+        "proof",
+        "chapter-2",
+        "--include",
+        "/book/02-structure",
+        "--root-content",
+        "omit",
+        "--toc=true",
+        "--include",
+        "/book/03-customize"
+      ],
+      "exit_code": 0,
+      "status": "saved"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "configure",
+        "use",
+        "chapter-2"
+      ],
+      "exit_code": 0,
+      "status": "saved"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "hugo",
+        "plan"
+      ],
+      "exit_code": 0,
+      "status": "verified",
+      "plan_id": "plan-8c44bd8629fcee8e540fd3d893ab2346015890f791379d2ac8566b72fdac707b"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "hugo",
+        "apply",
+        "plan-8c44bd8629fcee8e540fd3d893ab2346015890f791379d2ac8566b72fdac707b"
+      ],
+      "exit_code": 0,
+      "status": "applied"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "assemble"
+      ],
+      "exit_code": 0,
+      "status": "validated",
+      "generation": "generation-0caa9d696fdfc32cea6c4493578d5f87"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "configure",
+        "proof",
+        "chapter-2",
+        "--include",
+        "/book/02-structure",
+        "--root-content",
+        "omit",
+        "--toc=false"
+      ],
+      "exit_code": 0,
+      "status": "saved"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "configure",
+        "use",
+        "chapter-2"
+      ],
+      "exit_code": 0,
+      "status": "saved"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "hugo",
+        "plan"
+      ],
+      "exit_code": 0,
+      "status": "verified",
+      "plan_id": "plan-5d0ba9bbcf0410bd36aad0b6895f4acbd6a9a8b205db83a212cb075f23653f85"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "hugo",
+        "apply",
+        "plan-5d0ba9bbcf0410bd36aad0b6895f4acbd6a9a8b205db83a212cb075f23653f85"
+      ],
+      "exit_code": 0,
+      "status": "applied"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "assemble"
+      ],
+      "exit_code": 0,
+      "status": "validated",
+      "generation": "generation-9b29949d5281a126fc2093a59ca60ded"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "configure",
+        "proof",
+        "chapter-2",
+        "--include",
+        "/book/02-structure",
+        "--root-content",
+        "omit",
+        "--toc=true"
+      ],
+      "exit_code": 0,
+      "status": "saved"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "configure",
+        "use",
+        "chapter-2"
+      ],
+      "exit_code": 0,
+      "status": "saved"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "hugo",
+        "plan"
+      ],
+      "exit_code": 0,
+      "status": "verified",
+      "plan_id": "plan-0289d1a7326ca36dd41655dad4a6850b74332acc4883c1b9f157d1de944bae62"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "hugo",
+        "apply",
+        "plan-0289d1a7326ca36dd41655dad4a6850b74332acc4883c1b9f157d1de944bae62"
+      ],
+      "exit_code": 0,
+      "status": "applied"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "assemble"
+      ],
+      "exit_code": 0,
+      "status": "validated",
+      "generation": "generation-111c6132800a64eca7c54e29f44e9e88"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "configure",
+        "proof",
+        "missing",
+        "--publication",
+        "starter-book",
+        "--include",
+        "/book/not-a-chapter"
+      ],
+      "exit_code": 0,
+      "status": "saved"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "configure",
+        "use",
+        "missing"
+      ],
+      "exit_code": 0,
+      "status": "saved"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "hugo",
+        "plan"
+      ],
+      "exit_code": 0,
+      "status": "verified",
+      "plan_id": "plan-f70b4f2a897d2df8010ec9cd0e595646c8fe43acbab3f843650a886536dcd2f0"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "hugo",
+        "apply",
+        "plan-f70b4f2a897d2df8010ec9cd0e595646c8fe43acbab3f843650a886536dcd2f0"
+      ],
+      "exit_code": 0,
+      "status": "applied"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "assemble"
+      ],
+      "exit_code": 4,
+      "status": "failed",
+      "generation": "generation-99f01a42db3f1746fdb3f89c5aeffb78"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "configure",
+        "site",
+        "--hugo-config",
+        "hugo.yaml"
+      ],
+      "exit_code": 0,
+      "status": "saved"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "hugo",
+        "plan"
+      ],
+      "exit_code": 0,
+      "status": "verified",
+      "plan_id": "plan-2067f1ddd59c80313b29f44d6d060120c66cb4f64265bc7012182ed88d6701a1"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "hugo",
+        "apply",
+        "plan-2067f1ddd59c80313b29f44d6d060120c66cb4f64265bc7012182ed88d6701a1"
+      ],
+      "exit_code": 0,
+      "status": "applied"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "assemble"
+      ],
+      "exit_code": 3,
+      "status": "failed"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "configure",
+        "site",
+        "--hugo-executable",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/probe-helper"
+      ],
+      "exit_code": 0,
+      "status": "saved"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "inspect"
+      ],
+      "exit_code": 4,
+      "status": "failed"
+    },
+    {
+      "args": [
+        "--adapter-config",
+        "/var/folders/sw/7vrww5m94jdggfw0lpn5rvr80000gn/T/TestRealCLIMilestone2906983002/001/adapter.yaml",
+        "--format=json",
+        "inspect",
+        "--timeout",
+        "100ms"
+      ],
+      "exit_code": 124,
+      "status": "failed"
+    },
+    {
+      "args": [
+        "inspect",
+        "[SIGINT after probe start]"
+      ],
+      "exit_code": 130,
+      "status": "failed"
+    }
+  ],
+  "deferred": [
+    "typesetting",
+    "fonts and pagination",
+    "PDF and preview"
+  ],
+  "go": "go1.27.4",
+  "hugo": {
+    "path": "$P7_RUN/hugo-portable/Payload/hugo",
+    "version": "hugo v0.170.1",
+    "digest": "file-e155a6e856d2bd87535f4a9ae3b21b2df2082552f51bfe65cb7f753c6a3a8b23",
+    "capabilities": [
+      "config-json-printZero-lang",
+      "mounts-json-stream"
+    ]
+  },
+  "package_digest": "file-3d23274bce33c4b7cb843d3d76b68abd81b921199afe6c5ffcb91075489cf354",
+  "platform": "darwin/arm64",
+  "recorded_at": "2026-12-09T18:56:58.278667Z",
+  "schema_version": 1,
+  "upstream": {
+    "declared_version": "v1.7.0",
+    "digest": "file-062ff05f8d9acb40f3972f493103639840ec97596a88e0e77f2db90809b8d95d",
+    "owner": "github.com/pgsty/oink"
+  }
+}

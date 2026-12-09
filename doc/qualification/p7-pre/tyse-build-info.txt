@@ -1,0 +1,56 @@
+$WORK/bin/tyse: go1.27.4
+	path	github.com/npillmayer/tyse/cmd/tyse
+	mod	github.com/npillmayer/tyse	(devel)	
+	dep	github.com/andybalholm/cascadia	v1.3.3	h1:AG2YHrzJIm4BZ19iwJ/DAua6Btl3IwJX+VI4kktS1LM=
+	dep	github.com/carlos7ags/folio	v0.11.0	h1:ixFIjRkeNujDzBP/Jtgl38EjrbLoMfrfZozpkYi9NFc=
+	dep	github.com/davecgh/go-spew	v1.1.1	h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=
+	dep	github.com/gorilla/css	v1.0.0	h1:BQqNyPTi50JCFMTw/b67hByjMVXZRwGha6wxVGkeihY=
+	dep	github.com/jolestar/go-commons-pool	v2.0.0+incompatible	h1:uHn5uRKsLLQSf9f1J5QPY2xREWx/YH+e4bIIXcAuAaE=
+	dep	github.com/npillmayer/arithm	v0.0.0
+	=>	/Users/npi/prg/go/arithm	(devel)	
+	
+	dep	github.com/npillmayer/cords	v0.1.2-alpha.3
+	=>	/Users/npi/prg/go/cords	(devel)	
+	
+	dep	github.com/npillmayer/css-box-layout	v0.0.0
+	=>	/Users/npi/prg/go/css-box-layout	(devel)	
+	
+	dep	github.com/npillmayer/docrender	v0.0.0
+	=>	/Users/npi/prg/go/docrender	(devel)	
+	
+	dep	github.com/npillmayer/khipu	v0.0.0
+	=>	/Users/npi/prg/go/khipu	(devel)	
+	
+	dep	github.com/npillmayer/opentype	v0.0.0
+	=>	/Users/npi/prg/go/opentype	(devel)	
+	
+	dep	github.com/npillmayer/pagelayout	v0.0.0
+	=>	/Users/npi/prg/go/pagelayout	(devel)	
+	
+	dep	github.com/npillmayer/schuko	v0.2.0-alpha.3.0.20261128202021-1177733594de
+	=>	/Users/npi/prg/go/schuko	(devel)	
+	
+	dep	github.com/npillmayer/tree	v0.0.0-20260127205735-9aa4bb66c981
+	=>	/Users/npi/prg/go/tree	(devel)	
+	
+	dep	github.com/npillmayer/typography	v0.0.0
+	=>	/Users/npi/prg/go/typography	(devel)	
+	
+	dep	github.com/npillmayer/uax	v0.3.0-alpha1.0.20261208153712-7a046efcdcb2
+	=>	/Users/npi/prg/go/uax	(devel)	
+	
+	dep	github.com/npillmayer/w3c-dom	v0.0.0
+	=>	/Users/npi/prg/go/w3c-dom	(devel)	
+	
+	dep	github.com/rivo/uniseg	v0.4.7	h1:WUdvkW8uEhrYfLC4ZzdpI2ztxP1I582+49Oc5Mq64VQ=
+	dep	github.com/urfave/cli/v3	v3.14.0	h1:a8414NQlHJs0c/iBsulKLzlES0n/lEAskbL2LKpU4/s=
+	dep	golang.org/x/image	v0.47.0	h1:za/8gVz++PPZqmZJBNSISICN5Rrj5zixP/8K++fgmqo=
+	dep	golang.org/x/net	v0.61.0	h1:RR+6j/BTBCrggOLugxa+66R8FvoN6MHlzDlZIbN9YFw=
+	dep	golang.org/x/text	v0.43.0	h1:1QivrlhwAsnMOcqgOdl9my7s9OyZl8O5/UGUTJVXoWc=
+	dep	gopkg.in/yaml.v3	v3.0.1	h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=darwin
+	build	GOARM64=v8.0

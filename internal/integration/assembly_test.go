@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -207,7 +208,7 @@ func TestRealOINKAssembly(t *testing.T) {
 	env := []string{"PATH=" + os.Getenv("PATH"), "TMPDIR=" + filepath.Join(root, "tmp"), "GOCACHE=" + filepath.Join(root, "gocache"), "GOPATH=" + filepath.Join(root, "gopath"), "GOMODCACHE=" + filepath.Join(root, "gomodcache"), "GOENV=off", "GOTOOLCHAIN=local", "GOWORK=off", "GOPROXY=off", "GOSUMDB=off", "HUGO_MODULE_WORKSPACE=off", "HUGO_MODULE_PROXY=off", "HUGO_MODULE_REPLACEMENTS=github.com/pgsty/oink -> " + upstream, "TZ=UTC"}
 	runner := hugo.ProcessRunner{Timeout: 120 * time.Second, MaxStdout: 1 << 20, MaxStderr: 1 << 20}
 	version := runner.Run(context.Background(), hugo.Command{Executable: exe, Dir: site, Env: env, Args: []string{"version"}})
-	if !version.Success() || (!bytes.HasPrefix(version.Stdout(), []byte("hugo v0.170.1+")) && !bytes.HasPrefix(version.Stdout(), []byte("hugo v0.170.1 "))) {
+	if !version.Success() || !regexp.MustCompile(`^hugo v0\.170\.1(?:-[0-9a-f]{40})?(?:[+ ]|$)`).Match(version.Stdout()) {
 		t.Fatal("unqualified fixture Hugo version", string(version.Stdout()))
 	}
 	run := func(name, overlay string) (string, hugo.ProcessResult) {

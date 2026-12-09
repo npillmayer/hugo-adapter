@@ -178,8 +178,10 @@ func (in Inspector) Inspect(ctx context.Context, doc *project.Document, baseEnv 
 		return s, ErrIncomplete
 	}
 	// Raw version output stays private, like all process output. Export only
-	// the recognized numeric release rather than arbitrary banner text.
-	match := regexp.MustCompile(`^hugo v([0-9]+\.[0-9]+\.[0-9]+)(?:[+ ]|$)`).FindSubmatch(version.stdout)
+	// the recognized numeric release rather than arbitrary banner text. Official
+	// release binaries include a full commit hash before the build-feature suffix;
+	// accepting that banner form does not qualify prereleases or other releases.
+	match := regexp.MustCompile(`^hugo v([0-9]+\.[0-9]+\.[0-9]+)(?:-[0-9a-f]{40})?(?:[+ ]|$)`).FindSubmatch(version.Stdout())
 	if len(match) == 2 {
 		s.report.Tool.Version = "hugo v" + string(match[1])
 	}
@@ -200,7 +202,7 @@ func (in Inspector) Inspect(ctx context.Context, doc *project.Document, baseEnv 
 			return s, ErrIncomplete
 		}
 		for _, flag := range probe.flags {
-			if !strings.Contains(string(r.stdout), flag) {
+			if !strings.Contains(string(r.Stdout()), flag) {
 				s.diagnostic("capability_missing", "A required inspection option is unavailable.")
 				return s, ErrIncomplete
 			}
@@ -239,7 +241,7 @@ func (in Inspector) Inspect(ctx context.Context, doc *project.Document, baseEnv 
 		if !r.Success() {
 			return Effective{}, processError(r)
 		}
-		v, err := DecodeConfig(r.stdout)
+		v, err := DecodeConfig(r.Stdout())
 		return v, err
 	}
 	first, err := probeConfig(b.Options.Language)
@@ -273,7 +275,7 @@ func (in Inspector) Inspect(ctx context.Context, doc *project.Document, baseEnv 
 		s.diagnostic("mount_probe_failed", "Hugo mounts probe failed; see private evidence.")
 		return s, ErrIncomplete
 	}
-	groups, err := DecodeMounts(mountResult.stdout)
+	groups, err := DecodeMounts(mountResult.Stdout())
 	if err != nil {
 		s.evidence.Errors = append(s.evidence.Errors, err.Error())
 		s.diagnostic("mount_shape_unsupported", "Mount output is not the qualified owner-grouped object stream.")

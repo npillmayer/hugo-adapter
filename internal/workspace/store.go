@@ -129,7 +129,11 @@ func (s *Store) WithLock(fn func(*Transaction) error) error {
 }
 
 func kindOK(k string) bool {
-	return k == "inputs" || k == "inspections" || k == "plans" || k == "assemblies"
+	switch k {
+	case "inputs", "inspections", "plans", "assemblies", "designs", "font-candidates", "font-sets", "prepared-projects", "render-attempts", "pdfs", "pipeline-states":
+		return true
+	}
+	return false
 }
 
 type ArtifactRef struct {

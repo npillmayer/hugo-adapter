@@ -1,0 +1,1073 @@
+{
+  "work": "$WORK",
+  "commands": [
+    {
+      "label": "hugo-version",
+      "args": [
+        "/opt/homebrew/bin/hugo",
+        "version"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "label": "go-version",
+      "args": [
+        "/Users/npi/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.4.darwin-arm64/bin/go",
+        "version"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "label": "tyse-build-info",
+      "args": [
+        "/Users/npi/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.4.darwin-arm64/bin/go",
+        "version",
+        "-m",
+        "$WORK/bin/tyse"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "label": "fontfind-build-info",
+      "args": [
+        "/Users/npi/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.4.darwin-arm64/bin/go",
+        "version",
+        "-m",
+        "$WORK/bin/fontfind"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "label": "hugo-adapter-build-info",
+      "args": [
+        "/Users/npi/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.4.darwin-arm64/bin/go",
+        "version",
+        "-m",
+        "$WORK/bin/hugo-adapter"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "label": "configure-site",
+      "args": [
+        "$WORK/bin/hugo-adapter",
+        "--adapter-config",
+        "$WORK/adapter.yaml",
+        "--format=json",
+        "configure",
+        "site",
+        "--source",
+        "$WORK/site",
+        "--hugo-executable",
+        "/opt/homebrew/bin/hugo",
+        "--hugo-config",
+        "hugo.yaml",
+        "--environment",
+        "development",
+        "--work-dir",
+        "$WORK/work",
+        "--integration-dir",
+        "$WORK/integration",
+        "--prepare-assembly",
+        "--git-info=false",
+        "--clock",
+        "2026-12-07T12:00:00Z",
+        "--base-url",
+        "https://example.test/manual/",
+        "--set-env",
+        "HUGO_MODULE_REPLACEMENTS=github.com/pgsty/oink -> $WORK/oink"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "label": "configure-publication",
+      "args": [
+        "$WORK/bin/hugo-adapter",
+        "--adapter-config",
+        "$WORK/adapter.yaml",
+        "--format=json",
+        "configure",
+        "publication",
+        "starter-book",
+        "--root",
+        "/book",
+        "--language",
+        "en",
+        "--page-template",
+        "book-a5"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "label": "configure-proof",
+      "args": [
+        "$WORK/bin/hugo-adapter",
+        "--adapter-config",
+        "$WORK/adapter.yaml",
+        "--format=json",
+        "configure",
+        "proof",
+        "chapter-2",
+        "--publication",
+        "starter-book",
+        "--include",
+        "/book/02-structure",
+        "--root-content",
+        "omit",
+        "--toc=true"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "label": "configure-use",
+      "args": [
+        "$WORK/bin/hugo-adapter",
+        "--adapter-config",
+        "$WORK/adapter.yaml",
+        "--format=json",
+        "configure",
+        "use",
+        "chapter-2"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "label": "hugo-plan",
+      "args": [
+        "$WORK/bin/hugo-adapter",
+        "--adapter-config",
+        "$WORK/adapter.yaml",
+        "--format=json",
+        "hugo",
+        "plan"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": "hugo plan: checking inputs…\n"
+    },
+    {
+      "label": "hugo-apply",
+      "args": [
+        "$WORK/bin/hugo-adapter",
+        "--adapter-config",
+        "$WORK/adapter.yaml",
+        "--format=json",
+        "hugo",
+        "apply",
+        "plan-108c376cb3c10dbeb1af748395961fca5c700ada52dd90d0f0b7084537bbd783"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": "hugo apply: checking inputs…\n"
+    },
+    {
+      "label": "assemble",
+      "args": [
+        "$WORK/bin/hugo-adapter",
+        "--adapter-config",
+        "$WORK/adapter.yaml",
+        "--format=json",
+        "assemble"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": "assemble: checking inputs…\n"
+    },
+    {
+      "label": "collect",
+      "args": [
+        "$WORK/bin/fontfind",
+        "collect",
+        "--requirements",
+        "$WORK/requirements.yaml",
+        "--catalog",
+        "fontconfig:$WORK/catalog.txt",
+        "--output",
+        "$WORK/collected",
+        "--json"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "label": "collect-again",
+      "args": [
+        "$WORK/bin/fontfind",
+        "collect",
+        "--requirements",
+        "$WORK/requirements.yaml",
+        "--catalog",
+        "fontconfig:$WORK/catalog.txt",
+        "--output",
+        "$WORK/collected",
+        "--json"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "label": "collect-moderate",
+      "args": [
+        "$WORK/bin/fontfind",
+        "collect",
+        "--requirements",
+        "$WORK/requirements.yaml",
+        "--catalog",
+        "fontconfig:$WORK/catalog.txt",
+        "--output",
+        "$WORK/moderate",
+        "--json"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "label": "collect-alternative",
+      "args": [
+        "$WORK/bin/fontfind",
+        "collect",
+        "--requirements",
+        "$WORK/requirements.yaml",
+        "--catalog",
+        "fontconfig:$WORK/catalog.txt",
+        "--output",
+        "$WORK/alternative",
+        "--json"
+      ],
+      "cwd": "$WORK",
+      "exit": 1,
+      "stderr": "default: collection requirement has no matching font\n"
+    },
+    {
+      "label": "synthetic-relocated",
+      "args": [
+        "$WORK/bin/tyse",
+        "--publication",
+        "$WORK/relocated-project",
+        "--template",
+        "$WORK/pages.html",
+        "--output",
+        "$WORK/pdfs/synthetic-relocated.pdf"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": "Wrote $WORK/pdfs/synthetic-relocated.pdf: 2 pages, 736 glyphs\n"
+    },
+    {
+      "label": "chapter-raw",
+      "args": [
+        "$WORK/bin/tyse",
+        "--publication",
+        "$WORK/fixtures/chapter-raw",
+        "--template",
+        "$WORK/pages.html",
+        "--output",
+        "$WORK/pdfs/chapter-raw.pdf"
+      ],
+      "cwd": "$WORK",
+      "exit": 1,
+      "stderr": "tyse: content \"$WORK/fixtures/chapter-raw/document.html\": $WORK/fixtures/chapter-raw/document.html: /html[1]/head[1]/link[1] [input/input.resource]: linked stylesheets are unsupported; supply named stylesheet text instead\n"
+    },
+    {
+      "label": "chapter-original-css",
+      "args": [
+        "$WORK/bin/tyse",
+        "--publication",
+        "$WORK/fixtures/chapter-original-css",
+        "--template",
+        "$WORK/pages.html",
+        "--output",
+        "$WORK/pdfs/chapter-original-css.pdf"
+      ],
+      "cwd": "$WORK",
+      "exit": 1,
+      "stderr": "tyse: content \"$WORK/fixtures/chapter-original-css/document.html\": $WORK/fixtures/chapter-original-css/publication.css (CSS 4:7) (property \"white-space\") [profile/profile.value]: declaration is outside the content CSS profile: unsupported white-space: pre-wrap\n$WORK/fixtures/chapter-original-css/publication.css (CSS 4:30) (property \"overflow-wrap\") [profile/profile.value]: declaration is outside the content CSS profile: unsupported overflow-wrap: anywhere\n$WORK/fixtures/chapter-original-css/publication.css (CSS 5:7) (property \"max-width\") [profile/profile.value]: declaration is outside the content CSS profile: unsupported max-width: 100%\n$WORK/fixtures/chapter-original-css/publication.css (CSS 6:9) (property \"border-collapse\") [profile/profile.property]: declaration is outside the content CSS profile: unsupported content property \"border-collapse\"\n$WORK/fixtures/chapter-original-css/publication.css (CSS 8:13) (property \"list-style\") [profile/profile.property]: declaration is outside the content CSS profile: unsupported content property \"list-style\"\n"
+    },
+    {
+      "label": "chapter-list-profile",
+      "args": [
+        "$WORK/bin/tyse",
+        "--publication",
+        "$WORK/fixtures/chapter-list-profile",
+        "--template",
+        "$WORK/pages.html",
+        "--output",
+        "$WORK/pdfs/chapter-list-profile.pdf"
+      ],
+      "cwd": "$WORK",
+      "exit": 1,
+      "stderr": "tyse: content \"$WORK/fixtures/chapter-list-profile/document.html\": $WORK/fixtures/chapter-list-profile/document.html: /html[1]/body[1]/nav[1]/ul[1] [profile/profile.element]: unsupported content element <ul>\n$WORK/fixtures/chapter-list-profile/document.html: /html[1]/body[1]/nav[1]/ul[1]/li[1] (property \"display\") [profile/profile.box]: unsupported content participation: unsupported content display: list-item\n$WORK/fixtures/chapter-list-profile/document.html: /html[1]/body[1]/nav[1]/ul[1]/li[1] [profile/profile.element]: unsupported content element <li>\n"
+    },
+    {
+      "label": "chapter-pre-profile",
+      "args": [
+        "$WORK/bin/tyse",
+        "--publication",
+        "$WORK/fixtures/chapter-pre-profile",
+        "--template",
+        "$WORK/pages.html",
+        "--output",
+        "$WORK/pdfs/chapter-pre-profile.pdf"
+      ],
+      "cwd": "$WORK",
+      "exit": 1,
+      "stderr": "tyse: content \"$WORK/fixtures/chapter-pre-profile/document.html\": $WORK/fixtures/chapter-pre-profile/document.html: /html[1]/body[1]/main[1]/section[1]/pre[1] (property \"white-space\") [profile/profile.value]: unsupported effective text policy: pre\n$WORK/fixtures/chapter-pre-profile/document.html: /html[1]/body[1]/main[1]/section[1]/pre[1]/code[1] (property \"white-space\") [profile/profile.value]: unsupported effective text policy: pre\n$WORK/fixtures/chapter-pre-profile/document.html: /html[1]/body[1]/main[1]/section[1]/pre[1]/code[1]/text()[1] (property \"white-space\") [profile/profile.value]: unsupported effective text policy: pre\n"
+    },
+    {
+      "label": "chapter-authored-pre-wrap",
+      "args": [
+        "$WORK/bin/tyse",
+        "--publication",
+        "$WORK/fixtures/chapter-authored-pre-wrap",
+        "--template",
+        "$WORK/pages.html",
+        "--output",
+        "$WORK/pdfs/chapter-authored-pre-wrap.pdf"
+      ],
+      "cwd": "$WORK",
+      "exit": 1,
+      "stderr": "tyse: content \"$WORK/fixtures/chapter-authored-pre-wrap/document.html\": $WORK/fixtures/chapter-authored-pre-wrap/publication.css (CSS 2:6) (property \"white-space\") [profile/profile.value]: declaration is outside the content CSS profile: unsupported white-space: pre-wrap\n"
+    },
+    {
+      "label": "diagnostic-collapsed-whitespace",
+      "args": [
+        "$WORK/bin/tyse",
+        "--publication",
+        "$WORK/fixtures/diagnostic-collapsed-whitespace",
+        "--template",
+        "$WORK/pages.html",
+        "--output",
+        "$WORK/pdfs/diagnostic-collapsed-whitespace.pdf"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": "Wrote $WORK/pdfs/diagnostic-collapsed-whitespace.pdf: 1 pages, 681 glyphs\n"
+    },
+    {
+      "label": "chapter-failure-preserves-pdf",
+      "args": [
+        "$WORK/bin/tyse",
+        "--publication",
+        "$WORK/fixtures/chapter-pre-profile",
+        "--template",
+        "$WORK/pages.html",
+        "--output",
+        "$WORK/pdfs/preserve-on-failure.pdf"
+      ],
+      "cwd": "$WORK",
+      "exit": 1,
+      "stderr": "tyse: content \"$WORK/fixtures/chapter-pre-profile/document.html\": $WORK/fixtures/chapter-pre-profile/document.html: /html[1]/body[1]/main[1]/section[1]/pre[1] (property \"white-space\") [profile/profile.value]: unsupported effective text policy: pre\n$WORK/fixtures/chapter-pre-profile/document.html: /html[1]/body[1]/main[1]/section[1]/pre[1]/code[1] (property \"white-space\") [profile/profile.value]: unsupported effective text policy: pre\n$WORK/fixtures/chapter-pre-profile/document.html: /html[1]/body[1]/main[1]/section[1]/pre[1]/code[1]/text()[1] (property \"white-space\") [profile/profile.value]: unsupported effective text policy: pre\n"
+    },
+    {
+      "label": "reject-unknown-field",
+      "args": [
+        "$WORK/bin/tyse",
+        "--publication",
+        "$WORK/fixtures/unknown-field",
+        "--template",
+        "$WORK/pages.html",
+        "--output",
+        "$WORK/pdfs/preserve-on-failure.pdf"
+      ],
+      "cwd": "$WORK",
+      "exit": 1,
+      "stderr": "tyse: publication \"$WORK/fixtures/unknown-field\": tyse-project.json: json: unknown field \"digest_scheme\"\n"
+    },
+    {
+      "label": "reject-tampered-font",
+      "args": [
+        "$WORK/bin/tyse",
+        "--publication",
+        "$WORK/fixtures/tampered-font",
+        "--template",
+        "$WORK/pages.html",
+        "--output",
+        "$WORK/pdfs/preserve-on-failure.pdf"
+      ],
+      "cwd": "$WORK",
+      "exit": 1,
+      "stderr": "tyse: publication \"$WORK/fixtures/tampered-font\": file \"fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf\": expected a regular file of at most 1918536 bytes\n"
+    },
+    {
+      "label": "reject-missing-font",
+      "args": [
+        "$WORK/bin/tyse",
+        "--publication",
+        "$WORK/fixtures/missing-font",
+        "--template",
+        "$WORK/pages.html",
+        "--output",
+        "$WORK/pdfs/preserve-on-failure.pdf"
+      ],
+      "cwd": "$WORK",
+      "exit": 1,
+      "stderr": "tyse: publication \"$WORK/fixtures/missing-font\": file \"fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf\": statat fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf: no such file or directory\n"
+    },
+    {
+      "label": "reject-escaped-path",
+      "args": [
+        "$WORK/bin/tyse",
+        "--publication",
+        "$WORK/fixtures/escaped-path",
+        "--template",
+        "$WORK/pages.html",
+        "--output",
+        "$WORK/pdfs/preserve-on-failure.pdf"
+      ],
+      "cwd": "$WORK",
+      "exit": 1,
+      "stderr": "tyse: publication \"$WORK/fixtures/escaped-path\": tyse-project.json: invalid, uninventoried or duplicate input \"../document.html\"\n"
+    },
+    {
+      "label": "collect-cff",
+      "args": [
+        "$WORK/bin/fontfind",
+        "collect",
+        "--requirements",
+        "$WORK/cff-requirements.yaml",
+        "--output",
+        "$WORK/cff-collected",
+        "--json"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "label": "reject-cff",
+      "args": [
+        "$WORK/bin/tyse",
+        "--publication",
+        "$WORK/fixtures/unsupported-cff",
+        "--template",
+        "$WORK/pages.html",
+        "--output",
+        "$WORK/pdfs/preserve-on-failure.pdf"
+      ],
+      "cwd": "$WORK",
+      "exit": 1,
+      "stderr": "tyse: font mapping \"$WORK/fixtures/unsupported-cff/fonts.yaml\": font \"fonts/fontfind-d2fb777a8fce3930657fa02842820e6fcade7b05d6f5cd269829c6acd6ad217e.otf\": parse OpenType: OpenType font format: missing advanced layout table GSUB\n"
+    },
+    {
+      "label": "dom-probe",
+      "args": [
+        "/Users/npi/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.4.darwin-arm64/bin/go",
+        "run",
+        "-mod=mod",
+        ".",
+        "$WORK/work/assemblies/generation-8674d185dd84d81ff6b641251a6adbd4/publication/_tyse/document.html"
+      ],
+      "cwd": "$WORK/probe",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "label": "synthetic-relocated-qpdf",
+      "args": [
+        "qpdf",
+        "--check",
+        "$WORK/pdfs/synthetic-relocated.pdf"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "label": "synthetic-relocated-pdfinfo",
+      "args": [
+        "pdfinfo",
+        "$WORK/pdfs/synthetic-relocated.pdf"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "label": "synthetic-relocated-raster",
+      "args": [
+        "pdftoppm",
+        "-scale-to",
+        "1100",
+        "-png",
+        "$WORK/pdfs/synthetic-relocated.pdf",
+        "$WORK/pdfs/synthetic-relocated"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "label": "diagnostic-collapsed-whitespace-qpdf",
+      "args": [
+        "qpdf",
+        "--check",
+        "$WORK/pdfs/diagnostic-collapsed-whitespace.pdf"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "label": "diagnostic-collapsed-whitespace-pdfinfo",
+      "args": [
+        "pdfinfo",
+        "$WORK/pdfs/diagnostic-collapsed-whitespace.pdf"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "label": "diagnostic-collapsed-whitespace-raster",
+      "args": [
+        "pdftoppm",
+        "-scale-to",
+        "1100",
+        "-png",
+        "$WORK/pdfs/diagnostic-collapsed-whitespace.pdf",
+        "$WORK/pdfs/diagnostic-collapsed-whitespace"
+      ],
+      "cwd": "$WORK",
+      "exit": 0,
+      "stderr": ""
+    }
+  ],
+  "observations": {
+    "collection": {
+      "publication": "published",
+      "mapping_path": "$WORK/collected/fonts.yaml",
+      "entries": [
+        {
+          "requirement": "default",
+          "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+          "source": {
+            "path": "body.ttf",
+            "local_path": "$WORK/font-inputs/body.ttf",
+            "provider": "fontconfig",
+            "source": "local-file",
+            "origin": "$WORK/font-inputs/body.ttf"
+          },
+          "resource": {
+            "path": "body.ttf",
+            "local_path": "$WORK/font-inputs/body.ttf",
+            "provider": "fontconfig",
+            "source": "local-file",
+            "origin": "$WORK/font-inputs/body.ttf"
+          },
+          "match": {
+            "actual": {
+              "family": "Gentium Plus",
+              "weight": 400,
+              "slant": "upright"
+            },
+            "confidence": "HIGH",
+            "explanation": "family matches preference 1 exactly; slant upright matches preference 1; weight 400 matches numeric preference 1."
+          }
+        }
+      ],
+      "created": [
+        "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf"
+      ],
+      "reused": [],
+      "pruned": []
+    },
+    "collection_again": {
+      "publication": "unchanged",
+      "mapping_path": "$WORK/collected/fonts.yaml",
+      "entries": [
+        {
+          "requirement": "default",
+          "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+          "source": {
+            "path": "body.ttf",
+            "local_path": "$WORK/font-inputs/body.ttf",
+            "provider": "fontconfig",
+            "source": "local-file",
+            "origin": "$WORK/font-inputs/body.ttf"
+          },
+          "resource": {
+            "path": "body.ttf",
+            "local_path": "$WORK/font-inputs/body.ttf",
+            "provider": "fontconfig",
+            "source": "local-file",
+            "origin": "$WORK/font-inputs/body.ttf"
+          },
+          "match": {
+            "actual": {
+              "family": "Gentium Plus",
+              "weight": 400,
+              "slant": "upright"
+            },
+            "confidence": "HIGH",
+            "explanation": "family matches preference 1 exactly; slant upright matches preference 1; weight 400 matches numeric preference 1."
+          }
+        }
+      ],
+      "created": [],
+      "reused": [
+        "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf"
+      ],
+      "pruned": []
+    },
+    "moderate": {
+      "publication": "published",
+      "mapping_path": "$WORK/moderate/fonts.yaml",
+      "entries": [
+        {
+          "requirement": "default",
+          "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+          "source": {
+            "path": "body.ttf",
+            "local_path": "$WORK/font-inputs/body.ttf",
+            "provider": "fontconfig",
+            "source": "local-file",
+            "origin": "$WORK/font-inputs/body.ttf"
+          },
+          "resource": {
+            "path": "body.ttf",
+            "local_path": "$WORK/font-inputs/body.ttf",
+            "provider": "fontconfig",
+            "source": "local-file",
+            "origin": "$WORK/font-inputs/body.ttf"
+          },
+          "match": {
+            "actual": {
+              "family": "Gentium Plus",
+              "weight": 400,
+              "slant": "upright"
+            },
+            "confidence": "MODERATE",
+            "explanation": "family matches preference 1 by substring; slant upright matches preference 1; weight 400 matches numeric preference 1."
+          }
+        }
+      ],
+      "created": [
+        "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf"
+      ],
+      "reused": [],
+      "pruned": []
+    },
+    "alternative": {
+      "exit": 1,
+      "report": null
+    },
+    "font_digest_verified": true,
+    "removed_font_source_and_catalog": true,
+    "chapter_semantics": {
+      "member_count": 1,
+      "pre_lines": 6,
+      "pre_text_sha256": "f4c2a24d9680857f021d10f031fed63b69e51a83625157f292b4fdf086a0bb03",
+      "contains_tabs": false,
+      "ids_and_fragment_links_preserved": true
+    },
+    "chapter-raw": {
+      "exit": 1,
+      "diagnostic": "tyse: content \"$WORK/fixtures/chapter-raw/document.html\": $WORK/fixtures/chapter-raw/document.html: /html[1]/head[1]/link[1] [input/input.resource]: linked stylesheets are unsupported; supply named stylesheet text instead\n",
+      "qualifies_chapter": false
+    },
+    "chapter-original-css": {
+      "exit": 1,
+      "diagnostic": "tyse: content \"$WORK/fixtures/chapter-original-css/document.html\": $WORK/fixtures/chapter-original-css/publication.css (CSS 4:7) (property \"white-space\") [profile/profile.value]: declaration is outside the content CSS profile: unsupported white-space: pre-wrap\n$WORK/fixtures/chapter-original-css/publication.css (CSS 4:30) (property \"overflow-wrap\") [profile/profile.value]: declaration is outside the content CSS profile: unsupported overflow-wrap: anywhere\n$WORK/fixtures/chapter-original-css/publication.css (CSS 5:7) (property \"max-width\") [profile/profile.value]: declaration is outside the content CSS profile: unsupported max-width: 100%\n$WORK/fixtures/chapter-original-css/publication.css (CSS 6:9) (property \"border-collapse\") [profile/profile.property]: declaration is outside the content CSS profile: unsupported content property \"border-collapse\"\n$WORK/fixtures/chapter-original-css/publication.css (CSS 8:13) (property \"list-style\") [profile/profile.property]: declaration is outside the content CSS profile: unsupported content property \"list-style\"\n",
+      "qualifies_chapter": false
+    },
+    "chapter-list-profile": {
+      "exit": 1,
+      "diagnostic": "tyse: content \"$WORK/fixtures/chapter-list-profile/document.html\": $WORK/fixtures/chapter-list-profile/document.html: /html[1]/body[1]/nav[1]/ul[1] [profile/profile.element]: unsupported content element <ul>\n$WORK/fixtures/chapter-list-profile/document.html: /html[1]/body[1]/nav[1]/ul[1]/li[1] (property \"display\") [profile/profile.box]: unsupported content participation: unsupported content display: list-item\n$WORK/fixtures/chapter-list-profile/document.html: /html[1]/body[1]/nav[1]/ul[1]/li[1] [profile/profile.element]: unsupported content element <li>\n",
+      "qualifies_chapter": false
+    },
+    "chapter-pre-profile": {
+      "exit": 1,
+      "diagnostic": "tyse: content \"$WORK/fixtures/chapter-pre-profile/document.html\": $WORK/fixtures/chapter-pre-profile/document.html: /html[1]/body[1]/main[1]/section[1]/pre[1] (property \"white-space\") [profile/profile.value]: unsupported effective text policy: pre\n$WORK/fixtures/chapter-pre-profile/document.html: /html[1]/body[1]/main[1]/section[1]/pre[1]/code[1] (property \"white-space\") [profile/profile.value]: unsupported effective text policy: pre\n$WORK/fixtures/chapter-pre-profile/document.html: /html[1]/body[1]/main[1]/section[1]/pre[1]/code[1]/text()[1] (property \"white-space\") [profile/profile.value]: unsupported effective text policy: pre\n",
+      "qualifies_chapter": false
+    },
+    "chapter-authored-pre-wrap": {
+      "exit": 1,
+      "diagnostic": "tyse: content \"$WORK/fixtures/chapter-authored-pre-wrap/document.html\": $WORK/fixtures/chapter-authored-pre-wrap/publication.css (CSS 2:6) (property \"white-space\") [profile/profile.value]: declaration is outside the content CSS profile: unsupported white-space: pre-wrap\n",
+      "qualifies_chapter": false
+    },
+    "diagnostic-collapsed-whitespace": {
+      "exit": 0,
+      "diagnostic": "Wrote $WORK/pdfs/diagnostic-collapsed-whitespace.pdf: 1 pages, 681 glyphs\n",
+      "qualifies_chapter": false
+    },
+    "failed_chapter_preserves_pdf": true,
+    "cff_collection": {
+      "publication": "published",
+      "mapping_path": "$WORK/cff-collected/fonts.yaml",
+      "entries": [
+        {
+          "requirement": "default",
+          "path": "fonts/fontfind-d2fb777a8fce3930657fa02842820e6fcade7b05d6f5cd269829c6acd6ad217e.otf",
+          "source": {
+            "path": "cff.otf",
+            "local_path": "$WORK/cff.otf",
+            "provider": "",
+            "source": "local-file",
+            "origin": "$WORK/cff.otf"
+          },
+          "resource": {
+            "path": "cff.otf",
+            "local_path": "$WORK/cff.otf",
+            "provider": "",
+            "source": "local-file",
+            "origin": "$WORK/cff.otf"
+          },
+          "match": null
+        }
+      ],
+      "created": [
+        "fonts/fontfind-d2fb777a8fce3930657fa02842820e6fcade7b05d6f5cd269829c6acd6ad217e.otf"
+      ],
+      "reused": [],
+      "pruned": []
+    },
+    "dom": {
+      "actual_chapter": {
+        "code": "pre",
+        "contains_tabs": false,
+        "default_family": "serif",
+        "lines": 6,
+        "pre": "pre",
+        "text_sha256": "f4c2a24d9680857f021d10f031fed63b69e51a83625157f292b4fdf086a0bb03"
+      },
+      "already_supported_below_consumer_restrictions": [
+        "overflow-wrap:anywhere grammar/inheritance",
+        "display:list-item",
+        "max-width:100%"
+      ],
+      "css_wide_whitespace_keywords": true,
+      "later_sheet_overrides_hint_and_retains_monospace_and_line_height": true,
+      "normal_override_changes_policy_only": true,
+      "note": "No tab-size/overflow-wrap/word-break fields in detached textstyle.Style; broader typed policy work is separate from this chapter's existing pre snapshot.",
+      "pre_hint_reaches_nested_code_and_highlight_span": true,
+      "six_whitespace_modes_inherit_without_text_mutation": true,
+      "tab_size_checked_declaration_error": "invalid or unsupported CSS value: tab-size \"4\""
+    },
+    "synthetic-relocated-pdfinfo": "Custom Metadata: no\nMetadata Stream: no\nTagged:          no\nUserProperties:  no\nSuspects:        no\nForm:            none\nJavaScript:      no\nPages:           2\nEncrypted:       no\nPage size:       480 x 660 pts\nPage rot:        0\nFile size:       676403 bytes\nOptimized:       no\nPDF version:     1.7\n",
+    "diagnostic-collapsed-whitespace-pdfinfo": "Custom Metadata: no\nMetadata Stream: no\nTagged:          no\nUserProperties:  no\nSuspects:        no\nForm:            none\nJavaScript:      no\nPages:           1\nEncrypted:       no\nPage size:       480 x 660 pts\nPage rot:        0\nFile size:       675126 bytes\nOptimized:       no\nPDF version:     1.7\n"
+  },
+  "source_identities": {
+    "hugo-adapter": {
+      "files": 60,
+      "sha256": "126b79d3c51becf9258fb581015ed040397012888564f10653d53ecf384af0ad"
+    },
+    "tyse": {
+      "files": 27,
+      "sha256": "1824aca875d4d09af93fcad03831d3d742d6e1b2be6ff9a8c9a59dbe42cf70cc"
+    },
+    "fontfind": {
+      "files": 112,
+      "sha256": "d942ad6c0541ea4237551ba7666d645c02ea7910dc60b069b83030c975c7b05a"
+    },
+    "w3c-dom": {
+      "files": 85,
+      "sha256": "9c0916603aa2c70ebc7f35ee9b9cbce639196d7750935be00f12d83a42941123"
+    },
+    "pagelayout": {
+      "files": 210,
+      "sha256": "a1405e565a7917f312cc0fc0f9aa8d136745b7cc8be62d3540b90438b0f2f962"
+    },
+    "css-box-layout": {
+      "files": 91,
+      "sha256": "aba2c98602a13d3e10dfdcc1c5ed078c142b811c07718ab9aa3ae03057d1879e"
+    },
+    "typography": {
+      "files": 120,
+      "sha256": "4ca5af760dde354670b7abbf93f3e58dcd23d1ad3fc8e843654e7f24fb31984a"
+    },
+    "khipu": {
+      "files": 225,
+      "sha256": "7589477a5d9240450d9526154de8c4c2c32e066444f259d05e650411f94ee356"
+    },
+    "opentype": {
+      "files": 223,
+      "sha256": "37e9aaf6317eea0920112ed0bdff111e185edbbace153903107d1a56017d8f2b"
+    },
+    "docrender": {
+      "files": 46,
+      "sha256": "bce8e6ae360c443f7b918de05cb4d0a554e37dbaadf3f4bb11269abfa2421924"
+    }
+  },
+  "tools": {
+    "hugo-adapter": {
+      "path": "$WORK/bin/hugo-adapter",
+      "sha256": "695f2a338e067ace7ed42d8089c3bac22554ad2174fc6bc19d602d89a4894532"
+    },
+    "tyse": {
+      "path": "$WORK/bin/tyse",
+      "sha256": "e5cfa11d08c9523b83d8a1c98c2b35f22d1fe5c5f54b77533b227b70c8f902b1"
+    },
+    "fontfind": {
+      "path": "$WORK/bin/fontfind",
+      "sha256": "38647625518254f4ec8c2b76c8268874baa7b90692febec0525e0f68a24eeeda"
+    },
+    "hugo": {
+      "path": "/opt/homebrew/Cellar/hugo/0.170.1/bin/hugo",
+      "sha256": "abad0cdaf4cfccc87b9f7cef5f9c9edd627d3536db57a611b96efd7dc373acf6"
+    }
+  },
+  "assembly": {
+    "outcome": {
+      "generation": "generation-8674d185dd84d81ff6b641251a6adbd4",
+      "status": "validated",
+      "phase": "complete",
+      "promoted": true,
+      "superseded": false,
+      "artifact": {
+        "kind": "assemblies",
+        "id": "generation-8674d185dd84d81ff6b641251a6adbd4"
+      },
+      "diagnostics": [],
+      "result": {
+        "schema_version": 1,
+        "status": "validated",
+        "launch": {
+          "generation": "generation-8674d185dd84d81ff6b641251a6adbd4",
+          "plan_id": "plan-108c376cb3c10dbeb1af748395961fca5c700ada52dd90d0f0b7084537bbd783",
+          "request": {
+            "schema_version": 1,
+            "config_revision": "config-7439158c59051647473a34b56963e73fcba4c0ca19979498981ee4f46353d29b",
+            "publication_id": "starter-book",
+            "proof_id": "chapter-2",
+            "root": "/book",
+            "language": "en",
+            "order": "navigation",
+            "include_root_content": false,
+            "selection": {
+              "mode": "include",
+              "paths": [
+                "/book/02-structure"
+              ]
+            },
+            "page_template": "book-a5",
+            "chapter_numbers": "authored",
+            "toc": true,
+            "omitted_references": "website"
+          },
+          "executable": {
+            "path": "/opt/homebrew/Cellar/hugo/0.170.1/bin/hugo",
+            "version": "hugo v0.170.1",
+            "digest": "file-c9d17d909297ff34f0d8c7639a33cef6e8ead24620e20b0320ed90e8cde9001f",
+            "capabilities": [
+              "config-json-printZero-lang",
+              "mounts-json-stream"
+            ]
+          },
+          "directory": "$WORK/site",
+          "args": [
+            "--source",
+            "$WORK/site",
+            "--config",
+            "hugo.yaml,$WORK/adapter.yaml.inputs/inputs/file-c7f89a7492ba7aa95db65d213669e4d6a46c45517e621431a87b262ac595a133/hugo.execution.json,$WORK/work/plans/plan-108c376cb3c10dbeb1af748395961fca5c700ada52dd90d0f0b7084537bbd783-candidate/hugo.tyse.json",
+            "--configDir",
+            "config",
+            "--environment",
+            "development",
+            "--cacheDir",
+            "$WORK/work/cache/hugo",
+            "--clock",
+            "2026-12-07T12:00:00Z",
+            "--baseURL",
+            "https://example.test/manual/",
+            "--destination",
+            "$WORK/work/builds/generation-8674d185dd84d81ff6b641251a6adbd4/hugo",
+            "--watch=false",
+            "--renderToMemory=false"
+          ],
+          "environment_id": "env-31bbb09cedd7171ed7d7c6b7f4aa335618fa9fccfeef62e0a06381ad54c8fb12",
+          "destination": "$WORK/work/builds/generation-8674d185dd84d81ff6b641251a6adbd4/hugo",
+          "started": "2026-12-07T11:59:15.301394Z",
+          "clock_policy": "fixed: 2026-12-07T12:00:00Z"
+        },
+        "process": {
+          "status": "succeeded",
+          "started": true,
+          "exit_code": 0,
+          "duration_ns": 627821208,
+          "stdout_bytes": 412,
+          "stderr_bytes": 0,
+          "truncated": false,
+          "cleanup_complete": true
+        },
+        "manifest": {
+          "schema_version": 1,
+          "request": {
+            "schema_version": 1,
+            "config_revision": "config-7439158c59051647473a34b56963e73fcba4c0ca19979498981ee4f46353d29b",
+            "publication_id": "starter-book",
+            "proof_id": "chapter-2",
+            "root": "/book",
+            "language": "en",
+            "order": "navigation",
+            "include_root_content": false,
+            "selection": {
+              "mode": "include",
+              "paths": [
+                "/book/02-structure"
+              ]
+            },
+            "page_template": "book-a5",
+            "chapter_numbers": "authored",
+            "toc": true,
+            "omitted_references": "website"
+          },
+          "resolution": {
+            "eligible_paths": [
+              "/book/01-preview",
+              "/book/02-structure",
+              "/book/03-customize",
+              "/book/04-deploy"
+            ]
+          },
+          "html": "/manual/_tyse/document.html",
+          "styles": [
+            "/manual/tyse/print.css"
+          ],
+          "members": [
+            {
+              "path": "/book/02-structure",
+              "source": "book/02-structure.md",
+              "source_url": "/manual/book/02-structure/",
+              "role": "chapter",
+              "title": "Understand the Structure",
+              "number": "2",
+              "anchor": "tyse-656e-2f626f6f6b2f30322d737472756374757265"
+            }
+          ]
+        },
+        "mapping": {
+          "base_url": "https://example.test/manual/"
+        },
+        "html": "_tyse/document.html",
+        "manifest_path": "_tyse/manifest.json",
+        "raw_html_digest": "file-f270694f5c70366b272019a6d738259ae462230417614d47ac35e3f6a2aa3d8e",
+        "html_digest": "file-1778d506b36555f53e186b4c587a7c16ad1c452df5df18ce8e0d4ad5b14c8ba3",
+        "validation_profile": "static-basic-v1",
+        "normalization_profile": "member-dom-v1",
+        "source_digest": "file-ca90ac084ca30d1e2db1577b086c5cddf28ecc9d2dc4e68d0587bd2cf66df47a",
+        "source_consistency": "observed-stable; not an atomic source snapshot",
+        "checks": [
+          "finite-process-completed",
+          "manifest-request-and-selection",
+          "normalized-member-dom",
+          "captured-resource-closure",
+          "package-stylesheet-digests",
+          "captured-bytes-revalidated",
+          "plan-and-source-freshness"
+        ],
+        "pending": [
+          "Typesetter page template and font selection (including system/local fonts)",
+          "Glyph coverage, shaping, CSS layout support, pagination and PDF"
+        ],
+        "hyperlinks": [
+          "#tyse-656e-2f626f6f6b2f30322d737472756374757265",
+          "#tyse-656e-2f626f6f6b2f30322d737472756374757265--map",
+          "#tyse-656e-2f626f6f6b2f30322d737472756374757265--navigation",
+          "#tyse-656e-2f626f6f6b2f30322d737472756374757265--translations"
+        ]
+      }
+    },
+    "artifacts": {
+      "build_log_directory": "$WORK/work/builds/generation-8674d185dd84d81ff6b641251a6adbd4",
+      "html": "$WORK/work/assemblies/generation-8674d185dd84d81ff6b641251a6adbd4/publication/_tyse/document.html",
+      "inventory": "$WORK/work/assemblies/generation-8674d185dd84d81ff6b641251a6adbd4/inventory.json",
+      "manifest": "$WORK/work/assemblies/generation-8674d185dd84d81ff6b641251a6adbd4/publication/_tyse/manifest.json",
+      "result": "$WORK/work/assemblies/generation-8674d185dd84d81ff6b641251a6adbd4/result.json"
+    }
+  },
+  "originals": {
+    "site": {
+      "files": 438,
+      "before": "0c9d4ca8b2a3abd92a4076c9b2dfd8c1314fc28ce821bfc96ab9fa6a409d8b96",
+      "after": "0c9d4ca8b2a3abd92a4076c9b2dfd8c1314fc28ce821bfc96ab9fa6a409d8b96",
+      "unchanged": true
+    },
+    "oink": {
+      "files": 1303,
+      "before": "d78a82054a384e058671deb39b7edcfd9aefd091f231fc297414cf3af69aa915",
+      "after": "d78a82054a384e058671deb39b7edcfd9aefd091f231fc297414cf3af69aa915",
+      "unchanged": true
+    },
+    "integration": {
+      "files": 11,
+      "before": "41aea3ea3da53bdef221d478c0a88bf63c84d0e4e5b1c116117001b1ec4105cd",
+      "after": "41aea3ea3da53bdef221d478c0a88bf63c84d0e4e5b1c116117001b1ec4105cd",
+      "unchanged": true
+    }
+  },
+  "source_inputs_unchanged": true,
+  "hugo_binary_unchanged": true,
+  "p7_complete": false,
+  "remaining_gate": "Faithful chapter-2 preformatted rendering; see DOM/consumer ownership probes.",
+  "qualification_date": "2026-12-07",
+  "classification": {
+    "contract_handoff": "qualified within recorded fixture/profile",
+    "chapter_2_rendering": "blocked by consumer preformatted-text profile",
+    "required_w3c_dom_changes_for_chapter_2": "none demonstrated",
+    "cff_probe_limit": "fixture rejected for missing GSUB before a CFF-specific PDF check; does not qualify every CFF font"
+  },
+  "regression_suites": [
+    {
+      "module": "w3c-dom",
+      "command": "go test -mod=readonly ./style/... -count=1 -timeout=90s",
+      "exit": 0,
+      "packages": 6
+    },
+    {
+      "module": "tyse",
+      "command": "go test -mod=readonly ./... -count=1 -timeout=90s",
+      "exit": 0
+    },
+    {
+      "module": "fontfind",
+      "command": "go test -mod=readonly ./collection ./cmd/fontfind -count=1 -timeout=90s",
+      "exit": 0
+    },
+    {
+      "module": "css-box-layout",
+      "command": "go test -mod=readonly ./layout ./text -run 'TestWhitespace|TestCSSNormalWhitespace' -count=1 -timeout=90s",
+      "exit": 0,
+      "scope": "existing whitespace box policy and normal-text normalization controls"
+    }
+  ],
+  "visual_review": {
+    "synthetic-relocated": {
+      "pages": 2,
+      "geometry_pt": [
+        480,
+        660
+      ],
+      "all_pages_inspected": true,
+      "result": "synthetic control content readable; not chapter acceptance"
+    },
+    "diagnostic-collapsed-whitespace": {
+      "pages": 1,
+      "all_pages_inspected": true,
+      "result": "disqualified: six source lines collapse into a prose paragraph; columns and authored newlines lost"
+    },
+    "final_rasters_equal_inspected_rasters": true
+  },
+  "recorded_commands_note": "Temporary paths normalized to $WORK. Binaries were built separately with the recorded Go toolchain; executable and source digests identify the tested inputs. No Git commands issued.",
+  "fixture_maintenance_note": "CFF control rerun with its own correct collection evidence and re-inventoried descriptor; same missing-GSUB rejection and PDF-preservation result."
+}

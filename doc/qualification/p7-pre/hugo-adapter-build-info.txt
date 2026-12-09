@@ -1,0 +1,14 @@
+$WORK/bin/hugo-adapter: go1.27.4
+	path	github.com/npillmayer/hugo-adapter/cmd/tyse-hugo
+	mod	github.com/npillmayer/hugo-adapter	(devel)	
+	dep	github.com/urfave/cli/v3	v3.14.0	h1:a8414NQlHJs0c/iBsulKLzlES0n/lEAskbL2LKpU4/s=
+	dep	golang.org/x/mod	v0.30.0	h1:fDEXFVZ/fmCKProc/yAXXUijritrDzahmwwefnjoPFk=
+	dep	golang.org/x/net	v0.49.0	h1:eeHFmOGUTtaaPSGNmjBKpbng9MulQsJURQUAfUwY++o=
+	dep	gopkg.in/yaml.v3	v3.0.1	h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	DefaultGODEBUG=cryptocustomrand=1,httpservecontentmaxranges=1,tlssecpmlkem=0,tracebacklabels=0,urlstrictcolons=0,x509sslcertoverrideplatform=0
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=darwin
+	build	GOARM64=v8.0

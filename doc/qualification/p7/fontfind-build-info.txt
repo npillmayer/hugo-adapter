@@ -1,0 +1,20 @@
+$WORK/bin/fontfind: go1.27.4
+	path	github.com/npillmayer/fontfind/cmd/fontfind
+	mod	github.com/npillmayer/fontfind	v0.0.0-20261207073301-54bd301c4424	
+	dep	github.com/davecgh/go-spew	v1.1.1	h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=
+	dep	github.com/flopp/go-findfont	v0.1.0	h1:lPn0BymDUtJo+ZkV01VS3661HL6F4qFlkhcJN55u6mU=
+	dep	github.com/npillmayer/schuko	v0.2.0-alpha.2	h1:NFF/9KYNE1nTP0V5Sez8C1XSRqONNpIdgFajLQLNPbI=
+	dep	github.com/urfave/cli/v3	v3.14.0	h1:a8414NQlHJs0c/iBsulKLzlES0n/lEAskbL2LKpU4/s=
+	dep	golang.org/x/image	v0.0.0-20190802002840-cff245a6509b	h1:+qEpEAPhDZ1o0x3tHzZTQDArnOixOzGD9HUJfcg0mb4=
+	dep	golang.org/x/text	v0.3.2	h1:tW2bmiBqwgJj/UpqtC8EpXEZVYOwU0yG4iWbprSVAcs=
+	dep	gopkg.in/yaml.v3	v3.0.1	h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=darwin
+	build	GOARM64=v8.0
+	build	vcs=git
+	build	vcs.revision=54bd301c44243cff2f57828d540f7423d60c63b4
+	build	vcs.time=2026-12-07T07:33:01Z
+	build	vcs.modified=false

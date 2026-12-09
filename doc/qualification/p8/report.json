@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/Users/npi/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.4.darwin-arm64/bin/go",
+    "test",
+    "./...",
+    "-count=1",
+    "-timeout=240s",
+    "-v"
+  ],
+  "exit": 0,
+  "tools": {
+    "/opt/homebrew/bin/hugo": "1f6941b430767077b6eb9d595d9f8c6e23df0fed6aa9073bf547d5a6b0448c73",
+    "$P7_RUN/hugo-portable/Payload/hugo": "f2431d94f12b181637c87a08620a23b1bc0e51450659a953e8ef48e740331937",
+    "$P7_RUN/final-run/bin/tyse": "eb654b30d3da4bddf96a7f6b1f603a1366d0eb672946ad8fbcf1022b75b72e94",
+    "$P7_RUN/final-run/bin/fontfind": "2e1489f639f5155d929fdecac2a2bc047b9f0a315e1e5a0f3c8aabc1ec81a20f"
+  },
+  "originals": {
+    "/Users/npi/Documents/privat/Sprache/Blog/TySE/tyse-docs": {
+      "files": 438,
+      "unchanged": true,
+      "sha256": "0c9d4ca8b2a3abd92a4076c9b2dfd8c1314fc28ce821bfc96ab9fa6a409d8b96"
+    },
+    "/Users/npi/Library/Caches/hugo_cache/modules/filecache/modules/pkg/mod/github.com/pgsty/oink@v1.7.0": {
+      "files": 1303,
+      "unchanged": true,
+      "sha256": "d78a82054a384e058671deb39b7edcfd9aefd091f231fc297414cf3af69aa915"
+    }
+  },
+  "tools_unchanged": true,
+  "scope": "P8 foundation, P2-P6 disposable Hugo regressions, and explicit P7-binary digest handoff. No new PDF workflow commands.",
+  "race_tests": {
+    "exit": 0,
+    "command": "go test -race ./... -count=1 -timeout=120s"
+  },
+  "vet": {
+    "exit": 0,
+    "command": "go vet ./..."
+  },
+  "build": {
+    "exit": 0,
+    "command": "go build -buildvcs=false -o <disposable>/tyse-hugo ./cmd/tyse-hugo"
+  },
+  "digest_handoff": "Independent SHA-256, adapter inventory, fontfind filename and TySE v1 consumer agree: fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8"
+}

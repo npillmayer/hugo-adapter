@@ -1,0 +1,2 @@
+ok  	github.com/npillmayer/hugo-adapter/internal/hugo	1.856s
+ok  	github.com/npillmayer/hugo-adapter/internal/integration	12.118s

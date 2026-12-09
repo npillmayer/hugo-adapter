@@ -1,7 +1,7 @@
 /* Structural assembly styles; page_template remains typesetter metadata. */
 body { color: #000; background: #fff; }
 main > section + section { break-before: page; }
-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+pre { white-space: pre; }
 img { max-width: 100%; height: auto; }
 table { border-collapse: collapse; }
 th, td { padding: 0.25em 0.5em; border: 1px solid #888; }

@@ -1,0 +1,2 @@
+ok  	github.com/npillmayer/fontfind/collection	3.803s
+ok  	github.com/npillmayer/fontfind/cmd/fontfind	3.748s

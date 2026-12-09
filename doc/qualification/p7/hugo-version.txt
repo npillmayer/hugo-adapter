@@ -1,0 +1,1 @@
+hugo v0.170.1+withdeploy darwin/arm64 BuildDate=2026-11-17T16:38:13Z VendorInfo=Homebrew

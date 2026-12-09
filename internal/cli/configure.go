@@ -50,7 +50,10 @@ func (i *invocation) settings(d *project.Document) error {
 	if err := yaml.Unmarshal(d.Bytes(), &values); err != nil {
 		return err
 	}
-	if h, ok := values["hugo"].(map[string]any); ok {
+	// Includes optional pipeline tool environments as well as Hugo. Never expose
+	// newly supported settings through the pre-existing configure/show output.
+	var redact func(map[string]any)
+	redact = func(h map[string]any) {
 		if overrides, ok := h["processEnvironment"].(map[string]any); ok {
 			if set, ok := overrides["set"].(map[string]any); ok {
 				for k := range set {
@@ -58,7 +61,13 @@ func (i *invocation) settings(d *project.Document) error {
 				}
 			}
 		}
+		for _, v := range h {
+			if child, ok := v.(map[string]any); ok {
+				redact(child)
+			}
+		}
 	}
+	redact(values)
 	i.result.Data = map[string]any{"settings": values, "file_revision": d.Revision()}
 	i.result.Status = "saved"
 	i.result.Next = "configure use NAME selects a proof; inspect checks the site; hugo plan reviews an overlay."

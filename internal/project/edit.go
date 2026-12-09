@@ -18,6 +18,7 @@ const (
 )
 
 type PublicationEdit struct {
+	PrintDesign                                         *string
 	Root, Language, Order, PageTemplate, ChapterNumbers *string
 	RootContent                                         *RootContent
 }
@@ -72,6 +73,7 @@ func (d *Document) EditPublication(name string, p PublicationEdit) (*Document, e
 		stringEdit(n, "language", p.Language)
 		stringEdit(n, "order", p.Order)
 		stringEdit(n, "pageTemplate", p.PageTemplate)
+		stringEdit(n, "printDesign", p.PrintDesign)
 		stringEdit(n, "chapterNumbers", p.ChapterNumbers)
 		return rootEdit(n, p.RootContent, false)
 	})

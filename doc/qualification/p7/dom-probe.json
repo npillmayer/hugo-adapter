@@ -1,0 +1,22 @@
+{
+  "actual_chapter": {
+    "code": "pre",
+    "contains_tabs": false,
+    "default_family": "serif",
+    "lines": 6,
+    "pre": "pre",
+    "text_sha256": "f4c2a24d9680857f021d10f031fed63b69e51a83625157f292b4fdf086a0bb03"
+  },
+  "already_supported_below_consumer_restrictions": [
+    "overflow-wrap:anywhere grammar/inheritance",
+    "display:list-item",
+    "max-width:100%"
+  ],
+  "css_wide_whitespace_keywords": true,
+  "later_sheet_overrides_hint_and_retains_monospace_and_line_height": true,
+  "normal_override_changes_policy_only": true,
+  "note": "No tab-size/overflow-wrap/word-break fields in detached textstyle.Style; broader typed policy work is separate from this chapter's existing pre snapshot.",
+  "pre_hint_reaches_nested_code_and_highlight_span": true,
+  "six_whitespace_modes_inherit_without_text_mutation": true,
+  "tab_size_checked_declaration_error": "invalid or unsupported CSS value: tab-size \"4\""
+}

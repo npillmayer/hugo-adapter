@@ -1,6 +1,6 @@
 //go:build darwin || linux
 
-package hugo
+package process
 
 import (
 	"context"
@@ -147,4 +147,12 @@ func TestRunnerStopsDescendantWriters(t *testing.T) {
 			}
 		})
 	}
+}
+
+func canonical(p string) string {
+	resolved, err := filepath.EvalSymlinks(p)
+	if err != nil {
+		return p
+	}
+	return resolved
 }

@@ -44,7 +44,7 @@
     "layouts/_shortcodes/book-toc.html": "file-16a39e465941f5ef7d5cf5c6769f971489122358e416d21d10049611e0070d13",
     "layouts/home.tyse.html": "file-75f4709e21eafe72f96d51f2c2882bafdfb6363a2bcda7cafb4b200c9f3bce80",
     "layouts/home.tysemanifest.json": "file-5d010877174f5280d91a6f52be4bc8d0fe6b89ce3a1950be4d873b7505f0ce7b",
-    "static/tyse/print.css": "file-d32796b337fbcecfd8baf06661142dd5dd5e48d1ee56a938a4fecc15ac1885d1"
+    "static/tyse/print.css": "file-2592e9430e9675704841d1b7011edcd4710eacfc4cf3c930754732e7d5eb98de"
   },
   "upstream": [
     {

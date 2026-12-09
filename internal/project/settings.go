@@ -21,6 +21,7 @@ type Settings struct {
 	Publications   map[string]Publication `yaml:"publications,omitempty"`
 	Proofs         map[string]Proof       `yaml:"proofs,omitempty"`
 	Active         Active                 `yaml:"active,omitempty"`
+	Pipeline       *PipelineSettings      `yaml:"pipeline,omitempty"`
 }
 type Hugo struct {
 	Clock              string    `yaml:"clock,omitempty"`
@@ -34,6 +35,7 @@ type Hugo struct {
 	ProcessEnvironment Overrides `yaml:"processEnvironment,omitempty"`
 }
 type Publication struct {
+	PrintDesign        string `yaml:"printDesign,omitempty"`
 	Root               string `yaml:"root"`
 	Language           string `yaml:"language"`
 	Order              string `yaml:"order,omitempty"`
@@ -114,8 +116,21 @@ func (s Settings) Validate() error {
 	if err := s.Hugo.ProcessEnvironment.Validate(); err != nil {
 		return err
 	}
+	if s.Pipeline != nil {
+		if err := s.Pipeline.Validate(); err != nil {
+			return err
+		}
+	}
 	for _, name := range sortedKeys(s.Publications) {
 		p := s.Publications[name]
+		if p.PrintDesign != "" {
+			if s.Pipeline == nil {
+				return fmt.Errorf("printDesign requires pipeline settings")
+			}
+			if _, ok := s.Pipeline.Designs[p.PrintDesign]; !ok {
+				return fmt.Errorf("unknown printDesign")
+			}
+		}
 		if !contract.Name(name) {
 			return fmt.Errorf("invalid publication name")
 		}

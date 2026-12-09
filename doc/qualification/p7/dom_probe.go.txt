@@ -1,0 +1,128 @@
+// Disposable executable probe of public w3c-dom APIs; not production adapter code.
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"strings"
+
+	"github.com/npillmayer/tree"
+	"github.com/npillmayer/w3c-dom/style"
+	"github.com/npillmayer/w3c-dom/style/css"
+	"github.com/npillmayer/w3c-dom/style/cssom"
+	"github.com/npillmayer/w3c-dom/style/cssom/douceuradapter"
+	"github.com/npillmayer/w3c-dom/style/display"
+	"github.com/npillmayer/w3c-dom/style/textstyle"
+	"github.com/npillmayer/w3c-dom/styledtree"
+	"golang.org/x/net/html"
+)
+
+func must(ok bool, message string) {
+	if !ok {
+		panic(message)
+	}
+}
+
+func styled(input string) map[string]*styledtree.StyNode {
+	h, err := html.Parse(strings.NewReader(input))
+	must(err == nil, fmt.Sprint(err))
+	c := cssom.NewCSSOM(nil)
+	sheets, err := douceuradapter.ExtractStyleElementsWithError(h)
+	must(err == nil, fmt.Sprint(err))
+	for _, s := range sheets {
+		must(c.AddStylesForScope(nil, s, cssom.Author) == nil, "sheet")
+	}
+	root, err := c.Style(h)
+	must(err == nil, fmt.Sprint(err))
+	nodes := map[string]*styledtree.StyNode{}
+	var walk func(*tree.Node[*styledtree.StyNode])
+	walk = func(n *tree.Node[*styledtree.StyNode]) {
+		for _, a := range n.Payload.HTMLNode().Attr {
+			if a.Key == "id" {
+				nodes[a.Val] = n.Payload
+			}
+		}
+		for _, child := range n.Children(true) {
+			walk(child)
+		}
+	}
+	walk(root)
+	return nodes
+}
+
+func snapshot(n *styledtree.StyNode) textstyle.Style {
+	s, err := textstyle.Resolve(n)
+	must(err == nil && len(s) == 1, fmt.Sprint(err))
+	return s[0]
+}
+
+func text(n *html.Node) string {
+	if n.Type == html.TextNode {
+		return n.Data
+	}
+	var b strings.Builder
+	for ch := n.FirstChild; ch != nil; ch = ch.NextSibling {
+		b.WriteString(text(ch))
+	}
+	return b.String()
+}
+
+func main() {
+	report := map[string]any{}
+	modes := []string{"normal", "nowrap", "pre", "pre-wrap", "pre-line", "break-spaces"}
+	for _, mode := range modes {
+		must(textstyle.ValidateDeclaration("white-space", mode) == nil, "declaration: "+mode)
+		n := styled(`<div style="white-space:` + mode + `"><code id="child">a   b` + "\n" + `c</code></div>`)
+		must(snapshot(n["child"]).WhiteSpace == mode, "inherited: "+mode)
+		must(text(n["child"].HTMLNode()) == "a   b\nc", "source bytes transformed")
+	}
+	report["six_whitespace_modes_inherit_without_text_mutation"] = true
+	n := styled(`<pre id="pre"><code id="code">a   <span id="span">b</span>` + "\n" + `c</code></pre>`)
+	for _, id := range []string{"pre", "code", "span"} {
+		must(snapshot(n[id]).WhiteSpace == "pre", "pre hint/inheritance: "+id)
+	}
+	report["pre_hint_reaches_nested_code_and_highlight_span"] = true
+	n = styled(`<pre style="white-space:pre-wrap"><code id="inherit" style="white-space:inherit">a</code><span id="initial" style="white-space:initial">b</span><span id="unset" style="white-space:unset">c</span></pre>`)
+	for id, want := range map[string]string{"inherit": "pre-wrap", "initial": "normal", "unset": "pre-wrap"} {
+		must(snapshot(n[id]).WhiteSpace == want, "CSS-wide: "+id)
+	}
+	report["css_wide_whitespace_keywords"] = true
+	n = styled(`<head><style>pre {white-space:pre} code {font-family:monospace}</style><style>pre {white-space:PRE-WRAP;line-height:1.5}</style></head><body><pre id="pre"><code id="code">a    b` + "\n" + `c</code></pre></body>`)
+	s := snapshot(n["code"])
+	must(s.WhiteSpace == "pre-wrap" && s.Family == "monospace" && s.LineHeight.Factor == 1.5, "source cascade")
+	report["later_sheet_overrides_hint_and_retains_monospace_and_line_height"] = true
+	n = styled(`<head><style>pre {white-space:normal}</style></head><body><pre id="pre">a    b` + "\n" + `c</pre></body>`)
+	must(snapshot(n["pre"]).WhiteSpace == "normal", "author override")
+	must(text(n["pre"].HTMLNode()) == "a    b\nc", "DOM performed normalization")
+	report["normal_override_changes_policy_only"] = true
+
+	raw, err := os.ReadFile(os.Args[1])
+	must(err == nil, fmt.Sprint(err))
+	input := strings.Replace(string(raw), "<pre>", `<pre id="p7-pre">`, 1)
+	input = strings.Replace(input, `<code class="language-text">`, `<code id="p7-code" class="language-text">`, 1)
+	n = styled(input)
+	p, c := snapshot(n["p7-pre"]), snapshot(n["p7-code"])
+	t := text(n["p7-code"].HTMLNode())
+	must(p.WhiteSpace == "pre" && c.WhiteSpace == "pre", "actual chapter pre")
+	must(len(strings.Split(t, "\n")) == 6 && strings.Contains(t, "hugo.yaml          site identity"), "actual chapter spacing")
+	report["actual_chapter"] = map[string]any{"pre": p.WhiteSpace, "code": c.WhiteSpace,
+		"lines": len(strings.Split(t, "\n")), "text_sha256": fmt.Sprintf("%x", sha256.Sum256([]byte(t))),
+		"contains_tabs": strings.Contains(t, "\t"), "default_family": c.Family}
+
+	must(textstyle.ValidateDeclaration("overflow-wrap", "anywhere") == nil, "overflow grammar")
+	n = styled(`<div style="overflow-wrap:anywhere"><span id="child">text</span></div>`)
+	value, err := css.GetProperty(n["child"], "overflow-wrap")
+	must(err == nil && value == "anywhere", "overflow inheritance")
+	d, err := display.Parse("list-item")
+	must(err == nil && d.IsListItem(), "list-item grammar")
+	_, err = style.ParseBoxLength("max-width", "100%")
+	must(err == nil, "percentage max-width grammar")
+	report["already_supported_below_consumer_restrictions"] = []string{"overflow-wrap:anywhere grammar/inheritance", "display:list-item", "max-width:100%"}
+	report["tab_size_checked_declaration_error"] = fmt.Sprint(textstyle.ValidateDeclaration("tab-size", "4"))
+	report["note"] = "No tab-size/overflow-wrap/word-break fields in detached textstyle.Style; broader typed policy work is separate from this chapter's existing pre snapshot."
+	enc := json.NewEncoder(os.Stdout)
+	enc.SetIndent("", "  ")
+	must(enc.Encode(report) == nil, "JSON output")
+}

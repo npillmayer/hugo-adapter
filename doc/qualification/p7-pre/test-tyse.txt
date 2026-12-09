@@ -1,0 +1,5 @@
+?   	github.com/npillmayer/tyse/cmd/tyse	[no test files]
+ok  	github.com/npillmayer/tyse/internal/cli	4.028s
+ok  	github.com/npillmayer/tyse/internal/publication	2.882s
+?   	github.com/npillmayer/tyse/internal/testproject	[no test files]
+ok  	github.com/npillmayer/tyse/internal/typeset	9.989s

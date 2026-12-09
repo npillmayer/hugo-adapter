@@ -1,0 +1,1 @@
+hugo v0.170.1-c8b03de9564cf846a3986e879727d638bb96ab33+withdeploy darwin/arm64 BuildDate=2026-11-17T16:38:13Z VendorInfo=gohugoio

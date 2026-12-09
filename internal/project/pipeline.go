@@ -1,0 +1,154 @@
+package project
+
+import (
+	"fmt"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/npillmayer/hugo-adapter/internal/contract"
+	"gopkg.in/yaml.v3"
+)
+
+// Optional, independently versioned extension to settings v1. Reading or editing
+// assembly-only settings never resolves these tools, catalogs or design files.
+type PipelineSettings struct {
+	SchemaVersion   int                     `yaml:"schemaVersion"`
+	ConsumerProfile string                  `yaml:"consumerProfile"`
+	Designs         map[string]DesignSource `yaml:"designs"`
+	Tools           PipelineTools           `yaml:"tools"`
+	Fonts           FontSettings            `yaml:"fonts"`
+}
+type DesignSource struct {
+	File     string                 `yaml:"file"`
+	Revision contract.ContentDigest `yaml:"revision"`
+}
+type PipelineTools struct {
+	TySE     ToolSettings `yaml:"tyse"`
+	Fontfind ToolSettings `yaml:"fontfind"`
+}
+type ToolSettings struct {
+	Executable         string    `yaml:"executable"`
+	Timeout            string    `yaml:"timeout,omitempty"`
+	ProcessEnvironment Overrides `yaml:"processEnvironment,omitempty"`
+}
+type CatalogSettings struct {
+	Provider string `yaml:"provider"`
+	Path     string `yaml:"path"`
+}
+type FontSettings struct {
+	Catalogs []CatalogSettings `yaml:"catalogs,omitempty"`
+	// This is an explicit named policy reference, not an implemented threshold.
+	// P10 must recognize/evaluate it before accepting a candidate. No default.
+	AcceptancePolicy string `yaml:"acceptancePolicy,omitempty"`
+}
+
+func (s PipelineSettings) Validate() error {
+	if s.SchemaVersion != 1 || s.ConsumerProfile != contract.PreProfileV1 || len(s.Designs) == 0 {
+		return fmt.Errorf("unsupported or incomplete pipeline settings")
+	}
+	for name, d := range s.Designs {
+		if !contract.Name(name) || d.File == "" || !contract.Text(d.File) || !d.Revision.Valid() {
+			return fmt.Errorf("invalid pinned print design")
+		}
+	}
+	for _, t := range []ToolSettings{s.Tools.TySE, s.Tools.Fontfind} {
+		if t.Executable == "" || !contract.Text(t.Executable) {
+			return fmt.Errorf("pipeline tool executable is required")
+		}
+		if t.Timeout != "" {
+			d, err := time.ParseDuration(t.Timeout)
+			if err != nil || d <= 0 {
+				return fmt.Errorf("invalid pipeline tool timeout")
+			}
+		}
+		if err := t.ProcessEnvironment.Validate(); err != nil {
+			return err
+		}
+	}
+	if s.Fonts.AcceptancePolicy != "" && !contract.Name(s.Fonts.AcceptancePolicy) {
+		return fmt.Errorf("invalid font acceptance policy name")
+	}
+	seen := map[string]bool{}
+	for _, c := range s.Fonts.Catalogs {
+		if c.Provider != "fontconfig" || c.Path == "" || !contract.Text(c.Path) || seen[c.Path] {
+			return fmt.Errorf("unsupported or duplicate saved catalog")
+		}
+		seen[c.Path] = true
+	}
+	return nil
+}
+
+// SetPipeline explicitly adds/replaces the extension. Other YAML fields/comments
+// and the outer schema version are preserved. No files or executables are read.
+func (d *Document) SetPipeline(s PipelineSettings) (*Document, error) {
+	return d.edited(func(n *yaml.Node) error { put(n, "pipeline", s); return nil })
+}
+
+type ResolvedTool struct {
+	Executable    string                 `json:"executable"`
+	Timeout       time.Duration          `json:"timeout_ns"`
+	EnvironmentID contract.EnvironmentID `json:"environment_id"`
+	Environment   Environment            `json:"-"`
+}
+type PipelineContext struct {
+	DesignName       string                 `json:"design_name"`
+	DesignFile       string                 `json:"design_file"`
+	DesignRevision   contract.ContentDigest `json:"design_revision"`
+	ConsumerProfile  string                 `json:"consumer_profile"`
+	TySE             ResolvedTool           `json:"tyse"`
+	Fontfind         ResolvedTool           `json:"fontfind"`
+	Catalogs         []CatalogSettings      `json:"catalogs"`
+	AcceptancePolicy string                 `json:"acceptance_policy"`
+}
+
+// ResolvePipeline does not inspect tool versions, discover fonts or load designs.
+// Recipe identity excludes secrets but binds each complete execution environment.
+func (d *Document) ResolvePipeline(baseEnv []string) (PipelineContext, contract.RecipeID, error) {
+	s := d.Settings()
+	if s.Pipeline == nil || s.Active.Proof == "" {
+		return PipelineContext{}, "", fmt.Errorf("pipeline and active proof are required")
+	}
+	pub := s.Publications[s.Proofs[s.Active.Proof].Publication]
+	design, ok := s.Pipeline.Designs[pub.PrintDesign]
+	if !ok {
+		return PipelineContext{}, "", fmt.Errorf("publication requires an explicit printDesign")
+	}
+	base := filepath.Dir(d.filename)
+	resolve := func(t ToolSettings) (ResolvedTool, error) {
+		env, err := t.ProcessEnvironment.Apply(baseEnv)
+		if err != nil {
+			return ResolvedTool{}, err
+		}
+		exe := t.Executable
+		if strings.ContainsAny(exe, `/\`) {
+			exe = resolvePath(base, exe)
+		}
+		timeout := 2 * time.Minute
+		if t.Timeout != "" {
+			timeout, _ = time.ParseDuration(t.Timeout)
+		}
+		return ResolvedTool{exe, timeout, env.Identity(), env}, nil
+	}
+	c := PipelineContext{DesignName: pub.PrintDesign, DesignFile: resolvePath(base, design.File), DesignRevision: design.Revision, ConsumerProfile: s.Pipeline.ConsumerProfile, Catalogs: []CatalogSettings{}, AcceptancePolicy: s.Pipeline.Fonts.AcceptancePolicy}
+	var err error
+	if c.TySE, err = resolve(s.Pipeline.Tools.TySE); err != nil {
+		return c, "", err
+	}
+	if c.Fontfind, err = resolve(s.Pipeline.Tools.Fontfind); err != nil {
+		return c, "", err
+	}
+	for _, cat := range s.Pipeline.Fonts.Catalogs {
+		cat.Path = resolvePath(base, cat.Path)
+		c.Catalogs = append(c.Catalogs, cat)
+	}
+	assembly, err := d.Resolve(baseEnv)
+	if err != nil {
+		return c, "", err
+	}
+	id, err := contract.NewRecipeID(struct {
+		Assembly contract.Request
+		Pipeline PipelineContext
+	}{assembly.Request, c})
+	return c, id, err
+}

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/npillmayer/hugo-adapter/internal/process"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -107,7 +108,7 @@ type runnerFunc func(context.Context, Command) ProcessResult
 func (fn runnerFunc) Run(ctx context.Context, c Command) ProcessResult { return fn(ctx, c) }
 func success(b []byte) ProcessResult {
 	code := 0
-	return ProcessResult{Summary: ProcessSummary{Status: "succeeded", Started: true, ExitCode: &code, CleanupComplete: true}, stdout: b}
+	return process.Result(ProcessSummary{Status: "succeeded", Started: true, ExitCode: &code, CleanupComplete: true}, b, nil, "")
 }
 func (f fixture) runner(t *testing.T) runnerFunc {
 	return func(_ context.Context, c Command) ProcessResult {
@@ -206,6 +207,41 @@ func TestInspectionQualifiedViewAndPrivateEvidence(t *testing.T) {
 		t.Fatalf("%+v %v", fresh, err)
 	}
 }
+func TestInspectionReleaseBanners(t *testing.T) {
+	for _, tc := range []struct {
+		name, banner string
+		qualified    bool
+	}{
+		{"homebrew", "hugo v0.170.1+withdeploy darwin/arm64", true},
+		{"official", "hugo v0.170.1-c8b03de9564cf846a3986e879727d638bb96ab33+withdeploy darwin/arm64", true},
+		{"newer-release", "hugo v0.172.0+withdeploy darwin/arm64", false},
+		{"prerelease", "hugo v0.170.1-rc.1 darwin/arm64", false},
+		{"commit-prerelease", "hugo v0.170.1-c8b03de9564cf846a3986e879727d638bb96ab33-DEV darwin/arm64", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newFixture(t)
+			normal := f.runner(t)
+			runner := runnerFunc(func(ctx context.Context, c Command) ProcessResult {
+				if reflect.DeepEqual(c.Args, []string{"version"}) {
+					return success([]byte(tc.banner))
+				}
+				if !tc.qualified {
+					t.Fatal("unqualified version reached configuration probes")
+				}
+				return normal(ctx, c)
+			})
+			s, err := (Inspector{Runner: runner}).Inspect(context.Background(), f.doc, f.env, Options{})
+			if tc.qualified {
+				if err != nil || !s.Report().Coverage.CanPlanOverlay || s.Report().Tool.Version != "hugo v0.170.1" {
+					t.Fatalf("qualified release rejected: %v %+v", err, s.Report())
+				}
+			} else if !errors.Is(err, ErrIncomplete) || s.Report().Coverage.CanPlanOverlay {
+				t.Fatalf("unqualified release accepted: %v %+v", err, s.Report())
+			}
+		})
+	}
+}
+
 func TestSourceOnlyAndMissingDependencies(t *testing.T) {
 	for _, sourceOnly := range []bool{false, true} {
 		t.Run(fmt.Sprint(sourceOnly), func(t *testing.T) {
@@ -263,7 +299,7 @@ func TestInspectionFailuresAndDrift(t *testing.T) {
 				}
 				if c.Args[0] == "config" && !contains(c.Args, "--help") {
 					if kind == "config-failure" {
-						return ProcessResult{Summary: ProcessSummary{Status: "failed"}, stderr: []byte("private-failure")}
+						return process.Result(ProcessSummary{Status: "failed"}, nil, []byte("private-failure"), "")
 					}
 					if c.Args[1] == "mounts" {
 						switch kind {
