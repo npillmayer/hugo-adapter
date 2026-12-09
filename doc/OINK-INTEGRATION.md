@@ -3280,9 +3280,11 @@ provenance and transformation details retained as inventoried evidence?
 #### Decision 2 — Separate discovery from persistent font pinning
 
 **Status:** reuse of the accepted font set and the explicit plan/apply workflow
-below are **agreed (2026-12-07)**. Implementation is pending; command syntax
-remains a design sketch. Confidence and alternative-selection policies remain
-open.
+below are **agreed (2026-12-07)**. The initial acceptance policy is **agreed
+(2026-12-09): allow HIGH or MODERATE confidence when the author explicitly
+applies the candidate; reject LOW**. P10 implements the internal workflow;
+command syntax remains a P13 design sketch. See [the implementation
+record](OINK-INTEGR-PLAN.md#21-p10-implementation-record--2026-12-09).
 
 Resolve and accept a font set explicitly, then reuse it for ordinary content
 rebuilds until the author explicitly accepts a replacement. Reuse includes the
@@ -3293,7 +3295,7 @@ Installing a new font or refreshing a catalog does not change the accepted set.
 The accepted set belongs to the publication's print design. Chapter-2 and
 whole-book proofs using that design share it; changing the content selection
 does not initiate discovery. Decision 3 defines the agreed base/derived design
-model; its concrete configuration format remains to be specified.
+model; P9 defines its concrete configuration format.
 
 Fontfind already writes content-addressed font files and a portable resolved
 mapping. That pins the bytes within one prepared generation. Repeating discovery
@@ -3356,18 +3358,28 @@ corrupt pinned files likewise produce a diagnostic rather than selecting
 replacement fonts. Assembly can still proceed independently, and existing
 prepared projects remain tied to their captured inputs.
 
-##### Remaining acceptance policy
+##### Agreed initial acceptance policy
 
-Acceptance policy remains to be agreed. `collect` can succeed with `MODERATE`
-or `LOW` confidence; explicit-path sources have no fabricated match confidence.
+P10 names the policy `high-or-moderate-v1`. Every discovered selection must have
+`HIGH` or `MODERATE` confidence, and the author must explicitly apply its captured
+candidate. `LOW`, unknown confidence, no match and incomplete reports reject the
+candidate as a whole; process success alone grants no acceptance. Explicit-path
+sources have no fabricated match confidence and still require explicit application.
+The adapter preserves fontfind's selected result and the author's ordered
+requirements; it does not invent a numeric score or silently retry with different
+preferences. An author changes the requirements and plans again to reconsider
+the selection.
+
 Fontfind can obtain CFF as well as TrueType, while the current PDF backend
 requires static, single-face monochrome TrueType. A usable collected mapping
 therefore needs both selection acceptance and consumer-profile qualification.
 Requirements do not implicitly authorize catalog refresh, downloads or FontTools
-execution. These remain explicit preparation capabilities.
-
-**For comment:** which confidence and alternative-selection policies should
-apply when accepting a new set?
+execution. P10 admits saved `fontconfig` and `macos` catalogs and separately
+qualifies explicit `macos` refresh into new managed storage. Refresh does not
+overwrite the author's saved catalog or activate a font set. Automatic font
+preparation, collection-face/axis requests, downloads and FontTools execution
+remain outside the initial static profile. General preparation capabilities can
+be added through separately qualified, explicit controls.
 
 #### Decision 3 — Reuse base print designs, derive named designs, and capture each resolved design
 

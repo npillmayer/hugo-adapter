@@ -1,0 +1,115 @@
+{
+  "command": [
+    "$GO",
+    "test",
+    "./...",
+    "-count=1",
+    "-timeout=240s",
+    "-v"
+  ],
+  "exit": 0,
+  "tools": {
+    "/opt/homebrew/bin/hugo": "1f6941b430767077b6eb9d595d9f8c6e23df0fed6aa9073bf547d5a6b0448c73",
+    "$QUALIFIED_HUGO": "f2431d94f12b181637c87a08620a23b1bc0e51450659a953e8ef48e740331937",
+    "$P7_RUN/bin/tyse": "eb654b30d3da4bddf96a7f6b1f603a1366d0eb672946ad8fbcf1022b75b72e94",
+    "$P7_RUN/bin/fontfind": "2e1489f639f5155d929fdecac2a2bc047b9f0a315e1e5a0f3c8aabc1ec81a20f"
+  },
+  "originals": {
+    "$ORIGINAL_SITE": {
+      "files": 471,
+      "unchanged": true,
+      "sha256": "d8698f249520da08898c3d24da4c17f45086df2934ac77876ebb174869eba293"
+    },
+    "$OINK_CACHE": {
+      "files": 1303,
+      "unchanged": true,
+      "sha256": "d78a82054a384e058671deb39b7edcfd9aefd091f231fc297414cf3af69aa915"
+    }
+  },
+  "tools_unchanged": true,
+  "vet": {
+    "command": [
+      "$GO",
+      "vet",
+      "./..."
+    ],
+    "exit": 0
+  },
+  "build": {
+    "command": [
+      "$GO",
+      "build",
+      "-buildvcs=false",
+      "-o",
+      "$P10_WORK/tyse-hugo",
+      "./cmd/tyse-hugo"
+    ],
+    "exit": 0
+  },
+  "date": "2026-12-09",
+  "race": {
+    "command": [
+      "$GO",
+      "test",
+      "-race",
+      "./...",
+      "-count=1",
+      "-timeout=180s"
+    ],
+    "exit": 0
+  },
+  "focused_p10": {
+    "command": [
+      "$GO",
+      "test",
+      "./internal/fontset",
+      "./internal/app",
+      "-run",
+      "Test(PlanApply|Failures|Moderate|Stale|Cancellation|RealFont|ExternalReport|RequirementsAndMapping|FontProfile|ApplyRechecks)",
+      "-count=1",
+      "-timeout=90s",
+      "-v"
+    ],
+    "exit": 0
+  },
+  "environment": {
+    "GOTOOLCHAIN": "local",
+    "GOWORK": "off",
+    "GOPROXY": "off",
+    "GOSUMDB": "off",
+    "CGO_ENABLED": "0; 1 for race tests",
+    "GOCACHE": "/private/tmp/tyse-p10-gocache"
+  },
+  "enabled_fixtures": [
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P8",
+    "P9",
+    "P10 font workflow",
+    "P10 macOS refresh"
+  ],
+  "full_suite_skipped_tests": 0,
+  "policy": "high-or-moderate-v1: explicit application required; reject LOW; explicit paths have no confidence",
+  "source_fonts": {
+    "body": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8",
+    "code": "127875d255d4c5973ca57267a43bb9d1c04397e6c7d236984a595b6cdcb12b7c"
+  },
+  "qualification": {
+    "hugo": "isolated official 0.170.1; installed 0.172.0 unchanged and outside gate",
+    "oink": "1.7.0 disposable copies",
+    "go": "1.27.4 darwin/arm64",
+    "fontfind_tySE": "retained qualified P7 binaries; no sibling rebuild or module changes",
+    "profile": "static single-face TrueType; structural gate is not full glyph/shaping validation",
+    "refresh": "explicit macos provider; 2683 inspected records; raw catalog is private disposable evidence",
+    "relocation": "accepted mapping/font closure passed to real TySE; not P11/P12 orchestration or new visual-layout qualification"
+  },
+  "initial_probe_corrections": [
+    "Explicit refresh PATH needed /usr/sbin for system_profiler.",
+    "macos flag uses macos-catalog in JSON provider fields.",
+    "Use Gentium family-prefix match for MODERATE; unavailable exact weight has no match."
+  ],
+  "evidence_note": "Paths normalized for presentation; artifact IDs/digests unchanged. Evidence JSON is not an importable managed artifact. Full regression preceded final boundary tests and deadline-context check; focused P10 and race runs include these final changes."
+}

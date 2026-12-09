@@ -130,7 +130,7 @@ func (s *Store) WithLock(fn func(*Transaction) error) error {
 
 func kindOK(k string) bool {
 	switch k {
-	case "inputs", "inspections", "plans", "assemblies", "designs", "font-candidates", "font-sets", "prepared-projects", "render-attempts", "pdfs", "pipeline-states":
+	case "inputs", "inspections", "plans", "assemblies", "designs", "font-catalogs", "font-candidates", "font-sets", "prepared-projects", "render-attempts", "pdfs", "pipeline-states":
 		return true
 	}
 	return false

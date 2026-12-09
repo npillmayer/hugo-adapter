@@ -1,0 +1,431 @@
+{
+  "High": {
+    "reference": {
+      "kind": "font-candidates",
+      "id": "generation-d96cf4598259bdb31636f1ad9d87d1f3"
+    },
+    "candidate": {
+      "schema_version": 1,
+      "target": {
+        "publication": "starter-book",
+        "design": "book-a5"
+      },
+      "design": {
+        "kind": "designs",
+        "id": "generation-5b031aaeffccfc08ec3f337a8e368ff6"
+      },
+      "requirements": "598d5429882bfcab088b3b3b35bfce969b9c8e5dc77cd157a1b7f23a72ac3912",
+      "policy": "high-or-moderate-v1",
+      "output_directory": "$TMPDIR/TestRealFontPlanningApplicationAndReuse4023906386/001/managed/jobs/generation-e80bef29430936272944959d7abafdc2/output/project",
+      "invocation": {
+        "schema_version": 1,
+        "identity": "pipeline-recipe-f60f2e4531eab66aee1ae5bf06e55ce50aff6a40f22dd117504e1ffbef6ac161",
+        "tool": {
+          "path": "$P7_RUN/bin/fontfind",
+          "sha256": "2e1489f639f5155d929fdecac2a2bc047b9f0a315e1e5a0f3c8aabc1ec81a20f"
+        },
+        "directory": "$TMPDIR/TestRealFontPlanningApplicationAndReuse4023906386/001/managed/jobs/generation-e80bef29430936272944959d7abafdc2/output",
+        "environment_id": "env-745531c9b2b48d82a008ba973415169169d1836130240fe9283737601471ac25"
+      },
+      "process": {
+        "status": "succeeded",
+        "started": true,
+        "exit_code": 0,
+        "duration_ns": 31450500,
+        "stdout_bytes": 5686,
+        "stderr_bytes": 0,
+        "truncated": false,
+        "cleanup_complete": true
+      },
+      "catalogs": [
+        {
+          "provider": "fontconfig",
+          "file": "catalogs/00.catalog",
+          "sha256": "663dcb6b948eee860a8a32df39b730822dfe47ac25d347216408c4ca0c0b1282"
+        }
+      ],
+      "review": {
+        "identity": "pipeline-recipe-553b377c031463b3dff454bffd5eda1dcfef1009eb306e96a641ac9507f34549",
+        "mapping": "d3f84c5a5aa133fec5b38a1b621501cbdf069b13b245aa34f19fd195e5da6036",
+        "files": [
+          {
+            "path": "fonts.yaml",
+            "size": 461,
+            "sha256": "d3f84c5a5aa133fec5b38a1b621501cbdf069b13b245aa34f19fd195e5da6036"
+          },
+          {
+            "path": "fonts/fontfind-127875d255d4c5973ca57267a43bb9d1c04397e6c7d236984a595b6cdcb12b7c.ttf",
+            "size": 108684,
+            "sha256": "127875d255d4c5973ca57267a43bb9d1c04397e6c7d236984a595b6cdcb12b7c"
+          },
+          {
+            "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+            "size": 1918536,
+            "sha256": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8"
+          }
+        ],
+        "faces": [
+          {
+            "role": "default",
+            "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+            "sha256": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8",
+            "family": "Gentium Plus",
+            "weight": 400,
+            "slant": "upright",
+            "confidence": "HIGH"
+          },
+          {
+            "role": "fallbacks[0]",
+            "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+            "sha256": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8",
+            "family": "Gentium Plus",
+            "weight": 400,
+            "slant": "upright",
+            "confidence": "HIGH"
+          },
+          {
+            "role": "rules[0]",
+            "path": "fonts/fontfind-127875d255d4c5973ca57267a43bb9d1c04397e6c7d236984a595b6cdcb12b7c.ttf",
+            "sha256": "127875d255d4c5973ca57267a43bb9d1c04397e6c7d236984a595b6cdcb12b7c",
+            "family": "Inconsolata",
+            "weight": 400,
+            "slant": "upright",
+            "confidence": "HIGH"
+          },
+          {
+            "role": "rules[1]",
+            "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+            "sha256": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8",
+            "family": "Gentium Plus",
+            "weight": 400,
+            "slant": "upright",
+            "confidence": "HIGH"
+          }
+        ]
+      },
+      "delta": {
+        "status": "initial",
+        "mapping_changed": true,
+        "changes": [
+          {
+            "role": "default",
+            "after": {
+              "role": "default",
+              "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+              "sha256": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8",
+              "family": "Gentium Plus",
+              "weight": 400,
+              "slant": "upright",
+              "confidence": "HIGH"
+            }
+          },
+          {
+            "role": "fallbacks[0]",
+            "after": {
+              "role": "fallbacks[0]",
+              "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+              "sha256": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8",
+              "family": "Gentium Plus",
+              "weight": 400,
+              "slant": "upright",
+              "confidence": "HIGH"
+            }
+          },
+          {
+            "role": "rules[0]",
+            "after": {
+              "role": "rules[0]",
+              "path": "fonts/fontfind-127875d255d4c5973ca57267a43bb9d1c04397e6c7d236984a595b6cdcb12b7c.ttf",
+              "sha256": "127875d255d4c5973ca57267a43bb9d1c04397e6c7d236984a595b6cdcb12b7c",
+              "family": "Inconsolata",
+              "weight": 400,
+              "slant": "upright",
+              "confidence": "HIGH"
+            }
+          },
+          {
+            "role": "rules[1]",
+            "after": {
+              "role": "rules[1]",
+              "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+              "sha256": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8",
+              "family": "Gentium Plus",
+              "weight": 400,
+              "slant": "upright",
+              "confidence": "HIGH"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "Moderate": {
+    "reference": {
+      "kind": "font-candidates",
+      "id": "generation-d19272b810080d5d8c4c7a40f80f5e82"
+    },
+    "candidate": {
+      "schema_version": 1,
+      "target": {
+        "publication": "starter-book",
+        "design": "book-a5"
+      },
+      "design": {
+        "kind": "designs",
+        "id": "generation-ecd0b0288fac2a9c1c7d8a904fcffc62"
+      },
+      "requirements": "f7643100138e9b8d880f140d8298d8e78580a30df5eac9924be2a4004ef85c5e",
+      "policy": "high-or-moderate-v1",
+      "base_revision": "file-6a38e11f5fe565d9b42090f22831509511cc9f3380f8aae331f0e28a95c4c548",
+      "output_directory": "$TMPDIR/TestRealFontPlanningApplicationAndReuse4023906386/001/managed/jobs/generation-9cce44bb6c1ee46b49748e36f18a8175/output/project",
+      "invocation": {
+        "schema_version": 1,
+        "identity": "pipeline-recipe-594f819906e1f924aae2e32e5d5329b7c1338b180bf2dca9d542ee2ef05ba3db",
+        "tool": {
+          "path": "$P7_RUN/bin/fontfind",
+          "sha256": "2e1489f639f5155d929fdecac2a2bc047b9f0a315e1e5a0f3c8aabc1ec81a20f"
+        },
+        "directory": "$TMPDIR/TestRealFontPlanningApplicationAndReuse4023906386/001/managed/jobs/generation-9cce44bb6c1ee46b49748e36f18a8175/output",
+        "environment_id": "env-745531c9b2b48d82a008ba973415169169d1836130240fe9283737601471ac25"
+      },
+      "process": {
+        "status": "succeeded",
+        "started": true,
+        "exit_code": 0,
+        "duration_ns": 29748042,
+        "stdout_bytes": 5695,
+        "stderr_bytes": 0,
+        "truncated": false,
+        "cleanup_complete": true
+      },
+      "catalogs": [
+        {
+          "provider": "fontconfig",
+          "file": "catalogs/00.catalog",
+          "sha256": "663dcb6b948eee860a8a32df39b730822dfe47ac25d347216408c4ca0c0b1282"
+        }
+      ],
+      "review": {
+        "identity": "pipeline-recipe-4b399efd618b93eca86b5a7541191678df446b112502ea970a6cf18a1256cbf0",
+        "mapping": "d3f84c5a5aa133fec5b38a1b621501cbdf069b13b245aa34f19fd195e5da6036",
+        "files": [
+          {
+            "path": "fonts.yaml",
+            "size": 461,
+            "sha256": "d3f84c5a5aa133fec5b38a1b621501cbdf069b13b245aa34f19fd195e5da6036"
+          },
+          {
+            "path": "fonts/fontfind-127875d255d4c5973ca57267a43bb9d1c04397e6c7d236984a595b6cdcb12b7c.ttf",
+            "size": 108684,
+            "sha256": "127875d255d4c5973ca57267a43bb9d1c04397e6c7d236984a595b6cdcb12b7c"
+          },
+          {
+            "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+            "size": 1918536,
+            "sha256": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8"
+          }
+        ],
+        "faces": [
+          {
+            "role": "default",
+            "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+            "sha256": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8",
+            "family": "Gentium Plus",
+            "weight": 400,
+            "slant": "upright",
+            "confidence": "MODERATE"
+          },
+          {
+            "role": "fallbacks[0]",
+            "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+            "sha256": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8",
+            "family": "Gentium Plus",
+            "weight": 400,
+            "slant": "upright",
+            "confidence": "HIGH"
+          },
+          {
+            "role": "rules[0]",
+            "path": "fonts/fontfind-127875d255d4c5973ca57267a43bb9d1c04397e6c7d236984a595b6cdcb12b7c.ttf",
+            "sha256": "127875d255d4c5973ca57267a43bb9d1c04397e6c7d236984a595b6cdcb12b7c",
+            "family": "Inconsolata",
+            "weight": 400,
+            "slant": "upright",
+            "confidence": "HIGH"
+          },
+          {
+            "role": "rules[1]",
+            "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+            "sha256": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8",
+            "family": "Gentium Plus",
+            "weight": 400,
+            "slant": "upright",
+            "confidence": "HIGH"
+          }
+        ]
+      },
+      "delta": {
+        "status": "changed",
+        "mapping_changed": false,
+        "changes": [
+          {
+            "role": "default",
+            "before": {
+              "role": "default",
+              "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+              "sha256": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8",
+              "family": "Gentium Plus",
+              "weight": 400,
+              "slant": "upright",
+              "confidence": "HIGH"
+            },
+            "after": {
+              "role": "default",
+              "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+              "sha256": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8",
+              "family": "Gentium Plus",
+              "weight": 400,
+              "slant": "upright",
+              "confidence": "MODERATE"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "Explicit": {
+    "reference": {
+      "kind": "font-candidates",
+      "id": "generation-526a55aea0a1ac51352d3dfd562d827f"
+    },
+    "candidate": {
+      "schema_version": 1,
+      "target": {
+        "publication": "starter-book",
+        "design": "book-a5"
+      },
+      "design": {
+        "kind": "designs",
+        "id": "generation-f646de5fff93cbc07351ebaf49df07e9"
+      },
+      "requirements": "4dc905016534a0dbafae129ca3e39bd24a3cc286423802d8b30d4b88daebd214",
+      "policy": "high-or-moderate-v1",
+      "base_revision": "file-a44f25da17f3e424eed7d5b0851f999385fb96d9e2438f73068bc6d7de19f274",
+      "output_directory": "$TMPDIR/TestRealFontPlanningApplicationAndReuse4023906386/001/managed/jobs/generation-df8df050ff5100b2a2b734d7f4065529/output/project",
+      "invocation": {
+        "schema_version": 1,
+        "identity": "pipeline-recipe-b3d1282b2a6d0cf07352200ef6a4cc5dc35640d1a8519bad24ca01cf113ef6cf",
+        "tool": {
+          "path": "$P7_RUN/bin/fontfind",
+          "sha256": "2e1489f639f5155d929fdecac2a2bc047b9f0a315e1e5a0f3c8aabc1ec81a20f"
+        },
+        "directory": "$TMPDIR/TestRealFontPlanningApplicationAndReuse4023906386/001/managed/jobs/generation-df8df050ff5100b2a2b734d7f4065529/output",
+        "environment_id": "env-745531c9b2b48d82a008ba973415169169d1836130240fe9283737601471ac25"
+      },
+      "process": {
+        "status": "succeeded",
+        "started": true,
+        "exit_code": 0,
+        "duration_ns": 22429500,
+        "stdout_bytes": 2037,
+        "stderr_bytes": 0,
+        "truncated": false,
+        "cleanup_complete": true
+      },
+      "catalogs": [],
+      "review": {
+        "identity": "pipeline-recipe-098a8295608ef290c28cc085cc3186b6dd0c2cc0eabe961ae3674bf1d0829819",
+        "mapping": "d3e3887d4446f706bf4ddd271bd130c4ead177a502661dab462b3b3bb2a89dd3",
+        "files": [
+          {
+            "path": "fonts.yaml",
+            "size": 126,
+            "sha256": "d3e3887d4446f706bf4ddd271bd130c4ead177a502661dab462b3b3bb2a89dd3"
+          },
+          {
+            "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+            "size": 1918536,
+            "sha256": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8"
+          }
+        ],
+        "faces": [
+          {
+            "role": "default",
+            "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+            "sha256": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8"
+          }
+        ]
+      },
+      "delta": {
+        "status": "changed",
+        "mapping_changed": true,
+        "changes": [
+          {
+            "role": "default",
+            "before": {
+              "role": "default",
+              "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+              "sha256": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8",
+              "family": "Gentium Plus",
+              "weight": 400,
+              "slant": "upright",
+              "confidence": "MODERATE"
+            },
+            "after": {
+              "role": "default",
+              "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+              "sha256": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8"
+            }
+          },
+          {
+            "role": "fallbacks[0]",
+            "before": {
+              "role": "fallbacks[0]",
+              "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+              "sha256": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8",
+              "family": "Gentium Plus",
+              "weight": 400,
+              "slant": "upright",
+              "confidence": "HIGH"
+            }
+          },
+          {
+            "role": "rules[0]",
+            "before": {
+              "role": "rules[0]",
+              "path": "fonts/fontfind-127875d255d4c5973ca57267a43bb9d1c04397e6c7d236984a595b6cdcb12b7c.ttf",
+              "sha256": "127875d255d4c5973ca57267a43bb9d1c04397e6c7d236984a595b6cdcb12b7c",
+              "family": "Inconsolata",
+              "weight": 400,
+              "slant": "upright",
+              "confidence": "HIGH"
+            }
+          },
+          {
+            "role": "rules[1]",
+            "before": {
+              "role": "rules[1]",
+              "path": "fonts/fontfind-fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8.ttf",
+              "sha256": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8",
+              "family": "Gentium Plus",
+              "weight": 400,
+              "slant": "upright",
+              "confidence": "HIGH"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "ReuseToolCalls": 0,
+  "Consumer": {
+    "status": "succeeded",
+    "started": true,
+    "exit_code": 0,
+    "duration_ns": 181629667,
+    "stdout_bytes": 0,
+    "stderr_bytes": 139,
+    "truncated": false,
+    "cleanup_complete": true
+  }
+}

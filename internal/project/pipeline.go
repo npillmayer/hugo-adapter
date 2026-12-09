@@ -38,8 +38,7 @@ type CatalogSettings struct {
 }
 type FontSettings struct {
 	Catalogs []CatalogSettings `yaml:"catalogs,omitempty"`
-	// This is an explicit named policy reference, not an implemented threshold.
-	// P10 must recognize/evaluate it before accepting a candidate. No default.
+	// Explicit named policy; fontset validates it at plan/apply time. No default.
 	AcceptancePolicy string `yaml:"acceptancePolicy,omitempty"`
 }
 
@@ -71,7 +70,7 @@ func (s PipelineSettings) Validate() error {
 	}
 	seen := map[string]bool{}
 	for _, c := range s.Fonts.Catalogs {
-		if c.Provider != "fontconfig" || c.Path == "" || !contract.Text(c.Path) || seen[c.Path] {
+		if (c.Provider != "fontconfig" && c.Provider != "macos") || c.Path == "" || !contract.Text(c.Path) || seen[c.Path] {
 			return fmt.Errorf("unsupported or duplicate saved catalog")
 		}
 		seen[c.Path] = true

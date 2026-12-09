@@ -1,0 +1,15 @@
+?   	github.com/npillmayer/hugo-adapter/cmd/tyse-hugo	[no test files]
+ok  	github.com/npillmayer/hugo-adapter/internal/app	3.025s
+ok  	github.com/npillmayer/hugo-adapter/internal/assembly	1.782s
+ok  	github.com/npillmayer/hugo-adapter/internal/cli	1.829s
+ok  	github.com/npillmayer/hugo-adapter/internal/contract	2.174s
+ok  	github.com/npillmayer/hugo-adapter/internal/fontset	8.904s
+ok  	github.com/npillmayer/hugo-adapter/internal/hugo	4.528s
+ok  	github.com/npillmayer/hugo-adapter/internal/integration	2.558s
+ok  	github.com/npillmayer/hugo-adapter/internal/pipeline	2.732s
+ok  	github.com/npillmayer/hugo-adapter/internal/plan	2.003s
+ok  	github.com/npillmayer/hugo-adapter/internal/printdesign	2.170s
+ok  	github.com/npillmayer/hugo-adapter/internal/process	5.519s
+ok  	github.com/npillmayer/hugo-adapter/internal/project	1.663s
+ok  	github.com/npillmayer/hugo-adapter/internal/resources	1.787s
+ok  	github.com/npillmayer/hugo-adapter/internal/workspace	2.114s

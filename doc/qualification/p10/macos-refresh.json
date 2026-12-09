@@ -1,0 +1,29 @@
+{
+  "Provider": "macos",
+  "Entries": 2683,
+  "Snapshot": {
+    "schema_version": 1,
+    "provider": "macos",
+    "sha256": "383fcd2c3857e7a9ade47870e264f848e382f90fb65268f6c9d0f9d5fa5681d3",
+    "invocation": {
+      "schema_version": 1,
+      "identity": "pipeline-recipe-ab47a7003a5e6ec32e5def4c8b1b9bc55d1e819666775b9cf2797c4411ced674",
+      "tool": {
+        "path": "$P7_RUN/bin/fontfind",
+        "sha256": "2e1489f639f5155d929fdecac2a2bc047b9f0a315e1e5a0f3c8aabc1ec81a20f"
+      },
+      "directory": "$TMPDIR/TestRealMacOSCatalogRefresh446185007/001/work/jobs/generation-fc5e4a1d2c981d4e6a7e243199666c19/output",
+      "environment_id": "env-f38af3f0a7bba75b996e29f2d17903b5d7895b6c5e5a35d4034068d41fa1b924"
+    },
+    "process": {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 18463668292,
+      "stdout_bytes": 238,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    }
+  }
+}

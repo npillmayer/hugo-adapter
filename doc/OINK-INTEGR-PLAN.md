@@ -11,7 +11,9 @@ Hugo 0.172.0 is still unqualified, and TySE needs a module-graph synchronization
 the successful run used isolated Hugo 0.170.1 and a disposable TySE modfile.
 Section 17 retains the earlier blocked result. **P8 is implemented and checked**
 as recorded in section 19. **P9 implements print-design resolution and capture**
-as recorded in section 20. **P10–P14 are planned, not implemented.**
+as recorded in section 20. **P10 implements font planning, application and
+persistent reuse**, as recorded in section 21. **P11–P14 are planned, not
+implemented.**
 
 **Updated:** 2026-12-09. P6's completion record is dated 2026-12-04.
 
@@ -2121,19 +2123,18 @@ The controlling agreements are in [design section 16.4](OINK-INTEGRATION.md#164-
 | Print designs | Provide author-independent bases, named derived definitions, explicit base revisions, and capture the resolved design for every render. | P9, P11–P13 |
 | PDF publication | Publish only complete, validated results for the current request. Failure preserves the last successful PDF with truthful status; superseded attempts cannot become current. | P12–P14 |
 
-Two design questions remain open in the discussion document. This plan does not
-silently mark them accepted:
+The original design gates and their current disposition are:
 
 - **Prepared-project adoption:** use TySE's existing version-1 artifact contract
   as the planning assumption. Confirm the adapter handoff in P7 before fixing
   the producer schema. Prefer the implemented consumer contract unchanged;
   additional producer evidence belongs in inventoried files, not unknown
   descriptor fields. If the decision changes, revise the dependent gates.
-- **Font acceptance:** settle confidence thresholds and alternative-selection
-  rules by P10. Until then, qualification uses explicit fixture sources or
-  controlled HIGH-confidence matches. A successful `collect` exit does not
-  establish that every candidate is acceptable. Tests must cover lower-confidence
-  outcomes without assuming an as-yet-unagreed override policy.
+- **Font acceptance:** agreed for P10 on 2026-12-09: HIGH or MODERATE confidence
+  requires explicit candidate application; LOW is rejected. Explicit paths have
+  no fabricated confidence. A successful `collect` exit does not establish that
+  every candidate is acceptable. Section 21 records the named policy and its
+  format/capability gates.
 
 Configuration schemas, revision representations, internal generation identifiers,
 storage layout, PDF-validation tooling and exact command grammar are implementation
@@ -2198,8 +2199,8 @@ away and back to the same value.
 
 P7's initial qualification record is in section 17; section 18 closes its chapter
 rendering gate for the recorded `pre` profile and toolchain.
-P8's foundation and P9's design capture are implemented in sections 19–20.
-P10–P14 are **planned**. Update each phase with actual evidence when it is
+P8's foundation, P9's design capture and P10's font workflow are implemented in
+sections 19–21. P11–P14 are **planned**. Update each phase with actual evidence when it is
 implemented. A synthetic handoff probe is a baseline, not a substitute for the
 actual chapter's exit gate.
 
@@ -2325,6 +2326,10 @@ template-extension framework outside this first implementation.
    the result. Font-requirement changes are distinguishable from spacing changes.
 
 ### P10 — Plan, apply and reuse accepted font sets
+
+**Status:** implemented and checked on 2026-12-09; section 21 records the explicit
+HIGH/MODERATE policy, static TrueType scope, saved catalogs and qualified macOS
+refresh. Author-facing command wiring remains P13.
 
 **Owner:** adapter `fontset`; fontfind supplies the existing CLI operations.
 
@@ -3264,3 +3269,165 @@ was performed.
 5. P10 is next: saved-catalog planning, acceptance-policy evaluation, exact
    candidate application and persistent font reuse. P11–P14 still own portable
    preparation, supervised rendering/publication, CLI integration and preview.
+
+## 21. P10 implementation record — 2026-12-09
+
+### 21.1 Scope and module boundaries
+
+**P10 is implemented.** The adapter now plans isolated font candidates, applies
+their exact captured bytes, and persistently reuses the accepted mapping and
+font closure for a publication/design pair. First acceptance and replacement
+use the same workflow. The author explicitly chose **HIGH or MODERATE confidence
+with explicit application; reject LOW**. The named policy is
+`high-or-moderate-v1`, with no implicit default.
+
+| Owner | Implemented responsibility |
+| --- | --- |
+| `internal/fontset` | Saved-catalog collection, report/policy/profile validation, candidate review, exact application, accepted-set integrity and reuse, isolated provider refresh |
+| `internal/app.Fonts` | Saved settings and active publication/design binding, P9 capture, optional explicitly selected refresh, settings-revision guard at application |
+| `internal/project` | Existing optional pipeline settings; named policy and `fontconfig`/`macos` catalog inputs, without changing assembly settings or request identities |
+| `internal/process` | Existing bounded external process supervision and tool/environment identity capture |
+| `internal/pipeline`, `internal/workspace` | Existing verified candidate/font-set records and immutable inventories; a new `font-catalogs` artifact namespace; atomic per-target accepted references |
+| fontfind CLI | Catalog inspection/refresh, matching and collection into an isolated job |
+
+There are no new Go dependencies or changes to Hugo, the original example site,
+OINK, sibling modules or their module graph. No Git operation was performed.
+P11–P14 still own portable project production, supervised rendering/publication,
+author CLI commands and PDF preview. The [fontset package guide](../internal/fontset/README.md)
+documents the internal operations and bounds.
+
+### 21.2 Planning, review and application
+
+Planning opens a captured P9 design and validates its effective requirements.
+For `find` sources it requires explicit saved catalogs; it never consults an
+implicit default catalog. Both `fontconfig` and `macos` saved formats are admitted.
+Catalog bytes and the complete design are copied into an owned job before
+collection. Catalog inspection rejects relative font-resource paths, which
+would otherwise change meaning when the catalog is copied. Explicit path sources
+come from the captured design and are checked against the final collected bytes.
+
+Collection is supervised with an explicit executable, environment and timeout.
+The adapter captures the executable identity around each invocation, retains
+private stdout/stderr, and requires completed cleanup, exit zero and untruncated
+output. It separately validates the JSON publication report, ordered requirements,
+mapping, every referenced font and the consumer profile. Process success by itself
+does not authorize a candidate, and output published before a late error is rejected.
+Captured design/catalog inputs are checked again after the process exits.
+
+A retained candidate contains the design reference and requirements digest,
+policy, publication/design target, prior accepted-reference revision, catalog
+bytes/digests, invocation identity, process outcome, raw report and complete
+mapping/font payload. Its review lists each role in default/fallback/rule order,
+selected family/weight/slant where reported, confidence, path and byte digest.
+The delta identifies initial, changed or unchanged results, mapping changes and
+per-role before/after details. Changed confidence is visible even when the font
+bytes do not change. Planning leaves the existing accepted reference untouched.
+
+Application reopens and validates that retained evidence, checks the current
+target, effective requirements and policy, then retains an accepted set. Under
+the workspace lock it compares the accepted-reference revision recorded by the
+plan. The application bridge also holds the settings lock and rechecks the loaded
+settings revision at commit. A stale plan, changed requirements, mismatched target,
+tampering, cancellation or failed guard cannot change the accepted reference.
+Application invokes no tool and never rereads source fonts or catalogs. An
+unchanged candidate reuses the existing accepted identity; failed commits may
+leave unselected immutable artifacts, not partially selected state.
+
+### 21.3 Reuse and the initial profile
+
+Accepted references are keyed by **publication and design name**, independently
+of proof selection and the global pipeline/render state. This lets chapter 2 and
+whole-book proofs share a set while retained projects and the last successful
+PDF keep their own inputs. P11 will place the selected font-set reference in its
+prepared-project record; accepting fonts alone does not publish or supersede a PDF.
+
+Reuse verifies the complete retained graph and accepted payload, checks the
+current requirements digest and policy, and returns copied mapping/font bytes.
+It has no process/tool/catalog/environment input. Content edits and spacing-only
+design edits therefore require **zero discovery, collection, refresh, download
+or FontTools calls**. Different requirements block reuse pending explicit
+plan/apply. Missing or corrupt captured files fail without substitution.
+
+Every fallback and rule is retained, including ones unused by the current chapter.
+The mapping and font filenames are relative and relocate together. Their byte
+identities use ordinary SHA-256, consistent with `tyse/file/v1` and fontfind's
+existing `fontfind-<digest>.ttf` naming. Existing adapter domain-prefixed identities
+keep their prior meaning. No file pruning is implemented.
+
+The qualified initial profile remains **static, single-face TrueType**. Structural
+checks cover bounded SFNT tables, required normal-policy tables including GSUB
+and GPOS, basic metrics and glyph extents; collection/CFF/variable/color/bitmap
+inputs are rejected. This is a format/capability gate, not a full glyph parser,
+shaping check or guarantee of coverage for future content. P11/P12 retain those
+content and rendering responsibilities. Face/axis preparation requests,
+FontTools, downloads and collection caching are not enabled in P10. Reports
+claiming unrequested preparation are rejected.
+
+Every discovered selection must be HIGH or MODERATE. LOW and unknown confidence
+reject the candidate, even with exit zero. Explicit paths have no fabricated
+confidence. The adapter preserves fontfind's chosen alternatives and the author's
+ordered requirements; it introduces no numeric scoring or silent preference
+changes. Authors reconsider a selection by editing requirements and planning again.
+
+### 21.4 Explicit catalog refresh and qualification findings
+
+`Refresh` is distinct from collection. The initial host refresh is explicitly
+`macos`: it asks fontfind to write a new catalog inside an owned job, inspects it,
+checks the report/count, and retains an immutable catalog snapshot. It never
+overwrites the author's catalog or changes accepted fonts. A later plan can
+explicitly select that snapshot. The application bridge's optional refresh
+argument replaces exactly one matching configured provider for that plan;
+missing or ambiguous selections fail. It does not silently rewrite saved settings.
+
+Real macOS refresh succeeded and inspection reported **2,683 records**. This is
+host-provider qualification, not acceptance of those fonts. The inventory remains
+in disposable storage; checked-in evidence contains only its digest, count and
+process summary. Two practical details were qualified:
+
+- CLI/settings provider `macos` is reported as `macos-catalog` in fontfind's JSON.
+  The adapter handles this wire distinction explicitly.
+- The explicit tool environment needs `/usr/sbin` in PATH for `system_profiler`.
+  The first probe omitted it and failed; the corrected disposable probe passed.
+
+The real MODERATE-confidence control uses the family-prefix request `Gentium`,
+as established in P7. Requesting an unavailable exact weight instead produces
+no match; it is not a lower-confidence fallback. The test was corrected to exercise
+an actual MODERATE selection. Fontfind's deliberate null match/actual fields also
+require a separate strict wire decoder; adapter contract decoding remains unchanged.
+
+### 21.5 Acceptance evidence and next work
+
+[P10 qualification evidence](qualification/p10/README.md) records the full test
+run, focused P10 checks, race tests, tool/source identities, font review reports
+and refresh summary.
+
+| Check | Result |
+| --- | --- |
+| Real initial plan and apply | Four roles (default, fallback, code rule, unused rule), two distinct static fonts; HIGH matches; planning does not activate fonts |
+| Catalog/source changes between plan and apply | Disposable source fonts removed and catalog changed; application uses the exact candidate with no fontfind call |
+| Persistent proof reuse | Chapter-2 → whole-book selection and content edit, catalog removed and configured fontfind executable absent; identical accepted identity and zero tool calls |
+| Relocation | Only accepted mapping/fonts copied to a new directory; real TySE consumes them with a captured design and produces a PDF |
+| Explicit re-evaluation | Real MODERATE result is reported before application; explicit-path collection has no confidence and requires no catalog; old accepted sets remain readable |
+| Failure preservation | Controlled no-match, LOW, malformed/missing report, unsupported font, preparation/late collector failures, timeout/truncation, missing unused font and symlink/input tampering preserve prior acceptance |
+| Drift and concurrency | Requirements changes, stale accepted-reference revision, wrong target, candidate/accepted corruption and cancellation/guard failure at commit are rejected |
+| Strict boundaries | Duplicate/unknown JSON/YAML fields, aliases, extra documents, changed mapping selectors/order and malformed SFNT directories are rejected |
+| Regression | Full adapter suite with P2–P6 Hugo, P8, P9 and P10 real-tool opt-ins passes; race tests, vet and CLI build pass |
+
+The full regression run has no skipped tests. Focused checks additionally cover
+the final report/format/commit guards. The tool context is unchanged: isolated
+official Hugo 0.170.1, OINK 1.7.0, Go 1.27.4 and the qualified retained P7
+fontfind/TySE binaries. P7's temporary-modfile qualification still applies to the
+TySE executable; no sibling build repair is claimed. Installed Hugo 0.172.0
+remains outside the version gate.
+
+Before/after inventories confirm all **471 original site files** (including 33
+Git metadata files), **1,303 cached theme files** and tool binaries are unchanged.
+Mutable inputs, collections, catalog snapshots, projects and PDFs are disposable.
+The relocation render is a P10 handoff control, not a new layout qualification
+or an implementation of P11/P12.
+
+**Next:** P11 can combine validated assembly, captured print design and accepted
+font-set references into a portable prepared project. P13 should expose this
+workflow with explicit policy/configuration, candidate review/application and
+provider refresh commands. It must not bypass the P10 gates or rediscover fonts
+during normal preparation/rendering.
