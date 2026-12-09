@@ -164,3 +164,43 @@ func (d *Document) ResolvePipeline(baseEnv []string) (PipelineContext, contract.
 	}{assembly.Request, c})
 	return c, id, err
 }
+
+// EditTool changes only explicit fields of a registered pipeline tool.
+func (d *Document) EditTool(name string, executable, timeout *string, changes []EnvironmentChange, cwd string) (*Document, error) {
+	p := d.Settings().Pipeline
+	if p == nil {
+		return nil, fmt.Errorf("configure a design before tools")
+	}
+	var tool *ToolSettings
+	switch name {
+	case "tyse":
+		tool = &p.Tools.TySE
+	case "fontfind":
+		tool = &p.Tools.Fontfind
+	case "qpdf":
+		if p.Tools.QPDF == nil {
+			p.Tools.QPDF = &ToolSettings{Executable: "qpdf"}
+		}
+		tool = p.Tools.QPDF
+	default:
+		return nil, fmt.Errorf("unknown pipeline tool")
+	}
+	if executable != nil {
+		tool.Executable = *executable
+		if strings.ContainsAny(*executable, `/\`) {
+			if !filepath.IsAbs(cwd) {
+				return nil, fmt.Errorf("absolute command directory required")
+			}
+			tool.Executable = resolvePath(cwd, *executable)
+		}
+	}
+	if timeout != nil {
+		tool.Timeout = *timeout
+	}
+	var err error
+	tool.ProcessEnvironment, err = editEnvironment(tool.ProcessEnvironment, changes)
+	if err != nil {
+		return nil, err
+	}
+	return d.SetPipeline(*p)
+}

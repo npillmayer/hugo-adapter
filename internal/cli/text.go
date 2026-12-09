@@ -69,6 +69,10 @@ func renderText(w io.Writer, r Result) error {
 			fmt.Fprintf(w, "Assembly: %s for %s (last validated)\n", v.Assembly.Launch.Generation, v.Assembly.Launch.Request.ProofID)
 		}
 		_, err = fmt.Fprintf(w, "External freshness: %s\n", v.Freshness)
+		if err == nil && v.Pipeline != nil {
+			fmt.Fprintln(w, "PDF pipeline (retained; external inputs not rechecked):")
+			err = emit(v.Pipeline)
+		}
 	default:
 		if r.Data != nil {
 			err = emit(r.Data)

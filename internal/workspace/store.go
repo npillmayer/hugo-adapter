@@ -130,7 +130,7 @@ func (s *Store) WithLock(fn func(*Transaction) error) error {
 
 func kindOK(k string) bool {
 	switch k {
-	case "inputs", "inspections", "plans", "assemblies", "designs", "font-catalogs", "font-candidates", "font-sets", "prepared-projects", "render-attempts", "pdfs", "pipeline-states":
+	case "inputs", "inspections", "plans", "assemblies", "designs", "font-catalogs", "font-candidates", "font-sets", "prepared-projects", "render-attempts", "pdfs", "pipeline-states", "pipeline-operations":
 		return true
 	}
 	return false
@@ -448,3 +448,7 @@ func (s *Store) OpenBuildOutput(id contract.GenerationID) (*os.Root, error) {
 	}
 	return s.root.OpenRoot(name)
 }
+
+// Path is the canonical workspace location, for reporting retained artifact
+// locations. Use Read/Reference, not direct path reads, to validate artifacts.
+func (s *Store) Path() string { return s.root.Name() }

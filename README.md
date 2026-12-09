@@ -15,9 +15,10 @@ including the qualified [book-a5 and my-book examples](print-designs/README.md).
 P10 adds explicit font planning/application, isolated catalog refresh and
 persistent reuse of accepted mappings and font bytes. P11 produces and validates
 portable prepared projects with captured design inputs. P12 adds supervised
-one-shot rendering and atomic PDF publication. Pipeline CLI integration and
-preview remain P13–P14 work; the CLI still exposes
-the assembly workflow.
+one-shot rendering and atomic PDF publication. P13 integrates design/font
+configuration, explicit font acceptance, preparation, build, status and recovery
+into the CLI. Browser preview remains P14 work. See the
+[Hugo-to-PDF CLI workflow](doc/PIPELINE-CLI.md).
 
 Use Go 1.25 or newer. The adapter's toolchain requirement is independent of
 the example site's Go 1.27.4 requirement. Direct dependencies are
@@ -166,7 +167,7 @@ The optional `pipeline.schemaVersion: 1` extension and publication `printDesign`
 field are documented in [P8's implementation record](doc/OINK-INTEGR-PLAN.md#19-p8-implementation-record--2026-12-09).
 They do not change the outer settings version or assembly request identity.
 `SetPipeline` and `ResolvePipeline` expose the internal settings API; dedicated
-CLI commands follow in later phases. `configure show` redacts all tool environment
+CLI commands are documented in the [PDF workflow](doc/PIPELINE-CLI.md). `configure show` redacts all tool environment
 overrides. Assembly-only settings need neither downstream tools nor design files.
 New consumers read P1–P6 files unchanged; older binaries reject the new optional
 fields rather than silently ignoring them.

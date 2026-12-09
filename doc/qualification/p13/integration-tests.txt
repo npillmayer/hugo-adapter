@@ -1,0 +1,932 @@
+?   	github.com/npillmayer/hugo-adapter/cmd/tyse-hugo	[no test files]
+=== RUN   TestRealChapterAndControlAssemblies
+=== RUN   TestRealChapterAndControlAssemblies/all
+=== RUN   TestRealChapterAndControlAssemblies/two
+=== RUN   TestRealChapterAndControlAssemblies/no-toc
+=== RUN   TestRealChapterAndControlAssemblies/chapter
+--- PASS: TestRealChapterAndControlAssemblies (31.67s)
+    --- PASS: TestRealChapterAndControlAssemblies/all (6.46s)
+    --- PASS: TestRealChapterAndControlAssemblies/two (6.58s)
+    --- PASS: TestRealChapterAndControlAssemblies/no-toc (5.34s)
+    --- PASS: TestRealChapterAndControlAssemblies/chapter (5.12s)
+=== RUN   TestRealZeroExitDoesNotBypassValidation
+=== RUN   TestRealZeroExitDoesNotBypassValidation/missing-manifest
+=== RUN   TestRealZeroExitDoesNotBypassValidation/malformed
+=== RUN   TestRealZeroExitDoesNotBypassValidation/wrong-request
+=== RUN   TestRealZeroExitDoesNotBypassValidation/extra-member
+=== RUN   TestRealZeroExitDoesNotBypassValidation/wrong-heading
+=== RUN   TestRealZeroExitDoesNotBypassValidation/wrong-toc
+=== RUN   TestRealZeroExitDoesNotBypassValidation/missing-css
+=== RUN   TestRealZeroExitDoesNotBypassValidation/changed-css
+=== RUN   TestRealZeroExitDoesNotBypassValidation/symlink
+--- PASS: TestRealZeroExitDoesNotBypassValidation (27.08s)
+    --- PASS: TestRealZeroExitDoesNotBypassValidation/missing-manifest (2.21s)
+    --- PASS: TestRealZeroExitDoesNotBypassValidation/malformed (2.23s)
+    --- PASS: TestRealZeroExitDoesNotBypassValidation/wrong-request (2.40s)
+    --- PASS: TestRealZeroExitDoesNotBypassValidation/extra-member (3.11s)
+    --- PASS: TestRealZeroExitDoesNotBypassValidation/wrong-heading (2.37s)
+    --- PASS: TestRealZeroExitDoesNotBypassValidation/wrong-toc (2.29s)
+    --- PASS: TestRealZeroExitDoesNotBypassValidation/missing-css (2.23s)
+    --- PASS: TestRealZeroExitDoesNotBypassValidation/changed-css (2.37s)
+    --- PASS: TestRealZeroExitDoesNotBypassValidation/symlink (2.29s)
+=== RUN   TestRealSupersededAssemblyCannotReplaceNewerFailedRun
+--- PASS: TestRealSupersededAssemblyCannotReplaceNewerFailedRun (11.04s)
+=== RUN   TestRealSourceDriftAndCancellationPreventPromotion
+=== RUN   TestRealSourceDriftAndCancellationPreventPromotion/content
+=== RUN   TestRealSourceDriftAndCancellationPreventPromotion/settings
+=== RUN   TestRealSourceDriftAndCancellationPreventPromotion/package
+=== RUN   TestRealSourceDriftAndCancellationPreventPromotion/cancelled
+=== RUN   TestRealSourceDriftAndCancellationPreventPromotion/timed-out
+=== RUN   TestRealSourceDriftAndCancellationPreventPromotion/failed
+--- PASS: TestRealSourceDriftAndCancellationPreventPromotion (51.03s)
+    --- PASS: TestRealSourceDriftAndCancellationPreventPromotion/content (9.62s)
+    --- PASS: TestRealSourceDriftAndCancellationPreventPromotion/settings (8.84s)
+    --- PASS: TestRealSourceDriftAndCancellationPreventPromotion/package (9.07s)
+    --- PASS: TestRealSourceDriftAndCancellationPreventPromotion/cancelled (8.08s)
+    --- PASS: TestRealSourceDriftAndCancellationPreventPromotion/timed-out (7.66s)
+    --- PASS: TestRealSourceDriftAndCancellationPreventPromotion/failed (7.76s)
+=== RUN   TestCaptureSelectedDesignAcrossProofs
+--- PASS: TestCaptureSelectedDesignAcrossProofs (0.23s)
+=== RUN   TestRealFontPlanningApplicationAndReuse
+    fonts_test.go:274: HIGH/MODERATE plans and explicit paths apply; proof/content changes reuse without fontfind; relocated mapping/fonts render; old sets retained
+--- PASS: TestRealFontPlanningApplicationAndReuse (1.53s)
+=== RUN   TestPipelinePublicationAndSupersession
+--- PASS: TestPipelinePublicationAndSupersession (0.41s)
+=== RUN   TestPipelineInterruptionAndCorruption
+--- PASS: TestPipelineInterruptionAndCorruption (0.16s)
+=== RUN   TestPipelineRejectsUnacceptedAndFailedPublication
+--- PASS: TestPipelineRejectsUnacceptedAndFailedPublication (0.15s)
+=== RUN   TestPipelineCompetingRequests
+--- PASS: TestPipelineCompetingRequests (0.11s)
+=== RUN   TestPreparationFailurePreservesProjectAndPDF
+--- PASS: TestPreparationFailurePreservesProjectAndPDF (0.21s)
+=== RUN   TestRealPortablePreparation
+    preparation_test.go:252: rendering chapter-base
+    preparation_test.go:252: rendering chapter-derived
+    preparation_test.go:252: rendering control-base
+    preparation_test.go:422: chapter/base, chapter/derived and two-member control descriptors render; all relocate byte-identically after source/workspace removal; preparation calls no external tools
+--- PASS: TestRealPortablePreparation (20.14s)
+=== RUN   TestRealPDFPublication
+    preparation_test.go:252: rendering chapter-base
+    preparation_test.go:252: rendering chapter-derived
+    preparation_test.go:252: rendering control-base
+    preparation_test.go:422: chapter/base, chapter/derived and two-member control descriptors render; all relocate byte-identically after source/workspace removal; preparation calls no external tools
+--- PASS: TestRealPDFPublication (23.65s)
+=== RUN   TestRealPDFValidator
+=== RUN   TestRealPDFValidator/valid
+=== RUN   TestRealPDFValidator/malformed
+=== RUN   TestRealPDFValidator/zero-pages
+=== RUN   TestRealPDFValidator/truncated
+--- PASS: TestRealPDFValidator (3.34s)
+    --- PASS: TestRealPDFValidator/valid (0.93s)
+    --- PASS: TestRealPDFValidator/malformed (0.80s)
+    --- PASS: TestRealPDFValidator/zero-pages (0.81s)
+    --- PASS: TestRealPDFValidator/truncated (0.80s)
+=== RUN   TestRenderSupervisedTimeoutAndCancellation
+=== RUN   TestRenderSupervisedTimeoutAndCancellation/timeout
+=== RUN   TestRenderSupervisedTimeoutAndCancellation/cancel
+=== RUN   TestRenderSupervisedTimeoutAndCancellation/launch
+--- PASS: TestRenderSupervisedTimeoutAndCancellation (2.74s)
+    --- PASS: TestRenderSupervisedTimeoutAndCancellation/timeout (1.10s)
+    --- PASS: TestRenderSupervisedTimeoutAndCancellation/cancel (0.85s)
+    --- PASS: TestRenderSupervisedTimeoutAndCancellation/launch (0.79s)
+=== RUN   TestRenderPublicationFailuresAndStatus
+=== RUN   TestRenderPublicationFailuresAndStatus/failed
+=== RUN   TestRenderPublicationFailuresAndStatus/later-page
+=== RUN   TestRenderPublicationFailuresAndStatus/cancelled
+=== RUN   TestRenderPublicationFailuresAndStatus/timed_out
+=== RUN   TestRenderPublicationFailuresAndStatus/output_limit
+=== RUN   TestRenderPublicationFailuresAndStatus/descendant_cleanup
+=== RUN   TestRenderPublicationFailuresAndStatus/launch_failed
+=== RUN   TestRenderPublicationFailuresAndStatus/incomplete
+=== RUN   TestRenderPublicationFailuresAndStatus/missing
+=== RUN   TestRenderPublicationFailuresAndStatus/truncated
+=== RUN   TestRenderPublicationFailuresAndStatus/invalid
+=== RUN   TestRenderPublicationFailuresAndStatus/qpdf-warning
+=== RUN   TestRenderPublicationFailuresAndStatus/zero-pages
+=== RUN   TestRenderPublicationFailuresAndStatus/bad-count
+=== RUN   TestRenderPublicationFailuresAndStatus/symlink
+=== RUN   TestRenderPublicationFailuresAndStatus/mutate-input
+=== RUN   TestRenderPublicationFailuresAndStatus/validation-change
+--- PASS: TestRenderPublicationFailuresAndStatus (18.89s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/failed (0.93s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/later-page (0.95s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/cancelled (0.93s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/timed_out (0.93s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/output_limit (0.96s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/descendant_cleanup (0.96s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/launch_failed (0.96s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/incomplete (1.00s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/missing (1.03s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/truncated (1.18s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/invalid (1.15s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/qpdf-warning (1.15s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/zero-pages (1.11s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/bad-count (1.01s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/symlink (1.01s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/mutate-input (1.04s)
+    --- PASS: TestRenderPublicationFailuresAndStatus/validation-change (1.05s)
+=== RUN   TestRenderCancellationAndPromotionFailure
+=== RUN   TestRenderCancellationAndPromotionFailure/cancel-render
+=== RUN   TestRenderCancellationAndPromotionFailure/cancel-validation
+=== RUN   TestRenderCancellationAndPromotionFailure/pdf-storage
+--- PASS: TestRenderCancellationAndPromotionFailure (5.94s)
+    --- PASS: TestRenderCancellationAndPromotionFailure/cancel-render (1.77s)
+    --- PASS: TestRenderCancellationAndPromotionFailure/cancel-validation (1.76s)
+    --- PASS: TestRenderCancellationAndPromotionFailure/pdf-storage (2.41s)
+=== RUN   TestRenderOverlappingCompletionAndLateFailure
+=== RUN   TestRenderOverlappingCompletionAndLateFailure//
+=== RUN   TestRenderOverlappingCompletionAndLateFailure//failed
+=== RUN   TestRenderOverlappingCompletionAndLateFailure/failed/
+=== RUN   TestRenderOverlappingCompletionAndLateFailure/failed/failed
+--- PASS: TestRenderOverlappingCompletionAndLateFailure (10.37s)
+    --- PASS: TestRenderOverlappingCompletionAndLateFailure// (2.96s)
+    --- PASS: TestRenderOverlappingCompletionAndLateFailure//failed (2.50s)
+    --- PASS: TestRenderOverlappingCompletionAndLateFailure/failed/ (2.46s)
+    --- PASS: TestRenderOverlappingCompletionAndLateFailure/failed/failed (2.45s)
+=== RUN   TestRenderRecoveryAndCapturedInputs
+--- PASS: TestRenderRecoveryAndCapturedInputs (1.65s)
+=== RUN   TestRenderStorageFailureBeforeFirstPDF
+--- PASS: TestRenderStorageFailureBeforeFirstPDF (1.04s)
+=== RUN   TestRenderToolFreshnessAndEvidence
+=== RUN   TestRenderToolFreshnessAndEvidence/tyse
+=== RUN   TestRenderToolFreshnessAndEvidence/qpdf
+=== RUN   TestRenderToolFreshnessAndEvidence/descriptor
+=== RUN   TestRenderToolFreshnessAndEvidence/pages
+=== RUN   TestRenderToolFreshnessAndEvidence/project
+--- PASS: TestRenderToolFreshnessAndEvidence (3.28s)
+    --- PASS: TestRenderToolFreshnessAndEvidence/tyse (0.82s)
+    --- PASS: TestRenderToolFreshnessAndEvidence/qpdf (0.83s)
+    --- PASS: TestRenderToolFreshnessAndEvidence/descriptor (0.17s)
+    --- PASS: TestRenderToolFreshnessAndEvidence/pages (0.17s)
+    --- PASS: TestRenderToolFreshnessAndEvidence/project (0.18s)
+=== RUN   TestRenderSameRequestCompetition
+--- PASS: TestRenderSameRequestCompetition (1.56s)
+=== RUN   TestRealPublishedResourceClosure
+--- PASS: TestRealPublishedResourceClosure (6.56s)
+=== RUN   TestWorkflowEarlyFailureAndRecovery
+--- PASS: TestWorkflowEarlyFailureAndRecovery (1.77s)
+=== RUN   TestRenderPublicationGuardFailure
+--- PASS: TestRenderPublicationGuardFailure (1.85s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/app	226.815s
+=== RUN   TestNormalizeSourceContextAndCode
+--- PASS: TestNormalizeSourceContextAndCode (0.00s)
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/nested-member
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/broken-fragment
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/broken-idref
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/script
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/srcset
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/unbalanced
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/parser-repair
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/duplicate-id
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/svg
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/event
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/remote-resource
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/style
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/javascript
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/duplicate-attribute
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/data-resource
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/encoded-traversal
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/wrapper
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/source-url
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/missing-member
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/unexpected-member
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/outside-base
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/wrong-base
+=== RUN   TestNormalizationRejectsUnsupportedAndAmbiguousInput/ambiguous-source
+--- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/nested-member (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/broken-fragment (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/broken-idref (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/script (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/srcset (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/unbalanced (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/parser-repair (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/duplicate-id (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/svg (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/event (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/remote-resource (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/style (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/javascript (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/duplicate-attribute (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/data-resource (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/encoded-traversal (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/wrapper (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/source-url (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/missing-member (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/unexpected-member (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/outside-base (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/wrong-base (0.00s)
+    --- PASS: TestNormalizationRejectsUnsupportedAndAmbiguousInput/ambiguous-source (0.00s)
+=== RUN   TestValidateCaptureAndSelection
+--- PASS: TestValidateCaptureAndSelection (0.00s)
+=== RUN   TestRejectInvalidAssembly
+=== RUN   TestRejectInvalidAssembly/missing-manifest
+=== RUN   TestRejectInvalidAssembly/duplicate-key
+=== RUN   TestRejectInvalidAssembly/unknown-key
+=== RUN   TestRejectInvalidAssembly/wrong-request
+=== RUN   TestRejectInvalidAssembly/extra-member
+=== RUN   TestRejectInvalidAssembly/wrong-order
+=== RUN   TestRejectInvalidAssembly/root-member
+=== RUN   TestRejectInvalidAssembly/outside-catalog
+=== RUN   TestRejectInvalidAssembly/duplicate-catalog
+=== RUN   TestRejectInvalidAssembly/missing-style
+=== RUN   TestRejectInvalidAssembly/changed-style
+=== RUN   TestRejectInvalidAssembly/missing-html
+=== RUN   TestRejectInvalidAssembly/missing-marker
+=== RUN   TestRejectInvalidAssembly/duplicate-marker
+=== RUN   TestRejectInvalidAssembly/wrong-number
+=== RUN   TestRejectInvalidAssembly/wrong-toc
+=== RUN   TestRejectInvalidAssembly/extra-body
+=== RUN   TestRejectInvalidAssembly/extra-main
+=== RUN   TestRejectInvalidAssembly/nested-member
+=== RUN   TestRejectInvalidAssembly/wrong-wrapper
+=== RUN   TestRejectInvalidAssembly/broken-fragment
+=== RUN   TestRejectInvalidAssembly/duplicate-id
+=== RUN   TestRejectInvalidAssembly/script
+=== RUN   TestRejectInvalidAssembly/inline-style
+=== RUN   TestRejectInvalidAssembly/srcset
+=== RUN   TestRejectInvalidAssembly/missing-image
+--- PASS: TestRejectInvalidAssembly (0.00s)
+    --- PASS: TestRejectInvalidAssembly/missing-manifest (0.00s)
+    --- PASS: TestRejectInvalidAssembly/duplicate-key (0.00s)
+    --- PASS: TestRejectInvalidAssembly/unknown-key (0.00s)
+    --- PASS: TestRejectInvalidAssembly/wrong-request (0.00s)
+    --- PASS: TestRejectInvalidAssembly/extra-member (0.00s)
+    --- PASS: TestRejectInvalidAssembly/wrong-order (0.00s)
+    --- PASS: TestRejectInvalidAssembly/root-member (0.00s)
+    --- PASS: TestRejectInvalidAssembly/outside-catalog (0.00s)
+    --- PASS: TestRejectInvalidAssembly/duplicate-catalog (0.00s)
+    --- PASS: TestRejectInvalidAssembly/missing-style (0.00s)
+    --- PASS: TestRejectInvalidAssembly/changed-style (0.00s)
+    --- PASS: TestRejectInvalidAssembly/missing-html (0.00s)
+    --- PASS: TestRejectInvalidAssembly/missing-marker (0.00s)
+    --- PASS: TestRejectInvalidAssembly/duplicate-marker (0.00s)
+    --- PASS: TestRejectInvalidAssembly/wrong-number (0.00s)
+    --- PASS: TestRejectInvalidAssembly/wrong-toc (0.00s)
+    --- PASS: TestRejectInvalidAssembly/extra-body (0.00s)
+    --- PASS: TestRejectInvalidAssembly/extra-main (0.00s)
+    --- PASS: TestRejectInvalidAssembly/nested-member (0.00s)
+    --- PASS: TestRejectInvalidAssembly/wrong-wrapper (0.00s)
+    --- PASS: TestRejectInvalidAssembly/broken-fragment (0.00s)
+    --- PASS: TestRejectInvalidAssembly/duplicate-id (0.00s)
+    --- PASS: TestRejectInvalidAssembly/script (0.00s)
+    --- PASS: TestRejectInvalidAssembly/inline-style (0.00s)
+    --- PASS: TestRejectInvalidAssembly/srcset (0.00s)
+    --- PASS: TestRejectInvalidAssembly/missing-image (0.00s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/assembly	0.674s
+=== RUN   TestConfigurationWorkflowAndRedaction
+--- PASS: TestConfigurationWorkflowAndRedaction (0.09s)
+=== RUN   TestPipelineSettingsRedactedByExistingShow
+--- PASS: TestPipelineSettingsRedactedByExistingShow (0.03s)
+=== RUN   TestSettingsPathAndSourceOnlyAreExplicit
+--- PASS: TestSettingsPathAndSourceOnlyAreExplicit (0.02s)
+=== RUN   TestCLIProcessStatusAndBadArguments
+--- PASS: TestCLIProcessStatusAndBadArguments (0.02s)
+=== RUN   TestRealCLIMilestone
+    integration_test.go:425: P6 acceptance report: $P13_WORK/p6-report.json; chapter plan plan-63df0a4e3ed424ed2261561faa548c62740594fad120664f724dd7ee54fb7a2a; generation generation-3664a4f91798faefe803adeefd4a90c3
+--- PASS: TestRealCLIMilestone (54.67s)
+=== RUN   TestRealPDFCLIMilestone
+    pipeline_integration_test.go:371: CLI base/derived/rebuild PDFs; 145 ordinary website files unchanged; pinned reuse and all failure controls passed
+--- PASS: TestRealPDFCLIMilestone (91.26s)
+=== RUN   TestPipelineCLIConfiguration
+--- PASS: TestPipelineCLIConfiguration (0.07s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/cli	146.917s
+=== RUN   TestRevisionDomainsAndNoSelfHash
+--- PASS: TestRevisionDomainsAndNoSelfHash (0.00s)
+=== RUN   TestAnchorEncoding
+--- PASS: TestAnchorEncoding (0.00s)
+=== RUN   TestManifestSchemaIncludesSourceURL
+=== RUN   TestManifestSchemaIncludesSourceURL/unknown
+=== RUN   TestManifestSchemaIncludesSourceURL/duplicate
+=== RUN   TestManifestSchemaIncludesSourceURL/trailing
+=== RUN   TestManifestSchemaIncludesSourceURL/null
+=== RUN   TestManifestSchemaIncludesSourceURL/missing_false
+=== RUN   TestManifestSchemaIncludesSourceURL/wrong_case
+--- PASS: TestManifestSchemaIncludesSourceURL (0.00s)
+    --- PASS: TestManifestSchemaIncludesSourceURL/unknown (0.00s)
+    --- PASS: TestManifestSchemaIncludesSourceURL/duplicate (0.00s)
+    --- PASS: TestManifestSchemaIncludesSourceURL/trailing (0.00s)
+    --- PASS: TestManifestSchemaIncludesSourceURL/null (0.00s)
+    --- PASS: TestManifestSchemaIncludesSourceURL/missing_false (0.00s)
+    --- PASS: TestManifestSchemaIncludesSourceURL/wrong_case (0.00s)
+=== RUN   TestByteDigestAndLegacyIdentities
+--- PASS: TestByteDigestAndLegacyIdentities (0.00s)
+=== RUN   TestPreparedProjectExactConsumerContract
+--- PASS: TestPreparedProjectExactConsumerContract (0.00s)
+=== RUN   TestStrictScalarWireTypes
+--- PASS: TestStrictScalarWireTypes (0.00s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/contract	1.020s
+=== RUN   TestPlanApplyReuseAndReplacement
+--- PASS: TestPlanApplyReuseAndReplacement (0.71s)
+=== RUN   TestFailuresPreserveAcceptance
+=== RUN   TestFailuresPreserveAcceptance/no-match
+=== RUN   TestFailuresPreserveAcceptance/late-error
+=== RUN   TestFailuresPreserveAcceptance/preparation-failed
+=== RUN   TestFailuresPreserveAcceptance/missing-report
+=== RUN   TestFailuresPreserveAcceptance/unsupported
+=== RUN   TestFailuresPreserveAcceptance/low
+=== RUN   TestFailuresPreserveAcceptance/truncated
+=== RUN   TestFailuresPreserveAcceptance/timeout
+=== RUN   TestFailuresPreserveAcceptance/missing-font
+=== RUN   TestFailuresPreserveAcceptance/symlink
+=== RUN   TestFailuresPreserveAcceptance/input-change
+=== RUN   TestFailuresPreserveAcceptance/unexpected-preparation
+--- PASS: TestFailuresPreserveAcceptance (5.05s)
+    --- PASS: TestFailuresPreserveAcceptance/no-match (0.32s)
+    --- PASS: TestFailuresPreserveAcceptance/late-error (0.35s)
+    --- PASS: TestFailuresPreserveAcceptance/preparation-failed (0.44s)
+    --- PASS: TestFailuresPreserveAcceptance/missing-report (0.50s)
+    --- PASS: TestFailuresPreserveAcceptance/unsupported (0.47s)
+    --- PASS: TestFailuresPreserveAcceptance/low (0.45s)
+    --- PASS: TestFailuresPreserveAcceptance/truncated (0.44s)
+    --- PASS: TestFailuresPreserveAcceptance/timeout (0.47s)
+    --- PASS: TestFailuresPreserveAcceptance/missing-font (0.38s)
+    --- PASS: TestFailuresPreserveAcceptance/symlink (0.53s)
+    --- PASS: TestFailuresPreserveAcceptance/input-change (0.37s)
+    --- PASS: TestFailuresPreserveAcceptance/unexpected-preparation (0.33s)
+=== RUN   TestModerateAndExplicitPaths
+--- PASS: TestModerateAndExplicitPaths (0.51s)
+=== RUN   TestStalePlansRequirementsAndTampering
+--- PASS: TestStalePlansRequirementsAndTampering (0.69s)
+=== RUN   TestCancellationTargetAndRefreshIsolation
+--- PASS: TestCancellationTargetAndRefreshIsolation (0.41s)
+=== RUN   TestRealMacOSCatalogRefresh
+    integration_test.go:61: macOS provider refreshed and inspected 2683 records into disposable adapter storage; no fonts activated
+--- PASS: TestRealMacOSCatalogRefresh (19.60s)
+=== RUN   TestExternalReportBoundary
+--- PASS: TestExternalReportBoundary (0.00s)
+=== RUN   TestRequirementsAndMappingBoundaries
+--- PASS: TestRequirementsAndMappingBoundaries (0.00s)
+=== RUN   TestFontProfileRejectsInvalidStructure
+=== RUN   TestFontProfileRejectsInvalidStructure/duplicate
+=== RUN   TestFontProfileRejectsInvalidStructure/overlap
+=== RUN   TestFontProfileRejectsInvalidStructure/bounds
+=== RUN   TestFontProfileRejectsInvalidStructure/directory
+=== RUN   TestFontProfileRejectsInvalidStructure/collection
+=== RUN   TestFontProfileRejectsInvalidStructure/cff
+=== RUN   TestFontProfileRejectsInvalidStructure/variable
+=== RUN   TestFontProfileRejectsInvalidStructure/bitmap
+--- PASS: TestFontProfileRejectsInvalidStructure (0.00s)
+    --- PASS: TestFontProfileRejectsInvalidStructure/duplicate (0.00s)
+    --- PASS: TestFontProfileRejectsInvalidStructure/overlap (0.00s)
+    --- PASS: TestFontProfileRejectsInvalidStructure/bounds (0.00s)
+    --- PASS: TestFontProfileRejectsInvalidStructure/directory (0.00s)
+    --- PASS: TestFontProfileRejectsInvalidStructure/collection (0.00s)
+    --- PASS: TestFontProfileRejectsInvalidStructure/cff (0.00s)
+    --- PASS: TestFontProfileRejectsInvalidStructure/variable (0.00s)
+    --- PASS: TestFontProfileRejectsInvalidStructure/bitmap (0.00s)
+=== RUN   TestApplyRechecksCancellationAndGuardAtCommit
+--- PASS: TestApplyRechecksCancellationAndGuardAtCommit (0.40s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/fontset	28.667s
+=== RUN   TestQualifiedProbeDecoders
+--- PASS: TestQualifiedProbeDecoders (0.00s)
+=== RUN   TestRejectUnsupportedProbeShapes
+--- PASS: TestRejectUnsupportedProbeShapes (0.00s)
+=== RUN   TestInspectionQualifiedViewAndPrivateEvidence
+--- PASS: TestInspectionQualifiedViewAndPrivateEvidence (0.09s)
+=== RUN   TestInspectionReleaseBanners
+=== RUN   TestInspectionReleaseBanners/homebrew
+=== RUN   TestInspectionReleaseBanners/official
+=== RUN   TestInspectionReleaseBanners/newer-release
+=== RUN   TestInspectionReleaseBanners/prerelease
+=== RUN   TestInspectionReleaseBanners/commit-prerelease
+--- PASS: TestInspectionReleaseBanners (0.15s)
+    --- PASS: TestInspectionReleaseBanners/homebrew (0.02s)
+    --- PASS: TestInspectionReleaseBanners/official (0.05s)
+    --- PASS: TestInspectionReleaseBanners/newer-release (0.02s)
+    --- PASS: TestInspectionReleaseBanners/prerelease (0.02s)
+    --- PASS: TestInspectionReleaseBanners/commit-prerelease (0.03s)
+=== RUN   TestSourceOnlyAndMissingDependencies
+=== RUN   TestSourceOnlyAndMissingDependencies/false
+=== RUN   TestSourceOnlyAndMissingDependencies/true
+--- PASS: TestSourceOnlyAndMissingDependencies (0.03s)
+    --- PASS: TestSourceOnlyAndMissingDependencies/false (0.01s)
+    --- PASS: TestSourceOnlyAndMissingDependencies/true (0.02s)
+=== RUN   TestInspectionRefusesUnqualifiedInputs
+=== RUN   TestInspectionRefusesUnqualifiedInputs/removed-mount-field
+=== RUN   TestInspectionRefusesUnqualifiedInputs/semantic-flag
+=== RUN   TestInspectionRefusesUnqualifiedInputs/config-directory
+=== RUN   TestInspectionRefusesUnqualifiedInputs/toml
+=== RUN   TestInspectionRefusesUnqualifiedInputs/environment-override
+=== RUN   TestInspectionRefusesUnqualifiedInputs/missing-module
+--- PASS: TestInspectionRefusesUnqualifiedInputs (0.16s)
+    --- PASS: TestInspectionRefusesUnqualifiedInputs/removed-mount-field (0.02s)
+    --- PASS: TestInspectionRefusesUnqualifiedInputs/semantic-flag (0.03s)
+    --- PASS: TestInspectionRefusesUnqualifiedInputs/config-directory (0.02s)
+    --- PASS: TestInspectionRefusesUnqualifiedInputs/toml (0.02s)
+    --- PASS: TestInspectionRefusesUnqualifiedInputs/environment-override (0.04s)
+    --- PASS: TestInspectionRefusesUnqualifiedInputs/missing-module (0.02s)
+=== RUN   TestInspectionFailuresAndDrift
+=== RUN   TestInspectionFailuresAndDrift/config-failure
+=== RUN   TestInspectionFailuresAndDrift/mount-shape
+=== RUN   TestInspectionFailuresAndDrift/unknown-version
+=== RUN   TestInspectionFailuresAndDrift/changed-during-probes
+=== RUN   TestInspectionFailuresAndDrift/unknown-module
+--- PASS: TestInspectionFailuresAndDrift (0.14s)
+    --- PASS: TestInspectionFailuresAndDrift/config-failure (0.02s)
+    --- PASS: TestInspectionFailuresAndDrift/mount-shape (0.03s)
+    --- PASS: TestInspectionFailuresAndDrift/unknown-version (0.01s)
+    --- PASS: TestInspectionFailuresAndDrift/changed-during-probes (0.03s)
+    --- PASS: TestInspectionFailuresAndDrift/unknown-module (0.04s)
+=== RUN   TestFreshnessBindsContextAndAbsentInputs
+=== RUN   TestFreshnessBindsContextAndAbsentInputs/env
+=== RUN   TestFreshnessBindsContextAndAbsentInputs/replacement
+=== RUN   TestFreshnessBindsContextAndAbsentInputs/config
+=== RUN   TestFreshnessBindsContextAndAbsentInputs/module
+=== RUN   TestFreshnessBindsContextAndAbsentInputs/late-config
+=== RUN   TestFreshnessBindsContextAndAbsentInputs/mount-presence
+=== RUN   TestFreshnessBindsContextAndAbsentInputs/executable
+--- PASS: TestFreshnessBindsContextAndAbsentInputs (0.44s)
+    --- PASS: TestFreshnessBindsContextAndAbsentInputs/env (0.06s)
+    --- PASS: TestFreshnessBindsContextAndAbsentInputs/replacement (0.09s)
+    --- PASS: TestFreshnessBindsContextAndAbsentInputs/config (0.06s)
+    --- PASS: TestFreshnessBindsContextAndAbsentInputs/module (0.06s)
+    --- PASS: TestFreshnessBindsContextAndAbsentInputs/late-config (0.07s)
+    --- PASS: TestFreshnessBindsContextAndAbsentInputs/mount-presence (0.06s)
+    --- PASS: TestFreshnessBindsContextAndAbsentInputs/executable (0.04s)
+=== RUN   TestCacheSymlinkRefused
+--- PASS: TestCacheSymlinkRefused (0.10s)
+=== RUN   TestStreamingFileHash
+--- PASS: TestStreamingFileHash (0.00s)
+=== RUN   TestProjectMountOptionsJoinAndDisagreement
+--- PASS: TestProjectMountOptionsJoinAndDisagreement (0.12s)
+=== RUN   TestSourceProvenancePreservesParameterCase
+--- PASS: TestSourceProvenancePreservesParameterCase (0.12s)
+=== RUN   TestExternalInputWorkspaceOverlap
+--- PASS: TestExternalInputWorkspaceOverlap (0.02s)
+=== RUN   TestRealHugoInspection
+    integration_test.go:94: {"Version":"hugo v0.170.1","Coverage":{"source_inventory":true,"effective_resolution":true,"can_plan_overlay":true,"input_consistency":"observed-stable","limitations":["Configuration observation, not an atomic content snapshot.","Page membership, template lookup, HTML and resources await assembly."]},"Languages":["en"],"HomeOutputs":["html","rss","markdown","llms"],"DeclaredModule":"github.com/pgsty/oink","DeclaredVersion":"v1.7.0","ProjectMounts":7,"ImportedMounts":5,"ProbeStatuses":["version:succeeded","config-help:succeeded","mounts-help:succeeded","config:en:succeeded","mounts:succeeded"]}
+--- PASS: TestRealHugoInspection (2.85s)
+=== RUN   TestMissingExplicitMountProjection
+--- PASS: TestMissingExplicitMountProjection (0.00s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/hugo	6.354s
+=== RUN   TestLocalPackage
+=== RUN   TestLocalPackage/modified
+=== RUN   TestLocalPackage/extra
+=== RUN   TestLocalPackage/symlink
+=== RUN   TestLocalPackage/descriptor
+--- PASS: TestLocalPackage (0.06s)
+    --- PASS: TestLocalPackage/modified (0.01s)
+    --- PASS: TestLocalPackage/extra (0.02s)
+    --- PASS: TestLocalPackage/symlink (0.02s)
+    --- PASS: TestLocalPackage/descriptor (0.00s)
+=== RUN   TestRealOINKAssembly
+=== RUN   TestRealOINKAssembly/chapter-2
+    assembly_test.go:375: members=1 toc_links=1 ordinary_files_unchanged=145 raw=file-b4dd6d8e2bd1bee8755bb8cdb30ad48f53241e0cf3d8c5857cb34712baea4ff8 normalized=file-3097b07a5eab486135e3b9ff90d9c7632314d3030a687c5ea0b9b177072fc5ad
+=== RUN   TestRealOINKAssembly/all
+    assembly_test.go:375: members=5 toc_links=5 ordinary_files_unchanged=145 raw=file-666a49d326092fe69cb81635706c9a447efa270371f981e9861d87181bed48e8 normalized=file-4820224c192b024c91b63dd6faaad7d7a939474801c9004af84b3afb422afc31
+=== RUN   TestRealOINKAssembly/two
+    assembly_test.go:375: members=2 toc_links=2 ordinary_files_unchanged=145 raw=file-db98637deea8177c52d05a6fc803ce57112143ede8c0194086c8f42bd11e565c normalized=file-f07e0ae75a4004ed2601f2138ce8deda098c90056b38aa2688a8ab48549b811e
+=== RUN   TestRealOINKAssembly/without-toc
+    assembly_test.go:375: members=1 toc_links=0 ordinary_files_unchanged=145 raw=file-995eec117e904a6280b6d86638bc4da0dd63dedfaafb244e1d69d5156335b144 normalized=file-8416c698601d4541bcd225a59004c0c9526488c2720e44999c7bdd251c48fdf9
+=== NAME  TestRealOINKAssembly
+    assembly_test.go:222: -book-absent: failed
+        Start building sites … 
+        hugo v0.170.1-c8b03de9564cf846a3986e879727d638bb96ab33+withdeploy darwin/arm64 BuildDate=2026-11-17T16:38:13Z VendorInfo=gohugoio
+        
+        Total in 788 ms
+        
+        ERROR TYSE selection: ineligible member /book/absent
+        ERROR TYSE selection: no rendered members
+        ERROR error building site: logged 2 error(s)
+    assembly_test.go:222: -book: failed
+        Start building sites … 
+        hugo v0.170.1-c8b03de9564cf846a3986e879727d638bb96ab33+withdeploy darwin/arm64 BuildDate=2026-11-17T16:38:13Z VendorInfo=gohugoio
+        
+        Total in 830 ms
+        
+        ERROR TYSE selection: ineligible member /book
+        ERROR TYSE selection: no rendered members
+        ERROR error building site: logged 2 error(s)
+    assembly_test.go:222: -docs: failed
+        Start building sites … 
+        hugo v0.170.1-c8b03de9564cf846a3986e879727d638bb96ab33+withdeploy darwin/arm64 BuildDate=2026-11-17T16:38:13Z VendorInfo=gohugoio
+        
+        Total in 868 ms
+        
+        ERROR TYSE selection: ineligible member /docs
+        ERROR TYSE selection: no rendered members
+        ERROR error building site: logged 2 error(s)
+    assembly_test.go:222: duplicate: failed
+        Start building sites … 
+        hugo v0.170.1-c8b03de9564cf846a3986e879727d638bb96ab33+withdeploy darwin/arm64 BuildDate=2026-11-17T16:38:13Z VendorInfo=gohugoio
+        
+        Total in 736 ms
+        
+        ERROR TYSE request: duplicate selection /book/02-structure
+        ERROR error building site: logged 1 error(s)
+    assembly_test.go:222: missing-bool: failed
+        Start building sites … 
+        hugo v0.170.1-c8b03de9564cf846a3986e879727d638bb96ab33+withdeploy darwin/arm64 BuildDate=2026-11-17T16:38:13Z VendorInfo=gohugoio
+        
+        Total in 817 ms
+        
+        ERROR TYSE request: missing toc
+        ERROR TYSE request: toc must be boolean
+        ERROR error building site: logged 2 error(s)
+    assembly_test.go:222: string-bool: failed
+        Start building sites … 
+        hugo v0.170.1-c8b03de9564cf846a3986e879727d638bb96ab33+withdeploy darwin/arm64 BuildDate=2026-11-17T16:38:13Z VendorInfo=gohugoio
+        
+        Total in 728 ms
+        
+        ERROR TYSE request: include_root_content must be boolean
+        ERROR error building site: logged 1 error(s)
+    assembly_test.go:222: string-schema: failed
+        Start building sites … 
+        hugo v0.170.1-c8b03de9564cf846a3986e879727d638bb96ab33+withdeploy darwin/arm64 BuildDate=2026-11-17T16:38:13Z VendorInfo=gohugoio
+        
+        Total in 773 ms
+        
+        ERROR TYSE request: schema must be numeric
+        ERROR error building site: logged 1 error(s)
+    assembly_test.go:222: bad-revision: failed
+        Start building sites … 
+        hugo v0.170.1-c8b03de9564cf846a3986e879727d638bb96ab33+withdeploy darwin/arm64 BuildDate=2026-11-17T16:38:13Z VendorInfo=gohugoio
+        
+        Total in 833 ms
+        
+        ERROR TYSE request: invalid revision
+        ERROR error building site: logged 1 error(s)
+    assembly_test.go:222: unknown-field: failed
+        Start building sites … 
+        hugo v0.170.1-c8b03de9564cf846a3986e879727d638bb96ab33+withdeploy darwin/arm64 BuildDate=2026-11-17T16:38:13Z VendorInfo=gohugoio
+        
+        Total in 783 ms
+        
+        ERROR TYSE request: unknown field unknown
+        ERROR error building site: logged 1 error(s)
+    assembly_test.go:222: no_print: failed
+        Start building sites … 
+        hugo v0.170.1-c8b03de9564cf846a3986e879727d638bb96ab33+withdeploy darwin/arm64 BuildDate=2026-11-17T16:38:13Z VendorInfo=gohugoio
+        
+        Total in 767 ms
+        
+        ERROR TYSE selection: ineligible member /book/02-structure
+        ERROR TYSE selection: no rendered members
+        ERROR error building site: logged 2 error(s)
+    assembly_test.go:222: draft: failed
+        Start building sites … 
+        hugo v0.170.1-c8b03de9564cf846a3986e879727d638bb96ab33+withdeploy darwin/arm64 BuildDate=2026-11-17T16:38:13Z VendorInfo=gohugoio
+        
+        Total in 1475 ms
+        
+        ERROR TYSE selection: ineligible member /book/02-structure
+        ERROR TYSE selection: no rendered members
+        ERROR error building site: logged 2 error(s)
+    assembly_test.go:424: package=file-3d23274bce33c4b7cb843d3d76b68abd81b921199afe6c5ffcb91075489cf354 upstream=file-062ff05f8d9acb40f3972f493103639840ec97596a88e0e77f2db90809b8d95d baseline_files=145
+--- PASS: TestRealOINKAssembly (17.30s)
+    --- PASS: TestRealOINKAssembly/chapter-2 (1.12s)
+    --- PASS: TestRealOINKAssembly/all (1.30s)
+    --- PASS: TestRealOINKAssembly/two (1.02s)
+    --- PASS: TestRealOINKAssembly/without-toc (0.81s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/integration	19.231s
+=== RUN   TestRealDigestHandoff
+    handoff_test.go:113: Independent SHA-256, adapter inventory, fontfind filename and TySE v1 consumer agree: fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8
+--- PASS: TestRealDigestHandoff (0.24s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/pipeline	1.840s
+=== RUN   TestQualifiedFormatDefaults
+--- PASS: TestQualifiedFormatDefaults (0.00s)
+=== RUN   TestProjectCollisionInventory
+--- PASS: TestProjectCollisionInventory (0.01s)
+=== RUN   TestRoutingScope
+--- PASS: TestRoutingScope (0.00s)
+=== RUN   TestSettingsLockSerializesSavedEdits
+--- PASS: TestSettingsLockSerializesSavedEdits (0.01s)
+=== RUN   TestRealPlanApplyLifecycle
+    integration_test.go:255: chapter=plan-014491a2182798db736c8bef72eeb49d956c376b993b0ed93dfdec73c200c877 all=plan-2b8e67416458d943541bf6a42aa0b5e203701662affcb524025e9c4382f76081 outputs=[html rss markdown llms tyse tysemanifest]
+--- PASS: TestRealPlanApplyLifecycle (18.81s)
+=== RUN   TestRealPreservedCustomMountsAndBaseAdditions
+--- PASS: TestRealPreservedCustomMountsAndBaseAdditions (5.12s)
+=== RUN   TestRealPlanConflicts
+=== RUN   TestRealPlanConflicts/format
+=== RUN   TestRealPlanConflicts/namespace
+=== RUN   TestRealPlanConflicts/template
+=== RUN   TestRealPlanConflicts/static
+=== RUN   TestRealPlanConflicts/format-route
+=== RUN   TestRealPlanConflicts/environment
+=== RUN   TestRealPlanConflicts/config-scope
+=== RUN   TestRealPlanConflicts/unknown-managed
+--- PASS: TestRealPlanConflicts (6.67s)
+    --- PASS: TestRealPlanConflicts/format (1.22s)
+    --- PASS: TestRealPlanConflicts/namespace (0.99s)
+    --- PASS: TestRealPlanConflicts/template (0.99s)
+    --- PASS: TestRealPlanConflicts/static (0.95s)
+    --- PASS: TestRealPlanConflicts/format-route (0.85s)
+    --- PASS: TestRealPlanConflicts/environment (0.93s)
+    --- PASS: TestRealPlanConflicts/config-scope (0.40s)
+    --- PASS: TestRealPlanConflicts/unknown-managed (0.33s)
+=== RUN   TestRealStalePlansPreserveActiveReference
+=== RUN   TestRealStalePlansPreserveActiveReference/package
+=== RUN   TestRealStalePlansPreserveActiveReference/project-layout
+=== RUN   TestRealStalePlansPreserveActiveReference/upstream
+=== RUN   TestRealStalePlansPreserveActiveReference/overlay
+=== RUN   TestRealStalePlansPreserveActiveReference/base
+=== RUN   TestRealStalePlansPreserveActiveReference/environment
+=== RUN   TestRealStalePlansPreserveActiveReference/competing-plan
+--- PASS: TestRealStalePlansPreserveActiveReference (38.89s)
+    --- PASS: TestRealStalePlansPreserveActiveReference/package (4.92s)
+    --- PASS: TestRealStalePlansPreserveActiveReference/project-layout (5.02s)
+    --- PASS: TestRealStalePlansPreserveActiveReference/upstream (6.13s)
+    --- PASS: TestRealStalePlansPreserveActiveReference/overlay (4.90s)
+    --- PASS: TestRealStalePlansPreserveActiveReference/base (5.28s)
+    --- PASS: TestRealStalePlansPreserveActiveReference/environment (5.34s)
+    --- PASS: TestRealStalePlansPreserveActiveReference/competing-plan (7.30s)
+=== RUN   TestExistingWorkspaceDoesNotInitialize
+--- PASS: TestExistingWorkspaceDoesNotInitialize (0.00s)
+=== RUN   TestRealCandidateFailureCanBeRetried
+--- PASS: TestRealCandidateFailureCanBeRetried (4.14s)
+=== RUN   TestRealCandidateMismatchPreservesActive
+=== RUN   TestRealCandidateMismatchPreservesActive/HUGO_PARAMS_TYSE_REQUEST_PROOF_ID
+=== RUN   TestRealCandidateMismatchPreservesActive/HUGO_PARAMS_AUTHOR
+--- PASS: TestRealCandidateMismatchPreservesActive (8.71s)
+    --- PASS: TestRealCandidateMismatchPreservesActive/HUGO_PARAMS_TYSE_REQUEST_PROOF_ID (4.56s)
+    --- PASS: TestRealCandidateMismatchPreservesActive/HUGO_PARAMS_AUTHOR (4.16s)
+=== RUN   TestRealCommitRechecksInputsAfterCandidateProbes
+--- PASS: TestRealCommitRechecksInputsAfterCandidateProbes (5.32s)
+=== RUN   TestRealCancelledApplyPreservesState
+--- PASS: TestRealCancelledApplyPreservesState (3.56s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/plan	93.211s
+=== RUN   TestPortableProductionAndSourceIndependence
+--- PASS: TestPortableProductionAndSourceIndependence (0.96s)
+=== RUN   TestPortableMutationRejection
+=== RUN   TestPortableMutationRejection/pre-text
+=== RUN   TestPortableMutationRejection/manifest
+=== RUN   TestPortableMutationRejection/missing-unused
+=== RUN   TestPortableMutationRejection/extra-closure
+=== RUN   TestPortableMutationRejection/late-collection-failure
+=== RUN   TestPortableMutationRejection/collection-identity
+=== RUN   TestPortableMutationRejection/html-number
+=== RUN   TestPortableMutationRejection/mapping-escape
+=== RUN   TestPortableMutationRejection/missing-resource
+=== RUN   TestPortableMutationRejection/self-inventory
+=== RUN   TestPortableMutationRejection/style-order
+=== RUN   TestPortableMutationRejection/escape
+--- PASS: TestPortableMutationRejection (0.57s)
+    --- PASS: TestPortableMutationRejection/pre-text (0.00s)
+    --- PASS: TestPortableMutationRejection/manifest (0.00s)
+    --- PASS: TestPortableMutationRejection/missing-unused (0.00s)
+    --- PASS: TestPortableMutationRejection/extra-closure (0.00s)
+    --- PASS: TestPortableMutationRejection/late-collection-failure (0.00s)
+    --- PASS: TestPortableMutationRejection/collection-identity (0.00s)
+    --- PASS: TestPortableMutationRejection/html-number (0.00s)
+    --- PASS: TestPortableMutationRejection/mapping-escape (0.00s)
+    --- PASS: TestPortableMutationRejection/missing-resource (0.00s)
+    --- PASS: TestPortableMutationRejection/self-inventory (0.00s)
+    --- PASS: TestPortableMutationRejection/style-order (0.00s)
+    --- PASS: TestPortableMutationRejection/escape (0.00s)
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention/p_{white-space:pre-wrap}
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention/.never_{border-collapse:collapse}
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention/p_{background:url(pic.png)}
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention/p_{font-size:0}
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention/p_{margin:1vh}
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention/p_{hyphens:auto}
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention/pre_code_{white-space:normal}
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention/p:nth-child(2)_{color:red}
+=== RUN   TestRejectUnsupportedPresentationBeforeRetention/.tyse-toc_{list-style:disc}
+--- PASS: TestRejectUnsupportedPresentationBeforeRetention (2.04s)
+    --- PASS: TestRejectUnsupportedPresentationBeforeRetention/p_{white-space:pre-wrap} (0.20s)
+    --- PASS: TestRejectUnsupportedPresentationBeforeRetention/.never_{border-collapse:collapse} (0.17s)
+    --- PASS: TestRejectUnsupportedPresentationBeforeRetention/p_{background:url(pic.png)} (0.00s)
+    --- PASS: TestRejectUnsupportedPresentationBeforeRetention/p_{font-size:0} (0.19s)
+    --- PASS: TestRejectUnsupportedPresentationBeforeRetention/p_{margin:1vh} (0.17s)
+    --- PASS: TestRejectUnsupportedPresentationBeforeRetention/p_{hyphens:auto} (0.16s)
+    --- PASS: TestRejectUnsupportedPresentationBeforeRetention/pre_code_{white-space:normal} (0.18s)
+    --- PASS: TestRejectUnsupportedPresentationBeforeRetention/p:nth-child(2)_{color:red} (0.16s)
+    --- PASS: TestRejectUnsupportedPresentationBeforeRetention/.tyse-toc_{list-style:disc} (0.21s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/preparation	5.248s
+=== RUN   TestRealDesignRendering
+=== RUN   TestRealDesignRendering/base-chapter
+    render_test.go:244: 2 pages, 419.528 x 595.276 pt, retained design b5a9e5ef401c1867e7e8086b26e0f47edbe50f7e8f1286731b33d7541acf96a9
+=== RUN   TestRealDesignRendering/derived-chapter
+    render_test.go:244: 2 pages, 419.528 x 595.276 pt, retained design 9fe34747cdfd438bea726a11dd58652cadc6ed4cfb17b9cefb5eb89da4c33e1c
+=== RUN   TestRealDesignRendering/base-control
+    render_test.go:244: 3 pages, 419.528 x 595.276 pt, retained design b5a9e5ef401c1867e7e8086b26e0f47edbe50f7e8f1286731b33d7541acf96a9
+=== RUN   TestRealDesignRendering/derived-control
+    render_test.go:244: 3 pages, 419.528 x 595.276 pt, retained design 9fe34747cdfd438bea726a11dd58652cadc6ed4cfb17b9cefb5eb89da4c33e1c
+=== RUN   TestRealDesignRendering/compact-control
+    render_test.go:244: 1 pages, 419.528 x 595.276 pt, retained design 7ab5f3b12c880c0d24bea9f61a5f05ed6d2a77f432641cc2295afdadefdfe5e7
+=== RUN   TestRealDesignRendering/cascade
+    render_test.go:244: 1 pages, 419.528 x 595.276 pt, retained design 6779b915360d704a94be5d7e6f13939b896c0d85a7dc830d9584370e4468fe27
+=== RUN   TestRealDesignRendering/replacement
+    render_test.go:244: 1 pages, 300.000 x 225.000 pt, retained design 7add91ee7f7d89b8217881c24623f53960a7c1742070a547a54d71cc8a597371
+=== RUN   TestRealDesignRendering/relocated-chapter
+    render_test.go:244: 2 pages, 419.528 x 595.276 pt, retained design b5a9e5ef401c1867e7e8086b26e0f47edbe50f7e8f1286731b33d7541acf96a9
+--- PASS: TestRealDesignRendering (3.91s)
+    --- PASS: TestRealDesignRendering/base-chapter (0.60s)
+    --- PASS: TestRealDesignRendering/derived-chapter (0.53s)
+    --- PASS: TestRealDesignRendering/base-control (0.25s)
+    --- PASS: TestRealDesignRendering/derived-control (0.31s)
+    --- PASS: TestRealDesignRendering/compact-control (0.39s)
+    --- PASS: TestRealDesignRendering/cascade (0.35s)
+    --- PASS: TestRealDesignRendering/replacement (0.31s)
+    --- PASS: TestRealDesignRendering/relocated-chapter (0.64s)
+=== RUN   TestPortableDesignReconstructsPinnedInputs
+=== RUN   TestPortableDesignReconstructsPinnedInputs/asset-pin
+=== RUN   TestPortableDesignReconstructsPinnedInputs/style-order
+=== RUN   TestPortableDesignReconstructsPinnedInputs/requirements
+=== RUN   TestPortableDesignReconstructsPinnedInputs/extra-file
+--- PASS: TestPortableDesignReconstructsPinnedInputs (0.03s)
+    --- PASS: TestPortableDesignReconstructsPinnedInputs/asset-pin (0.00s)
+    --- PASS: TestPortableDesignReconstructsPinnedInputs/style-order (0.00s)
+    --- PASS: TestPortableDesignReconstructsPinnedInputs/requirements (0.00s)
+    --- PASS: TestPortableDesignReconstructsPinnedInputs/extra-file (0.00s)
+=== RUN   TestBaseDerivedDeterministicAndPortable
+--- PASS: TestBaseDerivedDeterministicAndPortable (0.02s)
+=== RUN   TestPinnedInputsAndDeliberateUpdates
+--- PASS: TestPinnedInputsAndDeliberateUpdates (0.02s)
+=== RUN   TestInvalidDefinitionsAndReferences
+=== RUN   TestInvalidDefinitionsAndReferences/revision
+=== RUN   TestInvalidDefinitionsAndReferences/name
+=== RUN   TestInvalidDefinitionsAndReferences/schema
+=== RUN   TestInvalidDefinitionsAndReferences/profile
+=== RUN   TestInvalidDefinitionsAndReferences/setting
+=== RUN   TestInvalidDefinitionsAndReferences/margins
+=== RUN   TestInvalidDefinitionsAndReferences/missing
+=== RUN   TestInvalidDefinitionsAndReferences/escape
+=== RUN   TestInvalidDefinitionsAndReferences/cycle
+=== RUN   TestInvalidDefinitionsAndReferences/symlink
+=== RUN   TestInvalidDefinitionsAndReferences/null
+=== RUN   TestInvalidDefinitionsAndReferences/unknown
+=== RUN   TestInvalidDefinitionsAndReferences/duplicate
+--- PASS: TestInvalidDefinitionsAndReferences (0.09s)
+    --- PASS: TestInvalidDefinitionsAndReferences/revision (0.01s)
+    --- PASS: TestInvalidDefinitionsAndReferences/name (0.01s)
+    --- PASS: TestInvalidDefinitionsAndReferences/schema (0.01s)
+    --- PASS: TestInvalidDefinitionsAndReferences/profile (0.01s)
+    --- PASS: TestInvalidDefinitionsAndReferences/setting (0.00s)
+    --- PASS: TestInvalidDefinitionsAndReferences/margins (0.00s)
+    --- PASS: TestInvalidDefinitionsAndReferences/missing (0.01s)
+    --- PASS: TestInvalidDefinitionsAndReferences/escape (0.00s)
+    --- PASS: TestInvalidDefinitionsAndReferences/cycle (0.00s)
+    --- PASS: TestInvalidDefinitionsAndReferences/symlink (0.00s)
+    --- PASS: TestInvalidDefinitionsAndReferences/null (0.00s)
+    --- PASS: TestInvalidDefinitionsAndReferences/unknown (0.00s)
+    --- PASS: TestInvalidDefinitionsAndReferences/duplicate (0.00s)
+=== RUN   TestReplacementCaptureAndFontDependencyIdentity
+--- PASS: TestReplacementCaptureAndFontDependencyIdentity (0.20s)
+=== RUN   TestUnsupportedDependenciesFailClosed
+=== RUN   TestUnsupportedDependenciesFailClosed/@import_"other.css";
+=== RUN   TestUnsupportedDependenciesFailClosed/.tyse-page_{background-image:url(image.png)}
+=== RUN   TestUnsupportedDependenciesFailClosed/@charset_"UTF-8";
+=== RUN   TestUnsupportedDependenciesFailClosed/p_{font:local(body)}
+=== RUN   TestUnsupportedDependenciesFailClosed/p_{color:var(--ink)}
+=== RUN   TestUnsupportedDependenciesFailClosed/default:_{path:_/outside.ttf}
+=== RUN   TestUnsupportedDependenciesFailClosed/default:_{path:_../../outside.ttf}
+=== RUN   TestUnsupportedDependenciesFailClosed/default:_{path:_missing.ttf}
+=== RUN   TestUnsupportedDependenciesFailClosed/default:_&source_{find:_{name:_[Body]}}_fallbacks:_[*source]
+--- PASS: TestUnsupportedDependenciesFailClosed (0.13s)
+    --- PASS: TestUnsupportedDependenciesFailClosed/@import_"other.css"; (0.01s)
+    --- PASS: TestUnsupportedDependenciesFailClosed/.tyse-page_{background-image:url(image.png)} (0.01s)
+    --- PASS: TestUnsupportedDependenciesFailClosed/@charset_"UTF-8"; (0.01s)
+    --- PASS: TestUnsupportedDependenciesFailClosed/p_{font:local(body)} (0.02s)
+    --- PASS: TestUnsupportedDependenciesFailClosed/p_{color:var(--ink)} (0.02s)
+    --- PASS: TestUnsupportedDependenciesFailClosed/default:_{path:_/outside.ttf} (0.01s)
+    --- PASS: TestUnsupportedDependenciesFailClosed/default:_{path:_../../outside.ttf} (0.01s)
+    --- PASS: TestUnsupportedDependenciesFailClosed/default:_{path:_missing.ttf} (0.02s)
+    --- PASS: TestUnsupportedDependenciesFailClosed/default:_&source_{find:_{name:_[Body]}}_fallbacks:_[*source] (0.02s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/printdesign	5.548s
+=== RUN   TestInvocationIdentityAndPrivacy
+--- PASS: TestInvocationIdentityAndPrivacy (0.00s)
+=== RUN   TestLookupUsesExplicitAbsoluteSearchPaths
+--- PASS: TestLookupUsesExplicitAbsoluteSearchPaths (0.00s)
+=== RUN   TestProcessHelper
+--- PASS: TestProcessHelper (0.00s)
+=== RUN   TestRunnerExplicitInvocation
+--- PASS: TestRunnerExplicitInvocation (0.01s)
+=== RUN   TestRunnerFailuresAndBounds
+=== RUN   TestRunnerFailuresAndBounds/fail
+=== RUN   TestRunnerFailuresAndBounds/flood
+=== RUN   TestRunnerFailuresAndBounds/sleep
+--- PASS: TestRunnerFailuresAndBounds (0.34s)
+    --- PASS: TestRunnerFailuresAndBounds/fail (0.01s)
+    --- PASS: TestRunnerFailuresAndBounds/flood (0.01s)
+    --- PASS: TestRunnerFailuresAndBounds/sleep (0.25s)
+=== RUN   TestRunnerStopsDescendantWriters
+=== RUN   TestRunnerStopsDescendantWriters/descendant
+=== RUN   TestRunnerStopsDescendantWriters/descendant-pipes
+--- PASS: TestRunnerStopsDescendantWriters (0.48s)
+    --- PASS: TestRunnerStopsDescendantWriters/descendant (0.15s)
+    --- PASS: TestRunnerStopsDescendantWriters/descendant-pipes (0.33s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/process	1.168s
+=== RUN   TestPipelineExtensionPreservesAssemblyV1
+--- PASS: TestPipelineExtensionPreservesAssemblyV1 (0.01s)
+=== RUN   TestChapter2Resolution
+--- PASS: TestChapter2Resolution (0.00s)
+=== RUN   TestSelectionReplacementAndRootInheritance
+--- PASS: TestSelectionReplacementAndRootInheritance (0.00s)
+=== RUN   TestRelevantRevisionOnly
+--- PASS: TestRelevantRevisionOnly (0.00s)
+=== RUN   TestEnvironmentEditsAndRedaction
+--- PASS: TestEnvironmentEditsAndRedaction (0.00s)
+=== RUN   TestInvalidHandAndTypedEditsLeaveFileIntact
+=== RUN   TestInvalidHandAndTypedEditsLeaveFileIntact/bad_bool
+=== RUN   TestInvalidHandAndTypedEditsLeaveFileIntact/integer_overflow
+=== RUN   TestInvalidHandAndTypedEditsLeaveFileIntact/alias
+=== RUN   TestInvalidHandAndTypedEditsLeaveFileIntact/multi
+=== RUN   TestInvalidHandAndTypedEditsLeaveFileIntact/coercion
+=== RUN   TestInvalidHandAndTypedEditsLeaveFileIntact/schema
+=== RUN   TestInvalidHandAndTypedEditsLeaveFileIntact/duplicate
+=== RUN   TestInvalidHandAndTypedEditsLeaveFileIntact/unknown
+=== RUN   TestInvalidHandAndTypedEditsLeaveFileIntact/null
+--- PASS: TestInvalidHandAndTypedEditsLeaveFileIntact (0.01s)
+    --- PASS: TestInvalidHandAndTypedEditsLeaveFileIntact/bad_bool (0.00s)
+    --- PASS: TestInvalidHandAndTypedEditsLeaveFileIntact/integer_overflow (0.00s)
+    --- PASS: TestInvalidHandAndTypedEditsLeaveFileIntact/alias (0.00s)
+    --- PASS: TestInvalidHandAndTypedEditsLeaveFileIntact/multi (0.00s)
+    --- PASS: TestInvalidHandAndTypedEditsLeaveFileIntact/coercion (0.00s)
+    --- PASS: TestInvalidHandAndTypedEditsLeaveFileIntact/schema (0.00s)
+    --- PASS: TestInvalidHandAndTypedEditsLeaveFileIntact/duplicate (0.00s)
+    --- PASS: TestInvalidHandAndTypedEditsLeaveFileIntact/unknown (0.00s)
+    --- PASS: TestInvalidHandAndTypedEditsLeaveFileIntact/null (0.00s)
+=== RUN   TestSaveConflictsAndComments
+--- PASS: TestSaveConflictsAndComments (0.01s)
+=== RUN   TestConcurrentSettingsSaves
+--- PASS: TestConcurrentSettingsSaves (0.01s)
+=== RUN   TestSiteOnlySetupAndPathRules
+--- PASS: TestSiteOnlySetupAndPathRules (0.01s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/project	0.643s
+?   	github.com/npillmayer/hugo-adapter/internal/render	[no test files]
+=== RUN   TestCaptureNestedResourcesAndCycles
+--- PASS: TestCaptureNestedResourcesAndCycles (0.00s)
+=== RUN   TestUnsupportedDependenciesFail
+=== RUN   TestUnsupportedDependenciesFail/@import_"missing.css";
+=== RUN   TestUnsupportedDependenciesFail/a{background:url(https://other.test/x.png)}
+=== RUN   TestUnsupportedDependenciesFail/a{background:url(../../outside.png)}
+=== RUN   TestUnsupportedDependenciesFail/a{background:url(data:image/png;base64,AAAA)}
+=== RUN   TestUnsupportedDependenciesFail/a{background:url(x.svg)}
+=== RUN   TestUnsupportedDependenciesFail/a{background:image-set("x.png"_1x)}
+=== RUN   TestUnsupportedDependenciesFail/a{background:var(--image)}
+=== RUN   TestUnsupportedDependenciesFail/a{background:u\72l(x.png)}
+=== RUN   TestUnsupportedDependenciesFail/@unknown_"x.css";
+=== RUN   TestUnsupportedDependenciesFail/@import_var(--sheet);
+=== RUN   TestUnsupportedDependenciesFail/@charset_"latin1";
+=== RUN   TestUnsupportedDependenciesFail/a{background:url("x.png?v=1")}
+=== RUN   TestUnsupportedDependenciesFail/a{background:url(x.png#x)}
+=== RUN   TestUnsupportedDependenciesFail/a{background:url(%2e%2e/x.png)}
+=== RUN   TestUnsupportedDependenciesFail/a{background:url("unterminated)}
+=== RUN   TestUnsupportedDependenciesFail//*_unfinished
+--- PASS: TestUnsupportedDependenciesFail (0.00s)
+    --- PASS: TestUnsupportedDependenciesFail/@import_"missing.css"; (0.00s)
+    --- PASS: TestUnsupportedDependenciesFail/a{background:url(https://other.test/x.png)} (0.00s)
+    --- PASS: TestUnsupportedDependenciesFail/a{background:url(../../outside.png)} (0.00s)
+    --- PASS: TestUnsupportedDependenciesFail/a{background:url(data:image/png;base64,AAAA)} (0.00s)
+    --- PASS: TestUnsupportedDependenciesFail/a{background:url(x.svg)} (0.00s)
+    --- PASS: TestUnsupportedDependenciesFail/a{background:image-set("x.png"_1x)} (0.00s)
+    --- PASS: TestUnsupportedDependenciesFail/a{background:var(--image)} (0.00s)
+    --- PASS: TestUnsupportedDependenciesFail/a{background:u\72l(x.png)} (0.00s)
+    --- PASS: TestUnsupportedDependenciesFail/@unknown_"x.css"; (0.00s)
+    --- PASS: TestUnsupportedDependenciesFail/@import_var(--sheet); (0.00s)
+    --- PASS: TestUnsupportedDependenciesFail/@charset_"latin1"; (0.00s)
+    --- PASS: TestUnsupportedDependenciesFail/a{background:url("x.png?v=1")} (0.00s)
+    --- PASS: TestUnsupportedDependenciesFail/a{background:url(x.png#x)} (0.00s)
+    --- PASS: TestUnsupportedDependenciesFail/a{background:url(%2e%2e/x.png)} (0.00s)
+    --- PASS: TestUnsupportedDependenciesFail/a{background:url("unterminated)} (0.00s)
+    --- PASS: TestUnsupportedDependenciesFail//*_unfinished (0.00s)
+=== RUN   TestPublicationMapping
+--- PASS: TestPublicationMapping (0.00s)
+=== RUN   TestDiskReaderRejectsSymlinks
+--- PASS: TestDiskReaderRejectsSymlinks (0.01s)
+=== RUN   TestTruncatedImageIsNotAValidResource
+--- PASS: TestTruncatedImageIsNotAValidResource (0.00s)
+=== RUN   TestStandaloneCSSConcatenationBoundary
+--- PASS: TestStandaloneCSSConcatenationBoundary (0.00s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/resources	0.417s
+?   	github.com/npillmayer/hugo-adapter/internal/testfixture	[no test files]
+=== RUN   TestDownstreamJobsAreOwnedAndUnpublished
+--- PASS: TestDownstreamJobsAreOwnedAndUnpublished (0.03s)
+=== RUN   TestGenerationOutputAndLogsRejectReplacedRoots
+--- PASS: TestGenerationOutputAndLogsRejectReplacedRoots (0.02s)
+=== RUN   TestOwnershipAndPathBoundaries
+--- PASS: TestOwnershipAndPathBoundaries (0.01s)
+=== RUN   TestWorkspaceCanShareSettingsDirectory
+--- PASS: TestWorkspaceCanShareSettingsDirectory (0.04s)
+=== RUN   TestImmutableArtifactsAndReferenceCAS
+--- PASS: TestImmutableArtifactsAndReferenceCAS (0.08s)
+=== RUN   TestUnownedArtifactAndReferenceRefused
+--- PASS: TestUnownedArtifactAndReferenceRefused (0.01s)
+=== RUN   TestAtomicWriteFailureAndSymlinkRefusal
+--- PASS: TestAtomicWriteFailureAndSymlinkRefusal (0.02s)
+=== RUN   TestConcurrentWritersAndLockRelease
+--- PASS: TestConcurrentWritersAndLockRelease (0.02s)
+=== RUN   TestFreshGenerations
+--- PASS: TestFreshGenerations (0.04s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/workspace	0.605s

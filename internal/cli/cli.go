@@ -17,6 +17,7 @@ import (
 
 	"github.com/npillmayer/hugo-adapter/internal/app"
 	"github.com/npillmayer/hugo-adapter/internal/contract"
+	"github.com/npillmayer/hugo-adapter/internal/fontset"
 	"github.com/npillmayer/hugo-adapter/internal/hugo"
 	"github.com/npillmayer/hugo-adapter/internal/plan"
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
@@ -32,6 +33,7 @@ type Result struct {
 	Timeout       string                `json:"timeout,omitempty"`
 	Data          any                   `json:"data,omitempty"`
 	Processes     []hugo.ProcessSummary `json:"hugo_processes"`
+	Tools         []ToolProcess         `json:"tool_processes,omitempty"`
 	Diagnostics   []contract.Diagnostic `json:"diagnostics"`
 	Next          string                `json:"next,omitempty"`
 }
@@ -97,14 +99,29 @@ func run(ctx context.Context, args, env []string, stdout, stderr io.Writer, runn
 			}
 		}
 	}
-	code := classify(ctx, err, inv.result.Processes)
+	code := classify(ctx, err, inv.allProcesses())
 	inv.result.ExitCode = code
 	if err != nil {
 		inv.result.Status = "failed"
+		if inv.result.Command == "build" || inv.result.Command == "prepare" || inv.result.Command == "fonts plan" {
+			if code == 124 {
+				inv.result.Status = "timed_out"
+			}
+			if code == 130 {
+				inv.result.Status = "cancelled"
+			}
+		}
 		message := "Operation failed; inspect the diagnostic codes and retained evidence."
 		var f failure
+		var prerequisite *app.Prerequisite
 		if errors.As(err, &f) {
 			message = f.message
+		} else if errors.As(err, &prerequisite) {
+			message = prerequisite.Message
+			inv.result.Next = prerequisite.Next
+		} else if errors.Is(err, fontset.ErrNotAccepted) || errors.Is(err, fontset.ErrOutdated) {
+			message = "Accepted fonts are missing or out of date for this publication/design."
+			inv.result.Next = "fonts plan, review with fonts plan show ID, then fonts apply ID."
 		} else if errors.Is(err, plan.ErrStale) || errors.Is(err, app.ErrInvalidated) {
 			message = "Settings or inputs no longer match the plan. Run hugo plan and apply its verified ID."
 		} else if errors.Is(err, plan.ErrBlocked) {
@@ -167,7 +184,8 @@ func classify(ctx context.Context, err error, processes []hugo.ProcessSummary) i
 			return 4
 		}
 	}
-	if errors.Is(err, plan.ErrBlocked) || errors.Is(err, plan.ErrStale) || errors.Is(err, hugo.ErrIncomplete) || errors.Is(err, hugo.ErrStale) || errors.Is(err, app.ErrInvalidated) || errors.Is(err, app.ErrPrerequisite) || errors.Is(err, workspace.ErrUnowned) || errors.Is(err, workspace.ErrConflict) || errors.Is(err, workspace.ErrBusy) || errors.Is(err, workspace.ErrCorrupt) || os.IsNotExist(err) {
+	var prerequisite *app.Prerequisite
+	if errors.As(err, &prerequisite) || errors.Is(err, fontset.ErrNotAccepted) || errors.Is(err, fontset.ErrOutdated) || errors.Is(err, app.ErrSuperseded) || errors.Is(err, plan.ErrBlocked) || errors.Is(err, plan.ErrStale) || errors.Is(err, hugo.ErrIncomplete) || errors.Is(err, hugo.ErrStale) || errors.Is(err, app.ErrInvalidated) || errors.Is(err, app.ErrPrerequisite) || errors.Is(err, workspace.ErrUnowned) || errors.Is(err, workspace.ErrConflict) || errors.Is(err, workspace.ErrBusy) || errors.Is(err, workspace.ErrCorrupt) || os.IsNotExist(err) {
 		return 3
 	}
 	var pe *os.PathError
@@ -256,7 +274,7 @@ func (i *invocation) command() *u.Command {
 		_ = i.begin(c, c.FullName(), 0)
 		return invalid("Choose a subcommand; use --help for available commands.")
 	}
-	return &u.Command{Name: "tyse-hugo", Usage: "Configure and assemble Hugo publications for TySE", Version: "0.1.0", DisableSliceFlagSeparator: true,
+	return &u.Command{Name: "tyse-hugo", Usage: "Configure, assemble and typeset Hugo publications", Version: "0.1.0", DisableSliceFlagSeparator: true,
 		Flags: []u.Flag{&u.StringFlag{Name: "adapter-config", Value: "tyse.yaml", Usage: "Adapter settings file (no parent-directory search)"}, &u.StringFlag{Name: "format", Value: "text", Usage: "Result format: text or json"}}, Action: missing,
 		Commands: []*u.Command{
 			{Name: "configure", Usage: "Edit desired settings; does not apply or build", Action: missing, Commands: []*u.Command{
@@ -284,6 +302,7 @@ func (i *invocation) command() *u.Command {
 					stringFlag("chapter-numbers", "Numbering policy (authored)"),
 					stringFlag("root-content", "include or omit"),
 					stringFlag("page-template", "Typesetter page template identifier"),
+					stringFlag("print-design", "Registered named print design"),
 				}, Action: i.publication},
 				{Name: "proof", ArgsUsage: "NAME", Usage: "Create or edit a proof without selecting it", Flags: []u.Flag{
 					stringFlag("publication", "Publication name"),
@@ -295,6 +314,9 @@ func (i *invocation) command() *u.Command {
 				}, Action: i.proof},
 				{Name: "use", ArgsUsage: "NAME", Usage: "Select the desired proof", Action: i.use},
 				{Name: "show", Usage: "Show saved settings with environment values redacted", Action: i.show},
+				{Name: "design", ArgsUsage: "NAME", Usage: "Register a pinned local base or derived design", Flags: []u.Flag{stringFlag("file", "Pinned design definition JSON")}, Action: i.configureDesign},
+				{Name: "tool", ArgsUsage: "tyse|fontfind|qpdf", Usage: "Configure one downstream tool", Flags: []u.Flag{stringFlag("executable", "Executable name or path"), stringFlag("tool-timeout", "Per-invocation budget, e.g. 45s"), sliceFlag("set-env", "Explicit NAME=VALUE override"), sliceFlag("unset-env", "Remove a process environment name"), sliceFlag("inherit-env", "Remove a stored override")}, Action: i.configureTool},
+				{Name: "fonts", Usage: "Configure saved discovery catalogs and acceptance policy", Flags: []u.Flag{sliceFlag("catalog", "PROVIDER=PATH; repeat to replace catalogs"), &u.BoolFlag{Name: "clear-catalogs"}, stringFlag("policy", "high-or-moderate-v1")}, Action: i.configureFonts},
 			}},
 			{Name: "inspect", Usage: "Inspect source and effective Hugo configuration", Flags: []u.Flag{&u.BoolFlag{Name: "source-only", Usage: "Read source configuration without running Hugo"}, timeoutFlag()}, Action: i.inspect},
 			{Name: "hugo", Usage: "Review and apply external overlays", Action: missing, Commands: []*u.Command{
@@ -302,6 +324,14 @@ func (i *invocation) command() *u.Command {
 				{Name: "apply", ArgsUsage: "PLAN_ID", Usage: "Recheck and select an explicit verified plan", Flags: []u.Flag{timeoutFlag()}, Action: i.applyPlan},
 			}},
 			{Name: "assemble", Usage: "Build, validate, capture resources and promote the applied plan", Flags: []u.Flag{timeoutFlag()}, Action: i.assemble},
-			{Name: "status", Usage: "Read desired and retained state without launching Hugo", Action: i.status},
+			{Name: "status", Usage: "Read desired and retained state without launching tools", Action: i.status},
+			{Name: "design", Usage: "Inspect a configured print design", Action: missing, Commands: []*u.Command{{Name: "inspect", ArgsUsage: "[NAME]", Usage: "Resolve the named or active design without discovery", Action: i.inspectDesign}}},
+			{Name: "fonts", Usage: "Explicit font discovery, review and acceptance", Action: missing, Commands: []*u.Command{
+				{Name: "plan", Usage: "Discover a candidate without accepting it", Flags: []u.Flag{stringFlag("refresh-catalog", "Explicitly refresh this configured provider first"), timeoutFlag()}, Action: i.fontPlan, Commands: []*u.Command{{Name: "show", ArgsUsage: "ID", Usage: "Review a retained font candidate", Action: i.fontShow}}},
+				{Name: "apply", ArgsUsage: "ID", Usage: "Accept exactly the retained candidate", Action: i.fontApply},
+			}},
+			{Name: "prepare", Usage: "Prepare the current validated assembly with accepted fonts", Flags: []u.Flag{timeoutFlag()}, Action: i.workflow},
+			{Name: "build", Usage: "Assemble, prepare and publish a PDF using the applied Hugo plan", Flags: []u.Flag{timeoutFlag()}, Action: i.workflow},
+			{Name: "recover", Usage: "Mark abandoned pipeline work as interrupted; never adopt candidate PDFs", Action: i.recoverPipeline},
 		}}
 }

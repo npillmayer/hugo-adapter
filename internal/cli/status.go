@@ -15,6 +15,7 @@ import (
 )
 
 type Status struct {
+	Pipeline   *PipelineStatus   `json:"pipeline,omitempty"`
 	Desired    *contract.Request `json:"desired,omitempty"`
 	Inspection *hugo.Report      `json:"last_inspection,omitempty"`
 	Planned    *PlanView         `json:"last_planned,omitempty"`
@@ -45,6 +46,9 @@ func (i *invocation) status(ctx context.Context, c *u.Command) error {
 	i.result.Next = "hugo plan checks current inputs and the desired proof."
 	store, err := i.store(false)
 	if os.IsNotExist(err) {
+		if d.Settings().Pipeline != nil {
+			state.Pipeline, _ = i.pipelineStatus(d, nil)
+		}
 		return nil
 	}
 	if err != nil {
@@ -111,6 +115,23 @@ func (i *invocation) status(ctx context.Context, c *u.Command) error {
 		return err
 	} else if ok {
 		state.Assembly = &assembly
+	}
+	if d.Settings().Pipeline != nil {
+		state.Pipeline, err = i.pipelineStatus(d, store)
+		if err != nil {
+			return err
+		}
+	} else {
+		_, rev, e := store.Reference(app.CurrentPipeline)
+		if e != nil {
+			return e
+		}
+		if rev != "" {
+			state.Pipeline, err = i.pipelineStatus(d, store)
+			if err != nil {
+				return err
+			}
+		}
 	}
 	return nil
 }

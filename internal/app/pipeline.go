@@ -25,9 +25,10 @@ type PipelineState struct {
 	Prepared      *workspace.ArtifactRef `json:"prepared,omitempty"`
 	Attempt       *workspace.ArtifactRef `json:"attempt,omitempty"`
 	PDF           *workspace.ArtifactRef `json:"pdf,omitempty"`
+	Operation     *workspace.ArtifactRef `json:"operation,omitempty"`
 }
 type StageUpdate struct {
-	Fonts, Prepared, Attempt, PDF *workspace.ArtifactRef
+	Fonts, Prepared, Attempt, PDF, Operation *workspace.ArtifactRef
 }
 
 // Stages supplies storage transitions only. P9–P12 must qualify their inputs and
@@ -67,6 +68,15 @@ func (s Stages) Current() (PipelineState, contract.FileRevision, error) {
 			return state, rev, err
 		}
 	}
+	if state.Operation != nil {
+		o, e := ReadOperation(s.Store, *state.Operation)
+		if e != nil {
+			return state, rev, e
+		}
+		if o.Request != state.Request {
+			return state, rev, workspace.ErrCorrupt
+		}
+	}
 	return state, rev, nil
 }
 
@@ -84,6 +94,7 @@ func (s Stages) Begin(ctx context.Context, expected contract.FileRevision, recip
 		state.Request = id
 		state.Recipe = recipe
 		state.Attempt = nil
+		state.Operation = nil
 		return nil
 	})
 }
@@ -92,12 +103,30 @@ func (s Stages) Begin(ctx context.Context, expected contract.FileRevision, recip
 // never selectable as accepted fonts, and render success alone never selects PDF.
 // Retain attempts/results first; a rejected stale commit still leaves that evidence.
 func (s Stages) Advance(ctx context.Context, expected contract.FileRevision, request contract.GenerationID, u StageUpdate) (PipelineState, contract.FileRevision, error) {
-	return s.change(ctx, expected, func(state *PipelineState) error {
+	return s.AdvanceGuarded(ctx, expected, request, u, nil)
+}
+
+// CommitGuard runs with the workspace lock held; it may hold the settings lock
+// and must call commit only after freshness checks. Never reacquire workspace.
+type CommitGuard func(commit func() error) error
+
+func (s Stages) AdvanceGuarded(ctx context.Context, expected contract.FileRevision, request contract.GenerationID, u StageUpdate, guard CommitGuard) (PipelineState, contract.FileRevision, error) {
+	return s.changeGuarded(ctx, expected, guard, func(state *PipelineState) error {
 		if state.Request != request || !pipeline.RequestID(request) {
 			return ErrSuperseded
 		}
-		if u.Fonts == nil && u.Prepared == nil && u.Attempt == nil && u.PDF == nil {
+		if u.Fonts == nil && u.Prepared == nil && u.Attempt == nil && u.PDF == nil && u.Operation == nil {
 			return fmt.Errorf("empty stage update")
+		}
+		if u.Operation != nil {
+			o, err := ReadOperation(s.Store, *u.Operation)
+			if err != nil {
+				return err
+			}
+			if o.Request != request {
+				return ErrSuperseded
+			}
+			state.Operation = u.Operation
 		}
 		repo := pipeline.Repository{Store: s.Store}
 		read := func(r *workspace.ArtifactRef, kind string) (pipeline.Record, error) {
@@ -151,51 +180,60 @@ func (s Stages) Advance(ctx context.Context, expected contract.FileRevision, req
 	})
 }
 func (s Stages) change(ctx context.Context, expected contract.FileRevision, edit func(*PipelineState) error) (PipelineState, contract.FileRevision, error) {
+	return s.changeGuarded(ctx, expected, nil, edit)
+}
+func (s Stages) changeGuarded(ctx context.Context, expected contract.FileRevision, guard CommitGuard, edit func(*PipelineState) error) (PipelineState, contract.FileRevision, error) {
 	var next PipelineState
 	var revision contract.FileRevision
 	err := s.Store.WithLock(func(tx *workspace.Transaction) error {
-		if err := ctx.Err(); err != nil {
-			return err
+		commit := func() error {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			current, rev, err := s.Current()
+			if err != nil {
+				return err
+			}
+			if rev != expected {
+				return workspace.ErrConflict
+			}
+			if err = edit(&current); err != nil {
+				return err
+			}
+			id, err := contract.NewGenerationID()
+			if err != nil {
+				return err
+			}
+			ref := workspace.ArtifactRef{Kind: "pipeline-states", ID: string(id)}
+			b, err := json.Marshal(current)
+			if err != nil {
+				return err
+			}
+			if err = ctx.Err(); err != nil {
+				return err
+			}
+			if err = tx.Put(ref, map[string][]byte{"state.json": b}); err != nil {
+				return err
+			}
+			if err = ctx.Err(); err != nil {
+				return err
+			}
+			// Decode the return snapshot before the reference commit; after that commit
+			// there must be no fallible read that reports a published update as failed.
+			if err = json.Unmarshal(b, &next); err != nil {
+				return err
+			}
+			if err = tx.UpdateReference(CurrentPipeline, expected, ref); err != nil {
+				return err
+			}
+			referenceBytes, _ := json.Marshal(workspace.Reference{SchemaVersion: 1, Artifact: ref})
+			revision = contract.FileHash(referenceBytes)
+			return nil
 		}
-		current, rev, err := s.Current()
-		if err != nil {
-			return err
+		if guard != nil {
+			return guard(commit)
 		}
-		if rev != expected {
-			return workspace.ErrConflict
-		}
-		if err = edit(&current); err != nil {
-			return err
-		}
-		id, err := contract.NewGenerationID()
-		if err != nil {
-			return err
-		}
-		ref := workspace.ArtifactRef{Kind: "pipeline-states", ID: string(id)}
-		b, err := json.Marshal(current)
-		if err != nil {
-			return err
-		}
-		if err = ctx.Err(); err != nil {
-			return err
-		}
-		if err = tx.Put(ref, map[string][]byte{"state.json": b}); err != nil {
-			return err
-		}
-		if err = ctx.Err(); err != nil {
-			return err
-		}
-		// Decode the return snapshot before the reference commit; after that commit
-		// there must be no fallible read that reports a published update as failed.
-		if err = json.Unmarshal(b, &next); err != nil {
-			return err
-		}
-		if err = tx.UpdateReference(CurrentPipeline, expected, ref); err != nil {
-			return err
-		}
-		referenceBytes, _ := json.Marshal(workspace.Reference{SchemaVersion: 1, Artifact: ref})
-		revision = contract.FileHash(referenceBytes)
-		return nil
+		return commit()
 	})
 	if err != nil {
 		return PipelineState{}, "", err

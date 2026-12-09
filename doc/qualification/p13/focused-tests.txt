@@ -1,0 +1,17 @@
+=== RUN   TestRealPDFCLIMilestone
+    pipeline_integration_test.go:400: CLI base/derived/rebuild PDFs; 145 ordinary website files unchanged; pinned reuse and all failure controls passed
+--- PASS: TestRealPDFCLIMilestone (89.05s)
+=== RUN   TestPipelineCLIConfiguration
+--- PASS: TestPipelineCLIConfiguration (0.07s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/cli	90.131s
+=== RUN   TestWorkflowEarlyFailureAndRecovery
+--- PASS: TestWorkflowEarlyFailureAndRecovery (1.85s)
+=== RUN   TestRenderPublicationGuardFailure
+--- PASS: TestRenderPublicationGuardFailure (1.93s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/app	4.488s
+=== RUN   TestLookupUsesExplicitAbsoluteSearchPaths
+--- PASS: TestLookupUsesExplicitAbsoluteSearchPaths (0.00s)
+PASS
+ok  	github.com/npillmayer/hugo-adapter/internal/process	0.419s

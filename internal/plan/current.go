@@ -9,14 +9,18 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
 )
 
-// Current is live evidence valid only during WithCurrent's callback. Config
-// and Environment are private execution data, not public result fields.
+// Current carries live observations from WithCurrent. Reuse after its callback
+// requires CheckFresh under workspace/settings locks before positive selection.
+// Config and Environment are private execution data, not public result fields.
 type Current struct {
 	Plan        Plan
 	Environment project.Environment
 	Config      hugo.Object
 	Mounts      []hugo.MountView
 	Active      Precondition
+	// CheckFresh rechecks this live observation without launching Hugo. Call only
+	// while holding the workspace and settings locks, including after the callback.
+	CheckFresh func(*workspace.Store) error
 }
 
 // WithCurrent checks a verified plan without applying it, holding the workspace
@@ -88,7 +92,17 @@ func (s Service) WithCurrent(ctx context.Context, settings string, env []string,
 			if err := ctx.Err(); err != nil {
 				return err
 			}
-			return fn(store, tx, Current{p, resolved.ExecutionEnvironment, g.candidate.Evidence().Configs[p.Request.Language], g.base.Report().View.Mounts, parent})
+			recheck := func(s *workspace.Store) error {
+				_, active, err := s.Reference(ActiveReference)
+				if err != nil {
+					return err
+				}
+				if active != parent.Revision {
+					return ErrStale
+				}
+				return checkFresh(g, doc.Path(), env, previous, s)
+			}
+			return fn(store, tx, Current{Plan: p, Environment: resolved.ExecutionEnvironment, Config: g.candidate.Evidence().Configs[p.Request.Language], Mounts: g.base.Report().View.Mounts, Active: parent, CheckFresh: recheck})
 		})
 	})
 }

@@ -3,7 +3,7 @@
 P11 consumes retained assembly, captured P9 design and accepted P10 font-set
 references. It runs no Hugo, fontfind, catalog, download, FontTools or TySE process.
 [Rendering and publication](../render/README.md) are implemented by P12; author
-CLI commands remain P13.
+CLI commands are documented in the [P13 workflow](../../doc/PIPELINE-CLI.md).
 
 ## Operations and storage
 

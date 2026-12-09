@@ -23,7 +23,7 @@ type Job struct {
 func (s *Store) AllocateJob(tool string) (Job, string, error) {
 	var job Job
 	var output string
-	if tool != "fontfind" && tool != "tyse" && tool != "preparation" {
+	if tool != "fontfind" && tool != "tyse" && tool != "preparation" && tool != "pipeline" {
 		return job, "", fmt.Errorf("unsupported job owner")
 	}
 	err := s.WithLock(func(tx *Transaction) error {
@@ -52,7 +52,7 @@ func (s *Store) AllocateJob(tool string) (Job, string, error) {
 	return job, output, err
 }
 func (s *Store) checkJob(job Job) error {
-	if job.SchemaVersion != 1 || !contract.Name(string(job.Generation)) || !strings.HasPrefix(string(job.Generation), "generation-") || (job.Tool != "fontfind" && job.Tool != "tyse" && job.Tool != "preparation") {
+	if job.SchemaVersion != 1 || !contract.Name(string(job.Generation)) || !strings.HasPrefix(string(job.Generation), "generation-") || (job.Tool != "fontfind" && job.Tool != "tyse" && job.Tool != "preparation" && job.Tool != "pipeline") {
 		return ErrUnowned
 	}
 	base := path.Join("jobs", string(job.Generation))

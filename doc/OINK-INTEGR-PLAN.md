@@ -14,8 +14,9 @@ as recorded in section 19. **P9 implements print-design resolution and capture**
 as recorded in section 20. **P10 implements font planning, application and
 persistent reuse**, as recorded in section 21. **P11 implements portable prepared
 projects**, as recorded in section 22. **P12 implements supervised one-shot
-rendering and PDF publication**, as recorded in section 23. **P13–P14 are planned,
-not implemented.**
+rendering and PDF publication**, as recorded in section 23. **P13 implements CLI
+integration and executable end-to-end acceptance**, as recorded in section 24.
+**P14 browser preview is planned, not implemented.**
 
 **Updated:** 2026-12-09. P6's completion record is dated 2026-12-04.
 
@@ -2203,7 +2204,8 @@ P7's initial qualification record is in section 17; section 18 closes its chapte
 rendering gate for the recorded `pre` profile and toolchain.
 P8's foundation, P9's design capture, P10's font workflow and P11's preparation are
 implemented in sections 19–22. P12's rendering/publication implementation is recorded
-in section 23. P13–P14 are **planned**. Update each phase with actual evidence when it is
+in section 23; P13's CLI and complete executable workflow are recorded in section 24.
+P14 is **planned**. Update each phase with actual evidence when it is
 implemented. A synthetic handoff probe is a baseline, not a substitute for the
 actual chapter's exit gate.
 
@@ -2437,12 +2439,16 @@ human-readable completion message as a stable machine contract.
 
 ### P13 — Expose and qualify the complete CLI workflow
 
+**Status:** implemented; see section 24 and [the CLI workflow](PIPELINE-CLI.md)
+for finalized grammar, result fields and acceptance evidence.
+
 **Owner:** `internal/cli`, `cmd/tyse-hugo` and application-level acceptance tests.
 
 **Work:** extend the existing urfave/cli v3 CLI with design selection/inspection,
 font plan/show/apply, preparation, build and status operations. Commands below
-are planned vocabulary, not currently available interfaces. Finalize grammar
-and JSON schemas while keeping argument parsing separate from operations:
+express the milestone vocabulary; the implemented commands and JSON fields are
+documented in [PIPELINE-CLI.md](PIPELINE-CLI.md). Argument parsing remains separate
+from application orchestration:
 
 | Planned operation | Behavior |
 | --- | --- |
@@ -3809,3 +3815,169 @@ Validation results and tool/source inventories are recorded in
 **Next:** P13 can connect the author-facing CLI to design/font/preparation/render
 operations, desired-state request registration, status and recovery. No preview
 server, watcher or automatic font reevaluation was introduced by P12.
+
+
+## 24. P13 implementation record — 2026-12-09
+
+P13 exposes the full author workflow through the existing **urfave/cli v3.14.0**
+executable. The compiled CLI is exercised from an unrelated working directory,
+starting with copied Markdown, a pinned design definition and saved font catalog,
+and ending with published chapter PDFs. It preserves the P6 assembly-only commands
+and P12 publication policy. Browser preview remains P14.
+
+### 24.1 Final command grammar and author behavior
+
+[PIPELINE-CLI.md](PIPELINE-CLI.md) is the user-facing walkthrough and result/exit
+contract. The additive commands are:
+
+| Command | Behavior |
+| --- | --- |
+| `configure design NAME --file FILE` | Validate a local definition/base/asset chain and explicitly save its current definition pin |
+| `configure publication NAME --print-design DESIGN` | Bind the publication to a registered base or derived design |
+| `configure tool tyse\|fontfind\|qpdf` | Save executable, per-tool timeout and explicit environment overrides |
+| `configure fonts --catalog PROVIDER=PATH` | Replace saved catalog sources; `--clear-catalogs` supports explicit-path requirements |
+| `design inspect [NAME]` | Resolve the named or active design and show inheritance, geometry, ordered styles and effective requirements |
+| `fonts plan [--refresh-catalog PROVIDER]` | Reevaluate discovery into a retained candidate; optional explicit provider refresh |
+| `fonts plan show ID` | Read the retained review and changes from the accepted set |
+| `fonts apply ID` | Accept exactly that reviewed candidate after current target/requirements/policy checks |
+| `prepare` | Recheck the applied Hugo plan and sources, then prepare the current validated assembly with accepted fonts |
+| `build` | Check prerequisites, assemble with the applied plan, prepare, render, validate and publish |
+| `status` | Read desired settings and retained assembly/font/preparation/operation/render/PDF state without launching tools |
+| `recover` | Recover abandoned pipeline/render work without adopting leftover candidates or interrupting a live owner |
+
+Initial design registration creates the optional pipeline extension with executable
+names `tyse`, `fontfind`, `qpdf` and the already-agreed `high-or-moderate-v1` policy.
+It neither discovers nor accepts fonts. HIGH/MODERATE discovery results still
+require explicit application, LOW remains rejected and explicit paths have no
+invented confidence score. Catalog refresh remains an explicit part of font
+planning; ordinary builds never refresh or rediscover.
+
+`prepare` deliberately consumes an existing validated assembly and rejects stale
+source/plan evidence. `build` makes a fresh assembly itself. Neither command
+silently creates/applies a Hugo overlay, repairs a design pin, substitutes missing
+font bytes or accepts a new font candidate. A print-only design/tool edit does not
+require reapplying an otherwise compatible Hugo plan. Switching publication/design
+font targets requires that target's explicit accepted set.
+
+### 24.2 Module boundaries and guarded orchestration
+
+| Owner | P13 responsibility |
+| --- | --- |
+| `internal/cli` | Command grammar, typed setting edits, safe text/JSON results, separate downstream process summaries, action-oriented prerequisite diagnostics |
+| `internal/app.Workflow` | Register one request, persist its operation outcome, coordinate existing assembly/design/font/preparation/render services and preserve accepted fonts |
+| `internal/app.Stages` | Add an optional selected operation receipt and guarded positive state transitions, using the existing atomic state-reference replacement |
+| `internal/plan.Current` | Recheck the live inspection acquired by `WithCurrent` without launching Hugo again, under workspace/settings locks |
+| `internal/process.Lookup` | Resolve executables using explicit absolute paths or absolute entries in the captured PATH |
+| `internal/project` | Typed tool edits using existing pipeline settings and environment rules |
+| `internal/workspace` | Owned `pipeline` jobs/leases and immutable `pipeline-operations` records |
+
+The workflow captures desired settings/environment, applied plan observation,
+source digest, resolved design and accepted font selection. Positive preparation
+selection, render registration and PDF publication use a guard under the same
+workspace-then-settings lock order as Hugo/font application. It rechecks settings,
+plan/config/tool/package observation, source bytes, latest assembly/request,
+resolved design pins and accepted font reference. Changes reject selection while
+retained captured inputs remain untouched.
+
+Two orchestration details were tightened during acceptance:
+
+1. A settings byte hash alone cannot detect an author selecting away and back to
+   the same values. The workflow also captures file identity/modification time;
+   CLI saves use atomic replacement. The executable control restores identical
+   final settings bytes during rendering and still rejects the old publication.
+2. A finishing workflow must use the last state revision it selected itself.
+   Reading and borrowing a newer revision could overwrite another attempt's
+   status. Terminal operation receipts retain the original optimistic-concurrency
+   boundary, including same-request competition inherited from P12.
+
+The checks remain conservative before/after observations and cooperative locks,
+not an atomic source-tree snapshot. Arbitrary external editors do not participate
+in the settings lock. No watcher or implicit rebuild scheduler was added.
+
+### 24.3 Failure/status contract and recovery
+
+A workflow operation is registered before prerequisite checking. Consequently,
+a missing plan/font/tool or failed assembly/preparation records failure even before
+TySE has a render attempt. The previous PDF and valid prepared input remain
+selected. This closes the user-facing pre-render status gap left by P12's
+lower-level API.
+
+`PipelineState.operation` is an additive pointer to an immutable operation receipt
+with request/recipe, command, phase/status, settings revision, job lease and stage
+references. Existing P8–P12 artifacts keep their interpretation; older strict
+readers reject unknown state fields rather than silently misreading them.
+
+The existing JSON envelope remains schema version 1. `hugo_processes` retains its
+meaning; `tool_processes` adds downstream executable/process summaries without raw
+logs or environment values. Text and JSON use the same stage identities. Child
+failure, timeout and cancellation retain exit codes **4**, **124** and **130** and
+the actual child process summary. Missing/stale prerequisites use **3**;
+preparation/assembly/PDF validation failure uses **5**. Existing P6 argument,
+generic and I/O exit distinctions remain intact.
+
+Status separates desired design, accepted fonts for that target, selected prepared
+input, latest operation/render attempt and displayed PDF provenance.
+`matches_last_request` compares desired recipe to the registered request;
+`pdf_matches_latest` describes the renderer's committed request/attempt relation.
+Neither is an assertion about unobserved external edits: status continues to say
+`external_freshness: not-rechecked`. If a crash prevented final operation-receipt
+retention, `operation_status` derives a terminal render result from the authoritative
+attempt/PDF selection rather than reporting a completed publication as running.
+
+A whole-workflow job lease complements P12's renderer lease. Explicit `recover`
+refuses an active owner, marks abandoned pre-render work interrupted and invokes
+P12 recovery for abandoned rendering. It does not publish an orphan PDF. A PDF
+already atomically published remains authoritative if a later advisory operation
+receipt was not written. P14 can build on these records and recovery APIs.
+
+### 24.4 Executable acceptance and findings
+
+`TestRealPDFCLIMilestone` is the repeatable compiled-executable entry point. Its
+opt-in variables and commands are documented in
+[qualification/p13](qualification/p13/README.md). It starts without an accepted
+font registry or exported prepared bundle, configures the author workflow through
+CLI commands, and retains reviewable PDFs plus machine-readable evidence in an
+explicit new disposable output directory.
+
+The accepted workflow covers base and named derived designs, exact candidate
+review/application, separate assembly/preparation, complete builds and a content
+edit/rebuild. The rebuilt chapter retains the **same accepted-font reference**
+even after its original font files and saved catalog are removed and fontfind is
+configured to an unavailable executable. Its PDF changes with the source text.
+A new derived target requires its own explicit font application.
+
+The negative controls verify missing/stale Hugo plans, absent accepted fonts,
+stale assemblies, unavailable fontfind/qpdf, changed design pins, changed effective
+font requirements, unsupported authored lists, renderer exit 17, per-tool timeout,
+SIGINT cancellation, source edits during rendering and settings away/back changes.
+Every failed build keeps the last successful PDF and reports failure instead of
+claiming that PDF is the latest output. Explicit recovery and consistent text/JSON
+stage identities are checked. Known private process-environment values never
+appear in stdout or stderr.
+
+**Ordinary website preservation:** all **145** baseline output files match the
+website produced alongside the assembly overlay. The original site and cached
+OINK theme are read only and copied for each test. Tool/source-font byte digests
+and source inventories are retained with the evidence. No original site
+configuration, Hugo code, sibling source or Git state was changed.
+
+**Validation:** the full Go regression suite passed with every real-tool opt-in
+enabled and zero skipped tests, including the existing assembly-only CLI workflow.
+After the final settings-away/back guard and status refinements, the focused
+compiled-CLI acceptance, deterministic race suite, `go vet ./...` and CLI build
+all passed. The base, edited-source rebuild and named derived design each produced
+a structurally valid **two-page PDF**, checked by qpdf 12.4.3. Final inventories
+confirm **471 original site files** (including 33 Git metadata files) and **1,303
+cached theme files** unchanged; original tool and source-font digests also match.
+Commands, results, PDF digests and launch/validation provenance are retained in
+[qualification/p13](qualification/p13/README.md).
+
+The P11/P12 rendering/validation boundaries remain unchanged: `pre` is unwrapped,
+generated markerless ToC is supported, authored lists remain excluded, accepted
+fonts must meet the existing static-font profile and qpdf performs structural
+validation with positive page count. This milestone does not claim general CSS,
+glyph coverage, pagination or visual correctness.
+
+**Next:** P14 can serve immutable published PDFs and truthful status, using the
+selected records and explicit recovery boundary. Font discovery, typesetting and
+Hugo watching must not become side effects of opening the preview server.

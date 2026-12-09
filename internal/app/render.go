@@ -15,6 +15,7 @@ import (
 type Renderer struct {
 	Store  *workspace.Store
 	Runner process.Runner
+	Guard  CommitGuard
 }
 type RenderResult struct {
 	Attempt   workspace.ArtifactRef  `json:"attempt"`
@@ -51,7 +52,7 @@ func (r Renderer) Render(ctx context.Context, revision contract.FileRevision, re
 		if e != nil {
 			return e
 		}
-		out.State, out.Revision, e = stages.Advance(ctx, revision, request, StageUpdate{Attempt: &running})
+		out.State, out.Revision, e = stages.AdvanceGuarded(ctx, revision, request, StageUpdate{Attempt: &running}, r.Guard)
 		if e != nil {
 			return e
 		}
@@ -92,7 +93,11 @@ func (r Renderer) Render(ctx context.Context, revision contract.FileRevision, re
 		if runErr == nil {
 			update.PDF = out.Candidate
 		}
-		state, next, e := stages.Advance(commitCtx, out.Revision, request, update)
+		guard := r.Guard
+		if runErr != nil {
+			guard = nil
+		}
+		state, next, e := stages.AdvanceGuarded(commitCtx, out.Revision, request, update, guard)
 		if e != nil {
 			// Stale outcomes must not touch the new request, even if it failed. Other
 			// failures may record publication failure against this exact running state.

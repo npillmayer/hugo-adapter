@@ -256,7 +256,7 @@ func (i *invocation) assemble(ctx context.Context, c *u.Command) error {
 	i.result.Data = v
 	i.result.Status = outcome.Status
 	i.result.Diagnostics = append(i.result.Diagnostics, outcome.Diagnostics...)
-	i.result.Next = "status (typesetting and PDF remain deferred)"
+	i.result.Next = "status; configure a print design and accept fonts before build"
 	if err != nil && outcome.Phase == "validation" && !errors.Is(err, app.ErrInvalidated) && ctx.Err() == nil {
 		return failure{5, "Assembly validation failed; inspect the retained build and diagnostics."}
 	}

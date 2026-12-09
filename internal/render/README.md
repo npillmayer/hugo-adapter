@@ -21,8 +21,8 @@ runs Hugo, reads live author designs, edits source files or serves a preview.
 
 `pipeline.tools.qpdf` is an optional settings entry with the same executable,
 timeout and process-environment fields as TySE/fontfind. Omission preserves old
-assembly/font workflows; rendering requires a concrete validator. P13 will wire
-settings resolution, executable lookup and commands to this API. These APIs consume
+assembly/font workflows; rendering requires a concrete validator. P13 wires
+settings resolution, executable lookup and CLI commands to this API. These APIs consume
 an explicitly registered request; P13 also owns saved-settings/desired-state
 freshness and choosing the intended captured project before starting it.
 
@@ -114,7 +114,7 @@ can mark the still-running record as interrupted. Its OS job lease prevents it
 from recovering an active adapter owner. Recovery never adopts an orphan candidate
 or claims that an orphan process was cleaned up. Any remaining child output stays
 inside that uncommitted job. A successful PDF from an earlier request remains
-selected. Recovery is an explicit startup operation for the future CLI/preview;
+selected. The CLI exposes explicit `recover`; future preview startup can use the same API;
 P12 does not start a daemon, watcher or automatic job scheduler.
 
 ## Tests

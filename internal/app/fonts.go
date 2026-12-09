@@ -11,7 +11,7 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
 )
 
-// Fonts is application orchestration for saved settings. CLI wiring remains P13.
+// Fonts orchestrates explicit discovery/application and reuse from saved settings.
 // Accepted references belong to publication/design pairs, independently of the
 // currently rendered pipeline state and its last successful PDF.
 type Fonts struct {
@@ -37,6 +37,10 @@ func (f Fonts) Plan(ctx context.Context, settings string, env []string, refreshP
 	_, c, t, err := fontContext(settings, env)
 	if err != nil {
 		return zero, err
+	}
+	c.Fontfind.Executable, err = process.Lookup(c.Fontfind.Executable, c.Fontfind.Environment.Entries())
+	if err != nil {
+		return zero, prerequisite("fontfind_unavailable", "The configured fontfind executable is unavailable.", "configure tool fontfind --executable PATH")
 	}
 	if c.AcceptancePolicy != fontset.HighOrModerate {
 		return zero, fmt.Errorf("choose a supported explicit font acceptance policy")

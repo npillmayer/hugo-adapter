@@ -9,7 +9,10 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
 )
 
-type Preparer struct{ Store *workspace.Store }
+type Preparer struct {
+	Store *workspace.Store
+	Guard CommitGuard
+}
 
 // Prepare consumes captured references for a registered pipeline request. Saved
 // settings/desired-state orchestration belongs to the build/CLI workflow. Failed
@@ -27,6 +30,6 @@ func (p Preparer) Prepare(ctx context.Context, revision contract.FileRevision, r
 	if _, err = preparation.Open(repo, ref); err != nil {
 		return ref, PipelineState{}, "", err
 	}
-	state, next, err := (Stages{Store: p.Store}).Advance(ctx, revision, request, StageUpdate{Fonts: &in.Fonts, Prepared: &ref})
+	state, next, err := (Stages{Store: p.Store}).AdvanceGuarded(ctx, revision, request, StageUpdate{Fonts: &in.Fonts, Prepared: &ref}, p.Guard)
 	return ref, state, next, err
 }

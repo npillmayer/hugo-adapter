@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "qualified_on": "2026-12-09",
+  "full_regression": {
+    "command": [
+      "$GO",
+      "test",
+      "./...",
+      "-count=1",
+      "-timeout=600s",
+      "-v"
+    ],
+    "exit": 0,
+    "skipped_tests": 0,
+    "opt_ins": [
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "P8",
+      "P9",
+      "P10 including macOS refresh",
+      "P11",
+      "P12",
+      "P13"
+    ],
+    "cgo_enabled": false
+  },
+  "final_checks": {
+    "focused": {
+      "command": [
+        "$GO",
+        "test",
+        "./internal/cli",
+        "./internal/app",
+        "./internal/process",
+        "-run",
+        "Test(RealPDFCLIMilestone|PipelineCLI|Workflow|RenderPublicationGuard|Lookup)",
+        "-count=1",
+        "-timeout=480s",
+        "-v"
+      ],
+      "exit": 0
+    },
+    "race": {
+      "command": [
+        "$GO",
+        "test",
+        "-race",
+        "./...",
+        "-count=1",
+        "-timeout=240s"
+      ],
+      "exit": 0
+    },
+    "vet": {
+      "command": [
+        "$GO",
+        "vet",
+        "./..."
+      ],
+      "exit": 0
+    },
+    "build": {
+      "command": [
+        "$GO",
+        "build",
+        "-buildvcs=false",
+        "-o",
+        "$P13_WORK/tyse-hugo",
+        "./cmd/tyse-hugo"
+      ],
+      "exit": 0
+    }
+  },
+  "check_sequence": "Full real-tool regression passed; final settings away/back guard, effective operation status and provenance exports were then covered by the final focused real-tool acceptance, deterministic race suite, vet and build.",
+  "final_original_inventories": {
+    "$ORIGINAL_SITE": {
+      "files": 471,
+      "git_metadata_files": 33,
+      "unchanged": true,
+      "sha256": "d8698f249520da08898c3d24da4c17f45086df2934ac77876ebb174869eba293"
+    },
+    "$OINK_CACHE": {
+      "files": 1303,
+      "git_metadata_files": 0,
+      "unchanged": true,
+      "sha256": "d78a82054a384e058671deb39b7edcfd9aefd091f231fc297414cf3af69aa915"
+    }
+  },
+  "tools_and_source_fonts_unchanged": true,
+  "tool_and_font_digests": {
+    "/opt/homebrew/bin/hugo": "1f6941b430767077b6eb9d595d9f8c6e23df0fed6aa9073bf547d5a6b0448c73",
+    "$QUALIFIED_HUGO": "f2431d94f12b181637c87a08620a23b1bc0e51450659a953e8ef48e740331937",
+    "$P7_RUN/bin/tyse": "eb654b30d3da4bddf96a7f6b1f603a1366d0eb672946ad8fbcf1022b75b72e94",
+    "$P7_RUN/bin/fontfind": "2e1489f639f5155d929fdecac2a2bc047b9f0a315e1e5a0f3c8aabc1ec81a20f",
+    "$BODY_FONT": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8",
+    "/opt/homebrew/bin/qpdf": "1dc6a420b1a01060786a61d9c545b2b6ac13512e7f106a949f9d026dd25ba9ef",
+    "$P7_RUN/collected/fonts/fontfind-127875d255d4c5973ca57267a43bb9d1c04397e6c7d236984a595b6cdcb12b7c.ttf": "127875d255d4c5973ca57267a43bb9d1c04397e6c7d236984a595b6cdcb12b7c"
+  },
+  "qualified_versions": {
+    "go": "go1.27.4",
+    "hugo": "0.170.1",
+    "oink": "1.7.0",
+    "qpdf": "12.4.3",
+    "cli": "urfave/cli v3.14.0",
+    "tyse_fontfind": "Retained P7 binaries, exact hashes recorded"
+  },
+  "ordinary_website_files_unchanged": 145,
+  "cli_commands": 75,
+  "pdf_outputs": {
+    "chapter-base": {
+      "pages": 2,
+      "bytes": 729138,
+      "sha256": "3f1f0eb0feef246f5e1afcb0cbb5f013514ad970cad29430b646f5bae94110c5"
+    },
+    "chapter-derived": {
+      "pages": 2,
+      "bytes": 729512,
+      "sha256": "eed1d8cc6212a5a3731c8b9ff69c34224bd12cb2b19c053a03cc425bf4351663"
+    },
+    "chapter-rebuilt": {
+      "pages": 2,
+      "bytes": 729453,
+      "sha256": "a1e80835ad7c6b5faa92686a2ab7288a2a309768d3a25d26c62be301d2604880"
+    }
+  },
+  "limits": [
+    "Installed Hugo 0.172.0 untouched and outside the qualification gate",
+    "Existing tyse-pre-v1 profile: unwrapped pre, markerless generated ToC, authored lists rejected",
+    "qpdf structural validation and positive page count; no new visual or general pagination claim",
+    "P14 preview not implemented"
+  ]
+}

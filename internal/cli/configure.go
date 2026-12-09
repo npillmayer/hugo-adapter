@@ -140,7 +140,7 @@ func (i *invocation) publication(ctx context.Context, c *u.Command) error {
 	if err != nil {
 		return err
 	}
-	return i.save(d.EditPublication(c.Args().First(), project.PublicationEdit{Root: strptr(c, "root"), Language: strptr(c, "language"), Order: strptr(c, "order"), PageTemplate: strptr(c, "page-template"), ChapterNumbers: strptr(c, "chapter-numbers"), RootContent: rootptr(c)}))
+	return i.save(d.EditPublication(c.Args().First(), project.PublicationEdit{Root: strptr(c, "root"), Language: strptr(c, "language"), Order: strptr(c, "order"), PageTemplate: strptr(c, "page-template"), PrintDesign: strptr(c, "print-design"), ChapterNumbers: strptr(c, "chapter-numbers"), RootContent: rootptr(c)}))
 }
 func (i *invocation) proof(ctx context.Context, c *u.Command) error {
 	if err := i.begin(c, "configure proof", 1); err != nil {
