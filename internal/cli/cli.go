@@ -103,7 +103,7 @@ func run(ctx context.Context, args, env []string, stdout, stderr io.Writer, runn
 	inv.result.ExitCode = code
 	if err != nil {
 		inv.result.Status = "failed"
-		if inv.result.Command == "build" || inv.result.Command == "prepare" || inv.result.Command == "fonts plan" {
+		if inv.result.Command == "build" || inv.result.Command == "prepare" || inv.result.Command == "fonts plan" || inv.result.Command == "serve" {
 			if code == 124 {
 				inv.result.Status = "timed_out"
 			}
@@ -333,5 +333,6 @@ func (i *invocation) command() *u.Command {
 			{Name: "prepare", Usage: "Prepare the current validated assembly with accepted fonts", Flags: []u.Flag{timeoutFlag()}, Action: i.workflow},
 			{Name: "build", Usage: "Assemble, prepare and publish a PDF using the applied Hugo plan", Flags: []u.Flag{timeoutFlag()}, Action: i.workflow},
 			{Name: "recover", Usage: "Mark abandoned pipeline work as interrupted; never adopt candidate PDFs", Action: i.recoverPipeline},
+			{Name: "serve", Usage: "Preview committed PDFs and status; never build or recover", Flags: []u.Flag{&u.StringFlag{Name: "listen", Value: "127.0.0.1:1314", Usage: "Literal loopback IP:port; port 0 chooses a free port"}, &u.DurationFlag{Name: "poll-interval", Value: 500 * time.Millisecond, Usage: "Committed-state observation interval (50ms–1m)"}}, Action: i.serve},
 		}}
 }

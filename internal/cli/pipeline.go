@@ -346,17 +346,7 @@ func (i *invocation) pipelineStatus(d *project.Document, store *workspace.Store)
 			return view, e
 		}
 		view.Operation = &o
-		view.OperationStatus = o.Status
-		if o.Status == "running" && o.Phase == "render" {
-			switch status.AttemptStatus {
-			case "failed", "cancelled", "timed_out":
-				view.OperationStatus = status.AttemptStatus
-			case "succeeded":
-				if status.PDFMatchesLatest {
-					view.OperationStatus = "published"
-				}
-			}
-		}
+		view.OperationStatus = status.OperationStatus(o)
 	}
 	if view.Desired != nil {
 		s := d.Settings()

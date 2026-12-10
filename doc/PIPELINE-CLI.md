@@ -188,8 +188,53 @@ tyse-hugo --adapter-config /scratch/adapter.yaml recover
 Recovery is explicit. It refuses to interrupt a live workflow or renderer holding
 its job lease, marks abandoned work interrupted, and preserves committed PDFs.
 It never adopts leftover candidate output. A terminal PDF remains authoritative
-if a crash occurred before its final operation receipt. P14 will supply browser
-preview; P13 does not start a server or watcher.
+if a crash occurred before its final operation receipt.
+
+## Browser preview
+
+```sh
+tyse-hugo --adapter-config /scratch/adapter.yaml serve
+# In another terminal, after edits:
+tyse-hugo --adapter-config /scratch/adapter.yaml build
+```
+
+`serve` opens a loopback HTTP listener at `127.0.0.1:1314` and prints its
+`http://127.0.0.1:1314/preview` URL to stderr. Open that URL in your browser.
+Use `--listen 127.0.0.1:0` for an available port, or an explicit IPv6 loopback
+address such as `[::1]:1314`. Use the printed origin exactly. Non-loopback
+addresses and DNS names are rejected. The workspace must already exist and be
+owned by these adapter settings; serving never initializes or adopts storage.
+
+The wrapper embeds the browser's PDF viewer and offers an **Open PDF** link.
+It observes committed state every 500 ms (`--poll-interval`, 50 ms–1 minute),
+then sends complete status snapshots over SSE. A separate CLI process can publish
+updates. Failure/status changes preserve the displayed PDF; only a new committed
+PDF identity navigates the viewer. First-run failure shows no PDF. Reconnection,
+the **Refresh status** button and server restart reconstruct last success and
+latest recorded attempt. Browser zoom/scroll retention across PDF replacements
+is not guaranteed.
+
+Preview reports retained build status, not whether live source files are current.
+It stays attached to the workspace selected when it started; restart `serve` if
+you change `workDir`. It does not watch Hugo output, run tools, discover fonts,
+schedule builds or recover interrupted jobs. Use `recover` explicitly when needed.
+If committed state cannot be read, it reports unavailable status and leaves the
+last observed viewer in place. A disconnected browser clearly marks its status
+as potentially out of date.
+
+PDF URLs are `/pdfs/GENERATION_ID/document.pdf`. Each URL and every subsequent
+range request identify the same verified retained bytes, including after a later
+publication or server restart. Historical PDFs become eligible only through
+committed selections; arbitrary workspace files and unselected candidates are
+not HTTP resources. No mutable `document.pdf` endpoint is provided.
+
+Ctrl-C/SIGTERM closes streams and the listener. The final CLI result is written
+once to stdout (JSON when requested), with the existing cancellation exit 130.
+Startup notification stays on stderr, keeping stdout machine-readable. HTTP
+status exposes only stage IDs and safe status fields, not settings, process
+environments, filesystem paths or raw tool logs. See the
+[P14 qualification record](qualification/p14/README.md) for repeatable tests and
+the supported-host browser smoke result.
 
 ## Qualification
 

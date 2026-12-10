@@ -42,6 +42,17 @@ func TestRealPDFCLIMilestone(t *testing.T) {
 		toolDigests[os.Getenv(k)] = contract.DigestBytes(fixtureRead(t, os.Getenv(k)))
 	}
 	root := t.TempDir()
+	// An explicit new disposable directory retains the live fixture for the P14
+	// browser smoke test. Never use an existing directory or the original site.
+	if retained := os.Getenv("TYSE_P14_FIXTURE"); retained != "" {
+		if !filepath.IsAbs(retained) {
+			t.Fatal("absolute new preview fixture directory required")
+		}
+		if err := os.Mkdir(retained, 0700); err != nil {
+			t.Fatal(err)
+		}
+		root = retained
+	}
 	source, oink, work, file, binary, caller := filepath.Join(root, "site"), filepath.Join(root, "oink"), filepath.Join(root, "work"), filepath.Join(root, "adapter.yaml"), filepath.Join(root, "tyse-hugo"), filepath.Join(root, "caller")
 	fixtureCopy(t, site, source)
 	fixtureCopy(t, theme, oink)
@@ -62,6 +73,7 @@ func TestRealPDFCLIMilestone(t *testing.T) {
 		Result Result   `json:"result"`
 	}
 	receipts := []receipt{}
+	var previewProcess *cliPreview
 	decode := func(want int, args []string, out, stderr []byte, err error) Result {
 		t.Helper()
 		code := 0
@@ -105,7 +117,11 @@ func TestRealPDFCLIMilestone(t *testing.T) {
 		c.Stdout = &out
 		c.Stderr = &stderr
 		err := c.Run()
-		return decode(want, args, out.Bytes(), stderr.Bytes(), err)
+		r := decode(want, args, out.Bytes(), stderr.Bytes(), err)
+		if previewProcess != nil && (args[0] == "build" || args[0] == "prepare") {
+			previewProcess.check(t, decodeData[app.WorkflowResult](t, r))
+		}
+		return r
 	}
 	call(0, "configure", "site", "--source", source, "--hugo-executable", os.Getenv(keys[0]), "--hugo-config", "hugo.yaml", "--environment", "development", "--work-dir", work, "--integration-dir", filepath.Join(root, "integration"), "--prepare-assembly", "--git-info=false", "--clock", "2026-12-09T12:00:00Z", "--base-url", "https://example.test/manual/", "--set-env", "HUGO_MODULE_REPLACEMENTS=github.com/pgsty/oink -> "+oink)
 	call(0, "configure", "publication", "book", "--root", "/book", "--language", "en", "--page-template", "book-a5")
@@ -126,7 +142,11 @@ func TestRealPDFCLIMilestone(t *testing.T) {
 	restoreFonts()
 	call(0, "configure", "fonts", "--catalog", "fontconfig="+catalog)
 	call(0, "design", "inspect")
-	call(3, "build") // an explicit applied Hugo plan is required
+	firstFailure := call(3, "build") // an explicit applied Hugo plan is required
+	if os.Getenv("TYSE_P14_PREVIEW") == "1" {
+		previewProcess = startCLIPreview(t, binary, file, caller, env)
+		previewProcess.check(t, decodeData[app.WorkflowResult](t, firstFailure))
+	}
 	p := decodeData[PlanView](t, call(0, "hugo", "plan"))
 	call(0, "hugo", "apply", string(p.Plan.ID))
 	call(3, "build") // planning never implicitly accepts fonts
@@ -218,6 +238,14 @@ func TestRealPDFCLIMilestone(t *testing.T) {
 	}
 	good := fixtureRead(t, derived.Artifacts["pdf"])
 	goodRef := *derived.State.PDF
+	if previewProcess != nil {
+		// Restart while multiple PDFs exist; historical range URLs must still work.
+		observed := previewProcess.events
+		previewProcess.stop()
+		previewProcess = startCLIPreview(t, binary, file, caller, env)
+		previewProcess.events = observed
+		previewProcess.check(t, derived)
+	}
 	preserved := func() {
 		t.Helper()
 		s := decodeData[Status](t, call(0, "status"))
@@ -396,6 +424,21 @@ func TestRealPDFCLIMilestone(t *testing.T) {
 			t.Fatal(e)
 		}
 		fixtureWrite(t, filepath.Join(output, "report.json"), b)
+		if previewProcess != nil {
+			b, e = json.MarshalIndent(previewProcess.events, "", "  ")
+			if e != nil {
+				t.Fatal(e)
+			}
+			fixtureWrite(t, filepath.Join(output, "preview-observations.json"), b)
+		}
+	}
+	if os.Getenv("TYSE_P14_FIXTURE") != "" {
+		b, e := json.Marshal(env)
+		if e != nil {
+			t.Fatal(e)
+		}
+		fixtureWrite(t, filepath.Join(root, "fixture-environment.json"), b)
+		t.Logf("Retained disposable preview fixture: %s", root)
 	}
 	t.Logf("CLI base/derived/rebuild PDFs; %d ordinary website files unchanged; pinned reuse and all failure controls passed", len(originalWeb))
 }

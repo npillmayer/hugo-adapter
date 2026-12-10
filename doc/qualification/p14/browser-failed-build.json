@@ -1,0 +1,449 @@
+{
+  "schema_version": 1,
+  "command": "build",
+  "status": "failed",
+  "exit_code": 4,
+  "adapter_config": "$P14_WORK/browser-fixture/adapter.yaml",
+  "timeout": "2m0s",
+  "data": {
+    "operation": {
+      "schema_version": 1,
+      "request": "generation-0200bd60cae0148fa95631122a202abd",
+      "recipe": "pipeline-recipe-9556746767cedfa447f72661b80b6902e4f2280256b730592e5ef2f92619c363",
+      "command": "build",
+      "phase": "render",
+      "status": "failed",
+      "job": {
+        "schema_version": 1,
+        "generation": "generation-9799e4b94635e3f434e06fe56604750e",
+        "tool": "pipeline"
+      },
+      "settings_revision": "file-f3de3236c8f0a32b34eaa8917c431087eebff8a7e9c44daf33af98a63bec2dff",
+      "started": "2026-12-10T08:14:20.234523Z",
+      "assembly": {
+        "kind": "assemblies",
+        "id": "generation-509c26d186ff6f3b707e4f80dc77351b"
+      },
+      "prepared": {
+        "kind": "prepared-projects",
+        "id": "generation-f3c54df09e4c40a665ad92447b8d07e9"
+      },
+      "fonts": {
+        "kind": "font-sets",
+        "id": "generation-fdf01891c862aba5fd1e2327e72616be"
+      },
+      "diagnostics": [
+        {
+          "code": "pipeline_failed",
+          "phase": "render",
+          "message": "Pipeline operation failed; the prior PDF remains selected."
+        }
+      ]
+    },
+    "state": {
+      "schema_version": 1,
+      "request": "generation-0200bd60cae0148fa95631122a202abd",
+      "recipe": "pipeline-recipe-9556746767cedfa447f72661b80b6902e4f2280256b730592e5ef2f92619c363",
+      "fonts": {
+        "kind": "font-sets",
+        "id": "generation-fdf01891c862aba5fd1e2327e72616be"
+      },
+      "prepared": {
+        "kind": "prepared-projects",
+        "id": "generation-f3c54df09e4c40a665ad92447b8d07e9"
+      },
+      "attempt": {
+        "kind": "render-attempts",
+        "id": "generation-60b058a598b1934181ba1e62e0dc9b98"
+      },
+      "pdf": {
+        "kind": "pdfs",
+        "id": "generation-a2dc03ea2b48cc5252690734e85a5d4c"
+      },
+      "previous_pdfs": [
+        {
+          "kind": "pdfs",
+          "id": "generation-0a1ca100ce55ec17c797f2756f35a89a"
+        },
+        {
+          "kind": "pdfs",
+          "id": "generation-28335bc8cb127619fc58de6ee2000d4f"
+        },
+        {
+          "kind": "pdfs",
+          "id": "generation-668531bf0bbab71b52bd784455385dff"
+        }
+      ],
+      "operation": {
+        "kind": "pipeline-operations",
+        "id": "generation-bc501dfd0c136c1549cdb8524274bdfd"
+      }
+    },
+    "revision": "file-371232e5c4ab6e5baec6f3c5370b99b50bc8bb4a9ef72a03cf47176bf2baa611",
+    "published": false,
+    "artifacts": {
+      "pdf": "$P14_WORK/browser-fixture/work/pdfs/generation-a2dc03ea2b48cc5252690734e85a5d4c/document.pdf",
+      "prepared_project": "$P14_WORK/browser-fixture/work/prepared-projects/generation-f3c54df09e4c40a665ad92447b8d07e9/project/tyse-project.json"
+    }
+  },
+  "hugo_processes": [
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 83195000,
+      "stdout_bytes": 130,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 47677709,
+      "stdout_bytes": 2002,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 51575292,
+      "stdout_bytes": 1498,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 55900375,
+      "stdout_bytes": 33235,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 50537167,
+      "stdout_bytes": 1404,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 51195583,
+      "stdout_bytes": 130,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 48201500,
+      "stdout_bytes": 2002,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 47788000,
+      "stdout_bytes": 1498,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 52329541,
+      "stdout_bytes": 36782,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 49126417,
+      "stdout_bytes": 2178,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 50602834,
+      "stdout_bytes": 130,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 46851292,
+      "stdout_bytes": 2002,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 46575709,
+      "stdout_bytes": 1498,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 53334291,
+      "stdout_bytes": 33235,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 53514625,
+      "stdout_bytes": 1404,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 48829125,
+      "stdout_bytes": 130,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 46537667,
+      "stdout_bytes": 2002,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 48991791,
+      "stdout_bytes": 1498,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 53586000,
+      "stdout_bytes": 36782,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 54354959,
+      "stdout_bytes": 2178,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 49913417,
+      "stdout_bytes": 3859,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 52397542,
+      "stdout_bytes": 36827,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 689529958,
+      "stdout_bytes": 453,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 48731542,
+      "stdout_bytes": 130,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 47822417,
+      "stdout_bytes": 2002,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 47022333,
+      "stdout_bytes": 1498,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 50847875,
+      "stdout_bytes": 33235,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 50187000,
+      "stdout_bytes": 1404,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 51524792,
+      "stdout_bytes": 130,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 45223541,
+      "stdout_bytes": 2002,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 48093875,
+      "stdout_bytes": 1498,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 61799000,
+      "stdout_bytes": 36782,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    },
+    {
+      "status": "succeeded",
+      "started": true,
+      "exit_code": 0,
+      "duration_ns": 59973208,
+      "stdout_bytes": 2178,
+      "stderr_bytes": 0,
+      "truncated": false,
+      "cleanup_complete": true
+    }
+  ],
+  "tool_processes": [
+    {
+      "executable": "$P14_WORK/browser-fixture/browser-failing-tyse",
+      "process": {
+        "status": "failed",
+        "started": true,
+        "exit_code": 17,
+        "duration_ns": 163763292,
+        "stdout_bytes": 0,
+        "stderr_bytes": 0,
+        "truncated": false,
+        "cleanup_complete": true
+      }
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "pipeline_failed",
+      "phase": "render",
+      "message": "Pipeline operation failed; the prior PDF remains selected."
+    },
+    {
+      "code": "cli_exit_4",
+      "phase": "build",
+      "message": "Operation failed; inspect the diagnostic codes and retained evidence."
+    }
+  ],
+  "next": "status distinguishes the latest operation from the displayed PDF."
+}

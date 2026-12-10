@@ -25,7 +25,10 @@ type PipelineState struct {
 	Prepared      *workspace.ArtifactRef `json:"prepared,omitempty"`
 	Attempt       *workspace.ArtifactRef `json:"attempt,omitempty"`
 	PDF           *workspace.ArtifactRef `json:"pdf,omitempty"`
-	Operation     *workspace.ArtifactRef `json:"operation,omitempty"`
+	// Previously published PDFs remain eligible for immutable preview URLs after
+	// replacement/restart. Unselected candidates never enter this list.
+	PreviousPDFs []workspace.ArtifactRef `json:"previous_pdfs,omitempty"`
+	Operation    *workspace.ArtifactRef  `json:"operation,omitempty"`
 }
 type StageUpdate struct {
 	Fonts, Prepared, Attempt, PDF, Operation *workspace.ArtifactRef
@@ -76,6 +79,16 @@ func (s Stages) Current() (PipelineState, contract.FileRevision, error) {
 		if o.Request != state.Request {
 			return state, rev, workspace.ErrCorrupt
 		}
+	}
+	seen := map[workspace.ArtifactRef]bool{}
+	if state.PDF != nil {
+		seen[*state.PDF] = true
+	}
+	for _, ref := range state.PreviousPDFs {
+		if !pipeline.IsRef(ref, "pdfs") || seen[ref] {
+			return state, rev, workspace.ErrCorrupt
+		}
+		seen[ref] = true
 	}
 	return state, rev, nil
 }
@@ -173,6 +186,16 @@ func (s Stages) AdvanceGuarded(ctx context.Context, expected contract.FileRevisi
 			}
 			if p.PDF.Attempt != *state.Attempt || a.Attempt.Request != request || state.Prepared == nil || a.Attempt.Prepared != *state.Prepared || a.Attempt.Status != "succeeded" {
 				return ErrSuperseded
+			}
+			if state.PDF != nil && *state.PDF != *u.PDF {
+				state.PreviousPDFs = append(state.PreviousPDFs, *state.PDF)
+			}
+			// Reselecting a historical artifact still keeps the list unique.
+			for n, ref := range state.PreviousPDFs {
+				if ref == *u.PDF {
+					state.PreviousPDFs = append(state.PreviousPDFs[:n], state.PreviousPDFs[n+1:]...)
+					break
+				}
 			}
 			state.PDF = u.PDF
 		}

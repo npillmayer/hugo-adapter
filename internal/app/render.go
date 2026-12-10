@@ -171,6 +171,22 @@ type RenderStatus struct {
 	PDFMatchesLatest bool                   `json:"pdf_matches_latest"`
 }
 
+// OperationStatus derives terminal status from authoritative render publication
+// if the final advisory workflow receipt was interrupted.
+func (s RenderStatus) OperationStatus(o Operation) string {
+	if o.Status == "running" && o.Phase == "render" {
+		switch s.AttemptStatus {
+		case "failed", "cancelled", "timed_out":
+			return s.AttemptStatus
+		case "succeeded":
+			if s.PDFMatchesLatest {
+				return "published"
+			}
+		}
+	}
+	return o.Status
+}
+
 // Status distinguishes the displayed PDF from the latest request and attempt.
 // A last successful PDF is never labelled current merely because it exists.
 func (r Renderer) Status() (s RenderStatus, err error) {

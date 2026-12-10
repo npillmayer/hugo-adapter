@@ -17,7 +17,8 @@ persistent reuse of accepted mappings and font bytes. P11 produces and validates
 portable prepared projects with captured design inputs. P12 adds supervised
 one-shot rendering and atomic PDF publication. P13 integrates design/font
 configuration, explicit font acceptance, preparation, build, status and recovery
-into the CLI. Browser preview remains P14 work. See the
+into the CLI. P14 adds a loopback browser preview of committed PDFs and build
+status, with immutable PDF URLs and SSE updates from separate build processes. See the
 [Hugo-to-PDF CLI workflow](doc/PIPELINE-CLI.md).
 
 Use Go 1.25 or newer. The adapter's toolchain requirement is independent of

@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "qualified_on": "2026-12-10",
+  "implementation": "P14 implemented",
+  "qualification": "automated and wrapper behavior passed; native PDF visual gate open",
+  "full_regression": {
+    "command": [
+      "$GO",
+      "test",
+      "./...",
+      "-count=1",
+      "-timeout=600s",
+      "-v"
+    ],
+    "exit": 0,
+    "skipped_tests": 0,
+    "opt_ins": [
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "P8",
+      "P9",
+      "P10 macOS refresh",
+      "P11",
+      "P12",
+      "P13",
+      "P14 separate-process preview"
+    ]
+  },
+  "final_checks": {
+    "race": {
+      "command": [
+        "$GO",
+        "test",
+        "-race",
+        "./...",
+        "-count=1",
+        "-timeout=240s"
+      ],
+      "exit": 0
+    },
+    "vet": {
+      "command": [
+        "$GO",
+        "vet",
+        "./..."
+      ],
+      "exit": 0
+    },
+    "build": {
+      "command": [
+        "$GO",
+        "build",
+        "-buildvcs=false",
+        "-o",
+        "$P14_WORK/tyse-hugo",
+        "./cmd/tyse-hugo"
+      ],
+      "exit": 0
+    }
+  },
+  "check_sequence": "Full real-tool suite passed; final HEAD test and wrapper wording were covered by final race suite, vet/build and browser wrapper smoke.",
+  "originals": {
+    "$ORIGINAL_SITE": {
+      "files": 471,
+      "git_metadata_files": 33,
+      "sha256": "d8698f249520da08898c3d24da4c17f45086df2934ac77876ebb174869eba293",
+      "unchanged": true
+    },
+    "$OINK_CACHE": {
+      "files": 1303,
+      "git_metadata_files": 0,
+      "sha256": "d78a82054a384e058671deb39b7edcfd9aefd091f231fc297414cf3af69aa915",
+      "unchanged": true
+    }
+  },
+  "tool_and_font_digests": {
+    "/opt/homebrew/bin/hugo": "1f6941b430767077b6eb9d595d9f8c6e23df0fed6aa9073bf547d5a6b0448c73",
+    "$QUALIFIED_HUGO": "f2431d94f12b181637c87a08620a23b1bc0e51450659a953e8ef48e740331937",
+    "$P7_RUN/bin/tyse": "eb654b30d3da4bddf96a7f6b1f603a1366d0eb672946ad8fbcf1022b75b72e94",
+    "$P7_RUN/bin/fontfind": "2e1489f639f5155d929fdecac2a2bc047b9f0a315e1e5a0f3c8aabc1ec81a20f",
+    "$BODY_FONT": "fa09788adcc651d77eba7d96f8cc3a600d6484c58e3b4ff79c2b2464dbfea6f8",
+    "/opt/homebrew/bin/qpdf": "1dc6a420b1a01060786a61d9c545b2b6ac13512e7f106a949f9d026dd25ba9ef",
+    "$P7_RUN/collected/fonts/fontfind-127875d255d4c5973ca57267a43bb9d1c04397e6c7d236984a595b6cdcb12b7c.ttf": "127875d255d4c5973ca57267a43bb9d1c04397e6c7d236984a595b6cdcb12b7c"
+  },
+  "tools_and_fonts_unchanged": true,
+  "ordinary_website_files_unchanged": 145,
+  "preview_observations": 19,
+  "preview_statuses": [
+    "failed",
+    "prepared",
+    "published",
+    "timed_out"
+  ],
+  "pdf_outputs": {
+    "chapter-base": {
+      "pages": 2,
+      "bytes": 729138,
+      "sha256": "3f1f0eb0feef246f5e1afcb0cbb5f013514ad970cad29430b646f5bae94110c5"
+    },
+    "chapter-derived": {
+      "pages": 2,
+      "bytes": 729512,
+      "sha256": "eed1d8cc6212a5a3731c8b9ff69c34224bd12cb2b19c053a03cc425bf4351663"
+    },
+    "chapter-rebuilt": {
+      "pages": 2,
+      "bytes": 729453,
+      "sha256": "a1e80835ad7c6b5faa92686a2ab7288a2a309768d3a25d26c62be301d2604880"
+    }
+  },
+  "browser": {
+    "date": "2026-12-10",
+    "host": "macOS arm64",
+    "surface": "Codex in-app browser",
+    "observations": [
+      {
+        "status": "failed",
+        "pdf": "generation-668531bf0bbab71b52bd784455385dff",
+        "result": "Wrapper connected; prior success identified by PDF link and iframe URL."
+      },
+      {
+        "status": "published",
+        "pdf": "generation-a2dc03ea2b48cc5252690734e85a5d4c",
+        "result": "Separate real CLI build changed status and PDF link/iframe URL without page reload."
+      },
+      {
+        "status": "published",
+        "pdf": "generation-a2dc03ea2b48cc5252690734e85a5d4c",
+        "result": "Refresh status reconnected without changing PDF URL."
+      },
+      {
+        "status": "failed",
+        "pdf": "generation-a2dc03ea2b48cc5252690734e85a5d4c",
+        "result": "Controlled TySE exit 17 preserved PDF link/iframe URL; page reload reconstructed both."
+      },
+      {
+        "status": "disconnected",
+        "pdf": "generation-a2dc03ea2b48cc5252690734e85a5d4c",
+        "result": "Stopping server showed explicit potentially-out-of-date warning."
+      },
+      {
+        "status": "failed",
+        "pdf": "generation-a2dc03ea2b48cc5252690734e85a5d4c",
+        "result": "Restart on same port reconnected with last failure and same PDF URL."
+      }
+    ],
+    "native_pdf_visual_gate": "open",
+    "limitations": [
+      "In-app browser showed a blank dark PDF area, both embedded and at the direct URL.",
+      "A minimal Python HTTP server without preview headers also showed blank PDF content in the in-app browser.",
+      "Firefox native automation produced inconsistent window/accessibility/screenshot observations, so no successful native display is claimed.",
+      "Safari computer use was not approved.",
+      "No browser zoom/scroll retention or cross-browser matrix qualification."
+    ],
+    "cleanup": "All disposable HTTP listeners stopped; in-app test tabs closed."
+  },
+  "limits": [
+    "Qualified Hugo 0.170.1 and OINK 1.7.0; installed Hugo 0.172.0 unchanged and outside gate",
+    "Retained P7 TySE/fontfind binaries; qpdf 12.4.3; Go 1.27.4",
+    "P7/P11 content profile unchanged; no general CSS/pagination claim",
+    "Native PDF display gate and complete PDF14 criterion remain open",
+    "No Hugo watcher, build scheduler, implicit recovery, PDF expiry or garbage collection"
+  ]
+}

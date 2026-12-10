@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-10",
+  "host": "macOS arm64",
+  "surface": "Codex in-app browser",
+  "observations": [
+    {
+      "status": "failed",
+      "pdf": "generation-668531bf0bbab71b52bd784455385dff",
+      "result": "Wrapper connected; prior success identified by PDF link and iframe URL."
+    },
+    {
+      "status": "published",
+      "pdf": "generation-a2dc03ea2b48cc5252690734e85a5d4c",
+      "result": "Separate real CLI build changed status and PDF link/iframe URL without page reload."
+    },
+    {
+      "status": "published",
+      "pdf": "generation-a2dc03ea2b48cc5252690734e85a5d4c",
+      "result": "Refresh status reconnected without changing PDF URL."
+    },
+    {
+      "status": "failed",
+      "pdf": "generation-a2dc03ea2b48cc5252690734e85a5d4c",
+      "result": "Controlled TySE exit 17 preserved PDF link/iframe URL; page reload reconstructed both."
+    },
+    {
+      "status": "disconnected",
+      "pdf": "generation-a2dc03ea2b48cc5252690734e85a5d4c",
+      "result": "Stopping server showed explicit potentially-out-of-date warning."
+    },
+    {
+      "status": "failed",
+      "pdf": "generation-a2dc03ea2b48cc5252690734e85a5d4c",
+      "result": "Restart on same port reconnected with last failure and same PDF URL."
+    }
+  ],
+  "native_pdf_visual_gate": "open",
+  "limitations": [
+    "In-app browser showed a blank dark PDF area, both embedded and at the direct URL.",
+    "A minimal Python HTTP server without preview headers also showed blank PDF content in the in-app browser.",
+    "Firefox native automation produced inconsistent window/accessibility/screenshot observations, so no successful native display is claimed.",
+    "Safari computer use was not approved.",
+    "No browser zoom/scroll retention or cross-browser matrix qualification."
+  ],
+  "cleanup": "All disposable HTTP listeners stopped; in-app test tabs closed."
+}

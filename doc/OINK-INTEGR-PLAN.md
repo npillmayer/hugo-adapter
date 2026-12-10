@@ -16,9 +16,12 @@ persistent reuse**, as recorded in section 21. **P11 implements portable prepare
 projects**, as recorded in section 22. **P12 implements supervised one-shot
 rendering and PDF publication**, as recorded in section 23. **P13 implements CLI
 integration and executable end-to-end acceptance**, as recorded in section 24.
-**P14 browser preview is planned, not implemented.**
+**P14 implements browser preview and committed build status**, as recorded in
+section 25. HTTP/SSE, separate-process CLI and wrapper behavior pass; the native
+PDF visual smoke gate remains open because PDF pixels could not be verified in
+the available browser automation session.
 
-**Updated:** 2026-12-09. P6's completion record is dated 2026-12-04.
+**Updated:** 2026-12-10. P6's completion record is dated 2026-12-04.
 
 **Design basis:** [OINK-INTEGRATION.md](OINK-INTEGRATION.md), especially sections
 9.6–9.7 (inspection/planning), 10 (chapter-2 templates), 11.3–11.4
@@ -2205,8 +2208,8 @@ rendering gate for the recorded `pre` profile and toolchain.
 P8's foundation, P9's design capture, P10's font workflow and P11's preparation are
 implemented in sections 19–22. P12's rendering/publication implementation is recorded
 in section 23; P13's CLI and complete executable workflow are recorded in section 24.
-P14 is **planned**. Update each phase with actual evidence when it is
-implemented. A synthetic handoff probe is a baseline, not a substitute for the
+P14's implementation and remaining browser visual gate are recorded in section 25.
+Update each phase with actual evidence. A synthetic handoff probe is a baseline, not a substitute for the
 actual chapter's exit gate.
 
 | Phase | Deliverable | Prerequisite | Exit gate |
@@ -2477,6 +2480,10 @@ from application orchestration:
    and verifies the unchanged original inputs and ordinary website outputs.
 
 ### P14 — Preview committed PDFs and build status
+
+**Status:** implemented; automated and wrapper qualification recorded in section
+25. Native PDF visual display is still an open acceptance item; PDF14 is not yet
+declared fully qualified.
 
 **Owner:** adapter `preview` and CLI, following [the preview design](tyse-live-pdf-preview.md).
 
@@ -3981,3 +3988,146 @@ glyph coverage, pagination or visual correctness.
 **Next:** P14 can serve immutable published PDFs and truthful status, using the
 selected records and explicit recovery boundary. Font discovery, typesetting and
 Hugo watching must not become side effects of opening the preview server.
+
+## 25. P14 implementation record — 2026-12-10
+
+P14 adds `tyse-hugo serve` to the existing urfave/cli v3 executable. It serves a
+browser wrapper, immutable committed PDFs and public build status from an
+existing owned workspace. No Hugo/source watcher, build scheduler, discovery,
+implicit recovery, browser launcher or new dependency is introduced. Usage is
+in [PIPELINE-CLI.md](PIPELINE-CLI.md#browser-preview); repeatable checks and results
+are in [qualification/p14](qualification/p14/README.md).
+
+**Qualification status:** implementation and automated HTTP/SSE/CLI acceptance
+passed. Browser wrapper updates/failure/reconnect behavior were observed, but
+native PDF pixels were not verified. P14's visual smoke gate and the complete
+PDF14 criterion therefore remain open; the browser-preview milestone is not
+marked fully qualified.
+
+### 25.1 Module boundaries and CLI
+
+| Owner | P14 responsibility |
+| --- | --- |
+| `internal/preview.Source` | Read committed state and validated PDF provenance; project safe public status; admit only current or historical committed PDF IDs |
+| `internal/preview.Server` | Loopback HTTP, embedded wrapper/assets, immutable ranges/ETags, state observation, bounded SSE delivery and shutdown |
+| `internal/app.Stages` | Atomically preserve previous committed PDF IDs when publishing a replacement |
+| `internal/app.RenderStatus` | Share the authoritative terminal-operation fallback with CLI and preview |
+| `internal/cli` | `serve` arguments, existing owned-workspace resolution, stderr startup URL, final text/JSON result and signal cancellation |
+
+`serve` defaults to `127.0.0.1:1314`; `--listen 127.0.0.1:0` chooses an available
+port. Literal IPv6 loopback is supported. `--poll-interval` defaults to 500 ms,
+with an allowed range of 50 ms–1 minute. The server stays attached to the workspace
+selected at startup; changing `workDir` requires a restart. Starting preview
+never creates or adopts a workspace. The ready URL goes to stderr; stdout retains
+one final versioned result on shutdown. Ctrl-C/SIGTERM follows the existing exit
+130 cancellation contract, closes streams/listener and leaves independent builds
+alone.
+
+Only GET/HEAD routes exist: `/preview`, its embedded JS/CSS, `/status`, `/events`
+and `/pdfs/ID/document.pdf`. There is no arbitrary file server or mutable
+latest-PDF endpoint. Literal loopback binding, exact Host/Origin checks and no
+CORS prevent unrelated web origins from reading the workspace. The wrapper has
+no remote assets. Public JSON contains status and stage IDs, without settings,
+filesystem paths, environment values or raw process logs. It is not isolation
+from other processes running under the same local account.
+
+### 25.2 Durable eligibility and immutable range requests
+
+A successful retained candidate is not necessarily published: P12 can reject its
+selection as stale after rendering. Serving every artifact in `pdfs/` would expose
+such candidates. Conversely, an in-memory list of observed PDF IDs would lose old
+viewer URLs after a server restart.
+
+P14 therefore adds optional `previous_pdfs` to the atomically selected pipeline
+state. On replacement, the old selected PDF enters that list in the same commit
+that selects the new PDF. Failed/superseded attempts cannot add entries. Current
+and previous IDs remain distinct and unique; previous candidate files are not
+scanned or inferred to be publications. Existing state without the new field
+retains its current PDF's eligibility. Pre-P14 replaced artifacts are not
+retroactively admitted, and strict old readers reject the additive state field.
+
+Each HTTP PDF request checks this committed eligibility, verifies managed hashes
+and P12's PDF/evidence binding, and serves independent captured bytes through
+`http.ServeContent`. Range/HEAD/ETag requests remain bound to the exact ID even
+while a newer PDF is published. Historical tampering or symlinks are rejected;
+requests cannot address templates, font files, settings, job output or logs.
+
+The initial implementation reads/verifies bytes in memory per request. It is
+qualified for the chapter fixture, not large-document throughput. No PDF expiry
+or garbage collection is added; future retention must preserve active viewer URL
+lifetimes. This is an explicit implementation refinement to the earlier preview
+design's illustrative mutable `/document.pdf?v=...` route.
+
+### 25.3 Observation, wrapper behavior and recovery
+
+The server polls only the atomic pipeline reference. An unchanged reference
+avoids repeated input-graph reads; a changed reference loads a complete snapshot.
+It acquires no workspace write lock and runs no tools. The P13 operation receipt
+and P12 terminal-render fallback distinguish prerequisite failure, running,
+prepared, published, cancelled, timed-out and interrupted work. Status describes
+retained observations and explicitly reports `external_freshness: not-rechecked`;
+it is not a claim about live source freshness or an abandoned process's liveness.
+Recovery remains the explicit `recover` command.
+
+SSE sends a complete `state` snapshot immediately to each subscriber, including
+reconnection with an obsolete `Last-Event-ID`. Event IDs hash public snapshot
+bytes; replaying every intermediate state is unnecessary. Each client's mailbox
+holds only the latest snapshot. Heartbeats, write deadlines, request cancellation
+and bounded shutdown keep slow/disconnected clients out of the build path.
+Notification failure never changes a committed PDF.
+
+The wrapper uses the browser's native viewer in an iframe and offers **Open PDF**.
+Only a different eligible PDF ID navigates the iframe. Failure updates the status
+to “The latest build failed. Showing the previous successful PDF.” without
+changing the URL. No-PDF failure keeps the viewer empty. Manual refresh and
+reconnection reconstruct latest status and last success. Lost connections show
+an explicit potentially-out-of-date warning; unreadable retained state reports
+unavailable status while leaving the last observed viewer in place. Browser
+zoom/scroll retention across replacements is outside this phase.
+
+### 25.4 Qualification and remaining visual gate
+
+The full regression suite passed with every existing real-tool opt-in and P14's
+separate-process preview control enabled, with zero skipped tests. The final
+race suite (deterministic tests), `go vet ./...` and CLI build passed. Focused
+HTTP tests cover initial failure, success/failure/replacement, old and new ranges,
+HEAD/ETags/416 responses, reconnect/restart, slow-client mailboxes, unavailable
+state, loopback/origin/method restrictions, candidate/path/symlink/corruption
+rejection and shutdown. A CLI lifecycle test confirms preview launches no tools
+and leaves its workspace byte-for-byte unchanged.
+
+`TestRealPDFCLIMilestone` now optionally starts `serve` as a separate executable
+and compares HTTP observations with real build/prepare results. Base,
+source-edited rebuild and named derived design produced three validated two-page
+PDFs. Failure and stale-input controls preserved the selected output. The accepted
+font reference was reused without discovery inputs. All **145** ordinary website
+files matched the baseline. Final inventories verify **471 original site files**
+(including 33 Git metadata files) and **1,303 cached OINK files**, as well as
+qualified tool/source-font bytes, unchanged. No Git operation or sibling/Hugo
+source edit was performed.
+
+On the macOS host, the Codex in-app browser showed the actual wrapper connected
+to the disposable server. A separate real `build` changed the status to published
+and changed the iframe/direct-link PDF ID; a controlled renderer exit 17 restored
+the failure message with the same last-success ID. Refresh/page reload preserved
+the result. Server stop showed the disconnected warning, and restart on the same
+port reconnected with failure status and the same PDF ID. These are observed UI
+results, in addition to the automated HTTP evidence.
+
+**Open gate:** the in-app browser displayed a blank dark PDF area, both embedded
+and at the direct PDF URL, despite successful verified PDF HTTP delivery. It is
+not a qualified native PDF viewer for this run. A minimal Python HTTP server
+without preview response headers also produced a blank in-app PDF display.
+Firefox automation returned
+inconsistent window/accessibility/screenshot state and did not provide reliable
+PDF display evidence; Safari computer use was not approved. Neither browser is
+claimed as visually tested. A supported desktop-browser smoke test must still
+confirm actual chapter pixels, live replacement and old-PDF preservation on
+failure. The retained disposable fixture and repeatable commands make that final
+check concrete. No PDF.js dependency or browser setting change was introduced to
+bypass this qualification gap.
+
+P7/P11's rendering profile remains unchanged: unwrapped `pre`, generated markerless
+ToC and authored-list exclusion. This phase makes no new content/layout/glyph
+coverage claim. Once native display is qualified, PDF14 can close; watching Hugo
+output and scheduling automatic builds remain a separate future milestone.

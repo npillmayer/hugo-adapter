@@ -1,5 +1,10 @@
 # TySE — Live PDF preview
 
+P14 now implements the loopback browser workflow described in
+[PIPELINE-CLI.md](PIPELINE-CLI.md#browser-preview). See implementation-plan
+section 25 and [qualification evidence](qualification/p14/README.md). Historical
+examples below are illustrative; the P14 endpoints use immutable publication IDs.
+
 ## Purpose and architectural context
 
 TySE should support near-real-time PDF preview while authors edit Markdown in a Hugo project. Hugo generates the web representation and a separate print-oriented HTML/CSS representation; TySE consumes the latter, performs layout and pagination, and publishes a PDF. Preview is a peripheral consumer of the finished artifact, not part of the typesetting core.
@@ -47,47 +52,30 @@ Different implementations make useful interoperability targets for testing embed
 
 ## 3. Automatic reload with Server-Sent Events
 
-The proposed development server exposes:
+The implemented development server exposes:
 
 | Endpoint | Responsibility |
 |---|---|
 | `/preview` | HTML wrapper with embedded viewer |
-| `/document.pdf` | Latest successfully published PDF |
+| `/pdfs/ID/document.pdf` | One immutable, committed PDF, including previously published IDs |
+| `/status` | Latest observed public status snapshot |
 | `/events` | Server-Sent Events (SSE) stream |
 
 SSE is preferable to WebSockets because notifications are unidirectional. The browser's `EventSource` automatically reconnects. A server should immediately send its latest successful revision to each new or reconnecting subscriber, so missed updates do not leave a stale preview.
 
-### Minimal frontend
+### Browser wrapper
 
-```html
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>TySE Live Preview</title>
-  <style>
-    body { margin: 0; }
-    iframe { display: block; width: 100vw; height: 100vh; border: 0; }
-  </style>
-</head>
-<body>
-  <iframe id="pdf" title="PDF preview"></iframe>
-  <script>
-    const pdf = document.getElementById('pdf');
-    const events = new EventSource('/events');
-    let revision = null;
-    events.addEventListener('pdf-ready', event => {
-      if (event.data !== revision) {
-        revision = event.data;
-        pdf.src = '/document.pdf?v=' + encodeURIComponent(revision);
-      }
-    });
-  </script>
-</body>
-</html>
-```
+The embedded [wrapper](../internal/preview/web/index.html) listens for complete
+`state` events. Each snapshot separates latest operation status from the selected
+PDF's ID, request and prepared input. It navigates the iframe only when the PDF ID
+changes, while failure/status events preserve the viewer. An **Open PDF** link
+provides the fallback; reconnection and **Refresh status** request a complete
+snapshot. A disconnected wrapper marks status as potentially out of date.
 
-The wrapper stays loaded; only the iframe is navigated to a new PDF URL. The revision query parameter avoids stale cached URLs. The wrapper can be embedded into the Go executable using `//go:embed`.
+Each PDF URL identifies immutable bytes. P14 atomically retains previous committed
+PDF IDs alongside current state, so later range requests and server restarts do
+not reinterpret an old URL as the newest output. A query parameter on a mutable
+latest-file endpoint would not provide that guarantee and is not implemented.
 
 ### Go server
 
@@ -112,7 +100,7 @@ Content-Disposition: inline
 Cache-Control: no-store
 ```
 
-`http.ServeFile` and `http.ServeContent` support range requests. For robust large-document viewing, consider immutable revision-specific PDF files retained for a limited period: a query parameter alone does not ensure that subsequent range requests read the same revision if the server always serves the latest file.
+P14 uses `http.ServeContent` with verified independent bytes, range support and an ETag. Reads are restricted to current or previously committed PDF IDs; candidate PDFs and arbitrary workspace paths are unavailable. Retention/garbage collection remains future work; it must respect existing viewer URLs.
 
 ### Simpler alternative: polling
 
@@ -229,4 +217,4 @@ The preview server can use its own port (e.g. `127.0.0.1:1314`) alongside Hugo (
 - [MDN: Navigator.pdfViewerEnabled](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/pdfViewerEnabled)
 - [Go net/http](https://pkg.go.dev/net/http)
 
-This document consolidates the preceding architectural discussion. Code fragments are illustrative and have not been integration-tested. Browser engine assignments and viewer behavior can vary by version and configuration; the macOS Preview experiment is still outstanding. The choice of SSE as the default and PDF.js as a deferred enhancement are architectural recommendations rather than binding implementation requirements.
+This document consolidates the preceding architectural discussion. P14 implements and tests the wrapper, immutable PDF serving and complete-state SSE protocol; the remaining code fragments illustrate earlier design ideas rather than the exact implementation. Browser engine assignments and viewer behavior can vary by version and configuration; the macOS Preview experiment is still outstanding. The choice of SSE as the default and PDF.js as a deferred enhancement are architectural recommendations rather than binding implementation requirements.
