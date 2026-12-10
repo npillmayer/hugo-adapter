@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// Retained assembly evidence is shared by production and preparation.
+// Launch binds one assembly generation to its verified plan, invocation and source context.
 type Launch struct {
 	Generation  contract.GenerationID  `json:"generation"`
 	Plan        contract.PlanID        `json:"plan_id"`
@@ -20,11 +20,16 @@ type Launch struct {
 	Started     time.Time              `json:"started"`
 	ClockPolicy string                 `json:"clock_policy"`
 }
+
+// InventoryFile records a captured assembly file using the adapter FileRevision scheme.
 type InventoryFile struct {
 	Path   string                `json:"path"`
 	Size   int                   `json:"size"`
 	Digest contract.FileRevision `json:"digest"`
 }
+
+// Result records validated assembly provenance, output mapping and resource/DOM checks.
+// It makes no claim that the captured content can be typeset by a particular consumer.
 type Result struct {
 	SchemaVersion     int                           `json:"schema_version"`
 	Status            string                        `json:"status"`

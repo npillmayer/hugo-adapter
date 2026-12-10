@@ -7,7 +7,7 @@ import (
 )
 
 // staticFont is a bounded format/structure gate matching tyse-pre-v1. It is not
-// a full shaping or glyph-coverage test; P11/P12 still validate actual content.
+// a full shaping or glyph-coverage test; preparation/rendering still check actual content.
 func staticFont(b []byte) error {
 	if len(b) < 12 || len(b) > 32<<20 || binary.BigEndian.Uint32(b[:4]) != 0x00010000 {
 		return fmt.Errorf("expected a static single-face TrueType font")

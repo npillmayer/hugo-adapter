@@ -14,11 +14,14 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/contract"
 )
 
+// Reference records a dependency URL, its originating document/stylesheet URL and expected resource kind.
 type Reference struct {
 	From string `json:"from"`
 	URL  string `json:"url"`
 	Kind string `json:"kind"`
 }
+
+// File records captured resource bytes and the references that led to their inclusion.
 type File struct {
 	Path       string                `json:"path"`
 	URL        string                `json:"url"`
@@ -27,6 +30,8 @@ type File struct {
 	Digest     contract.FileRevision `json:"digest"`
 	References []Reference           `json:"references"`
 }
+
+// Capture contains the dependency closure, inventory and whether CSS requests unresolved local fonts.
 type Capture struct {
 	Files      map[string][]byte
 	Inventory  []File

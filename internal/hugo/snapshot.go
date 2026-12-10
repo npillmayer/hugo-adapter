@@ -11,6 +11,7 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
 )
 
+// Coverage states which observations are complete and whether automatic overlay planning is supported.
 type Coverage struct {
 	SourceInventory     bool     `json:"source_inventory"`
 	EffectiveResolution bool     `json:"effective_resolution"`
@@ -18,12 +19,16 @@ type Coverage struct {
 	InputConsistency    string   `json:"input_consistency"`
 	Limitations         []string `json:"limitations"`
 }
+
+// ToolIdentity binds the inspected Hugo executable, version and qualified capabilities.
 type ToolIdentity struct {
 	Path         string                `json:"path"`
 	Version      string                `json:"version"`
 	Digest       contract.FileRevision `json:"digest"`
 	Capabilities []string              `json:"capabilities"`
 }
+
+// SourceRecord inventories an observed configuration input, including absent files and ownership.
 type SourceRecord struct {
 	Path     string                `json:"path"`
 	RealPath string                `json:"real_path,omitempty"`
@@ -33,6 +38,8 @@ type SourceRecord struct {
 	Exists   bool                  `json:"exists"`
 	Digest   contract.FileRevision `json:"digest,omitempty"`
 }
+
+// Declaration records a source location and certainty for an observed configuration field.
 type Declaration struct {
 	Field     string `json:"field"`
 	Path      string `json:"path"`
@@ -40,6 +47,8 @@ type Declaration struct {
 	Column    int    `json:"column"`
 	Certainty string `json:"certainty"`
 }
+
+// ModuleView distinguishes a declared dependency from the directory/version Hugo actually resolved.
 type ModuleView struct {
 	DeclaredPath    string `json:"declared_path,omitempty"`
 	DeclaredVersion string `json:"declared_version,omitempty"`
@@ -48,6 +57,8 @@ type ModuleView struct {
 	Directory       string `json:"directory"`
 	Owner           string `json:"owner"`
 }
+
+// MountView identifies mount ownership, virtual target and any observed full-config options.
 type MountView struct {
 	Owner  string `json:"owner"`
 	Source string `json:"source"`
@@ -58,6 +69,8 @@ type MountView struct {
 	// options remain source evidence, since the mount stream omits them.
 	Options Object `json:"options,omitempty"`
 }
+
+// View is the planning-oriented public projection of effective languages, outputs, modules and mounts.
 type View struct {
 	DefaultLanguage  string              `json:"default_language"`
 	EnabledLanguages []string            `json:"enabled_languages"`
@@ -65,10 +78,15 @@ type View struct {
 	Modules          []ModuleView        `json:"modules"`
 	Mounts           []MountView         `json:"mounts"`
 }
+
+// ProbeReport names a probe and exposes its process summary without raw output.
 type ProbeReport struct {
 	Name    string         `json:"name"`
 	Process ProcessSummary `json:"process"`
 }
+
+// Report is the public inspection result. Check Coverage and Diagnostics before planning;
+// an observation ID alone does not certify complete or fresh configuration.
 type Report struct {
 	SchemaVersion int                    `json:"schema_version"`
 	ID            contract.InspectionID  `json:"inspection_id"`
@@ -87,6 +105,8 @@ type Report struct {
 	Probes        []ProbeReport          `json:"probes"`
 	Diagnostics   []contract.Diagnostic  `json:"diagnostics"`
 }
+
+// ProbeEvidence retains raw private probe output and arguments; it may contain echoed secrets.
 type ProbeEvidence struct {
 	Name       string         `json:"name"`
 	Executable string         `json:"executable"`
@@ -109,6 +129,9 @@ type PrivateEvidence struct {
 	Probes      []ProbeEvidence   `json:"probes"`
 	Errors      []string          `json:"errors"`
 }
+
+// Snapshot owns an inspection report, private evidence and the context needed for freshness checks.
+// Use Report for public output and Evidence only for private storage.
 type Snapshot struct {
 	report      Report
 	evidence    PrivateEvidence
@@ -127,11 +150,21 @@ func clone[T any](v T) T {
 	}
 	return c
 }
-func (s *Snapshot) Report() Report               { return clone(s.report) }
-func (s *Snapshot) Evidence() PrivateEvidence    { return clone(s.evidence) }
+
+// Report returns an independent copy of the public inspection projection.
+func (s *Snapshot) Report() Report { return clone(s.report) }
+
+// Evidence returns an independent copy of private sources, config and logs; it may contain secrets.
+func (s *Snapshot) Evidence() PrivateEvidence { return clone(s.evidence) }
+
+// MarshalJSON emits only the public report, excluding private probe/config evidence.
 func (s *Snapshot) MarshalJSON() ([]byte, error) { return json.Marshal(s.report) }
-func (s *Snapshot) String() string               { b, _ := s.MarshalJSON(); return string(b) }
-func (s *Snapshot) GoString() string             { return s.String() }
+
+// String formats the public report only.
+func (s *Snapshot) String() string { b, _ := s.MarshalJSON(); return string(b) }
+
+// GoString keeps Go-syntax formatting limited to the public report.
+func (s *Snapshot) GoString() string { return s.String() }
 func (s *Snapshot) diagnostic(code, message string) {
 	s.report.Diagnostics = append(s.report.Diagnostics, contract.Diagnostic{Code: code, Phase: "inspection", Message: message})
 }

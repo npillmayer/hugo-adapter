@@ -1,6 +1,12 @@
-// Package pipeline defines retained PDF-stage records, not discovery, design
-// resolution, preparation or rendering algorithms. printdesign, fontset and
-// preparation and render own their workflows.
+// Package pipeline retains typed downstream artifacts and their dependency graphs.
+//
+// Repository.Retain stores one Record payload and its exact file inventory without
+// selecting it as current. Read revalidates the record and retained dependencies.
+// Use the application layer to accept fonts or publish stage/PDF references.
+//
+// File inventories use ordinary content SHA-256; workspace ownership revisions use
+// the separate adapter scheme. Inventory validity establishes byte consistency,
+// not author acceptance, rendering compatibility or committed publication.
 package pipeline
 
 import (
@@ -16,6 +22,7 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
 )
 
+// Design identifies the effective files and resolved revision inside a captured print design.
 type Design struct {
 	Name           string                 `json:"name"`
 	Revision       contract.ContentDigest `json:"revision"`
@@ -24,6 +31,8 @@ type Design struct {
 	ContentStyles  []string               `json:"content_styles"`
 	TemplateStyles []string               `json:"template_styles"`
 }
+
+// FontCandidate binds collected mapping/report bytes to a design, policy and collector executable.
 type FontCandidate struct {
 	Design       workspace.ArtifactRef  `json:"design"`
 	Requirements contract.ContentDigest `json:"requirements"`
@@ -32,17 +41,23 @@ type FontCandidate struct {
 	Mapping      string                 `json:"mapping"`
 	Report       string                 `json:"report"`
 }
+
+// FontSet records explicit acceptance of a retained candidate for an effective requirements digest.
 type FontSet struct {
 	Candidate    workspace.ArtifactRef  `json:"candidate"`
 	Requirements contract.ContentDigest `json:"requirements"`
 	Policy       string                 `json:"policy"`
 }
+
+// Prepared binds a consumer descriptor to its retained assembly, design and accepted font set.
 type Prepared struct {
 	Assembly   workspace.ArtifactRef `json:"assembly"`
 	Design     workspace.ArtifactRef `json:"design"`
 	Fonts      workspace.ArtifactRef `json:"fonts"`
 	Descriptor string                `json:"descriptor"`
 }
+
+// Attempt records one render invocation for a request and prepared project; diagnostics must be public-safe.
 type Attempt struct {
 	Request    contract.GenerationID  `json:"request"`
 	Prepared   workspace.ArtifactRef  `json:"prepared"`
@@ -52,6 +67,9 @@ type Attempt struct {
 	// Raw stderr/stdout belong in private inventoried files, never diagnostics.
 	Diagnostics []contract.Diagnostic `json:"diagnostics"`
 }
+
+// PDF binds retained output bytes to a successful attempt and structural checks.
+// Retention alone does not make the PDF a committed preview selection.
 type PDF struct {
 	Attempt workspace.ArtifactRef `json:"attempt"`
 	File    string                `json:"file"`
@@ -59,8 +77,8 @@ type PDF struct {
 	Checks []string `json:"checks"`
 }
 
-// Exactly one payload is required. File inventory uses ecosystem byte digests;
-// the enclosing workspace's existing ownership inventory keeps legacy hashes.
+// Record contains exactly one stage payload and an ordinary SHA-256 file inventory.
+// The enclosing workspace inventory uses separate domain-prefixed file revisions.
 type Record struct {
 	SchemaVersion int                      `json:"schema_version"`
 	Profile       string                   `json:"profile"`
@@ -73,6 +91,7 @@ type Record struct {
 	PDF           *PDF                     `json:"pdf,omitempty"`
 }
 
+// Kind returns the artifact namespace when exactly one stage payload is set, or empty otherwise.
 func (r Record) Kind() string {
 	kinds := []string{}
 	if r.Design != nil {
@@ -98,7 +117,11 @@ func (r Record) Kind() string {
 	}
 	return kinds[0]
 }
+
+// IsRef checks a reference namespace and identifier spelling without reading storage.
 func IsRef(r workspace.ArtifactRef, kind string) bool { return r.Kind == kind && contract.Name(r.ID) }
+
+// RequestID checks the request-token spelling; it does not establish that the request is current.
 func RequestID(id contract.GenerationID) bool {
 	return strings.HasPrefix(string(id), "generation-") && contract.Name(string(id))
 }
@@ -201,6 +224,8 @@ func (r Record) validate(files map[string][]byte) error {
 	return nil
 }
 
+// Repository retains and verifies stage dependency graphs in an owned workspace.
+// It does not select current state, discover fonts or execute renderers.
 type Repository struct{ Store *workspace.Store }
 
 // Retain captures a complete record and its byte inventory. It changes no current
@@ -246,6 +271,8 @@ func (repo Repository) Retain(ctx context.Context, r Record, files map[string][]
 	}
 	return ref, nil
 }
+
+// Read verifies the record, inventory and retained dependency graph, returning independent payload bytes.
 func (repo Repository) Read(ref workspace.ArtifactRef) (Record, map[string][]byte, error) {
 	return repo.read(ref, map[workspace.ArtifactRef]bool{})
 }

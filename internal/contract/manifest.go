@@ -11,6 +11,7 @@ import (
 	"strings"
 )
 
+// Member describes one ordered assembly member, its source website URL and namespaced anchor.
 type Member struct {
 	Path      string `json:"path"`
 	Source    string `json:"source"`
@@ -20,9 +21,13 @@ type Member struct {
 	Number    string `json:"number"`
 	Anchor    string `json:"anchor"`
 }
+
+// Resolution records the eligible Hugo paths before the requested subset is applied.
 type Resolution struct {
 	EligiblePaths []string `json:"eligible_paths"`
 }
+
+// Manifest binds the request, eligibility and ordered members to published HTML/style URLs.
 type Manifest struct {
 	SchemaVersion int        `json:"schema_version"`
 	Request       Request    `json:"request"`
@@ -32,8 +37,9 @@ type Manifest struct {
 	Members       []Member   `json:"members"`
 }
 
-// DecodeStrict rejects unknown/duplicate keys and trailing JSON. P2's Hugo
-// evidence decoder must NOT use this: Hugo has extensible, unknown fields.
+// DecodeStrict rejects duplicate/unknown keys, nulls, missing required fields,
+// incorrect key casing and trailing JSON. dst must be a non-nil pointer.
+// Use Hugo's evidence decoder for its extensible configuration instead.
 func DecodeStrict(data []byte, dst any) error {
 	d := json.NewDecoder(bytes.NewReader(data))
 	if err := uniqueJSON(d); err != nil {
@@ -177,7 +183,7 @@ func publicationURL(s string) bool {
 }
 
 // ValidateShape checks the versioned data contract only. Agreement with a plan,
-// canonical selection, source provenance, HTML, and resource bytes belongs to P5.
+// canonical selection, source provenance, HTML and resources belongs to assembly validation.
 func (m Manifest) ValidateShape() error {
 	if m.SchemaVersion != SchemaVersion {
 		return fmt.Errorf("unsupported manifest schema_version")

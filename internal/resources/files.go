@@ -1,5 +1,12 @@
-// Package resources captures a bounded static dependency graph from published
-// bytes. It never fetches URLs or guesses files in Hugo's source tree.
+// Package resources captures bounded static dependencies from a Hugo publication.
+//
+// Mapping resolves website URLs under one canonical BaseURL to physical relative
+// paths. Collect follows supported CSS imports/URLs through a Reader, captures
+// bytes and checks resource containers. It does not fetch external network URLs.
+// DiskReader rejects symlink components; MemoryReader supports retained-byte checks.
+//
+// StandaloneCSS tests whether print-design sheets can be combined without changing
+// resource bases. It is not a consumer CSS or layout compatibility check.
 package resources
 
 import (
@@ -14,17 +21,26 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/contract"
 )
 
+// MaxFile is the per-file byte limit enforced by the bounded resource readers.
 const MaxFile = 32 << 20
 
+// Reader returns publication-relative file bytes. Implementations must reject
+// escaping paths and satisfy the caller's stability/size requirements.
 type Reader func(string) ([]byte, error)
+
+// Mapping resolves website resource URLs into one publication rooted at a canonical BaseURL.
 type Mapping struct {
 	BaseURL string `json:"base_url"`
 }
+
+// Location pairs a canonical resource URL with its relative physical publication path.
 type Location struct {
 	URL  string `json:"url"`
 	Path string `json:"path"`
 }
 
+// Resolve maps reference relative to from into the same publication, rejecting
+// external origins, ambiguous encodings and paths outside BaseURL.
 func (m Mapping) Resolve(from, reference string) (Location, error) {
 	var zero Location
 	base, err := url.Parse(m.BaseURL)
@@ -55,6 +71,8 @@ func (m Mapping) Resolve(from, reference string) (Location, error) {
 	}
 	return Location{u.String(), rel}, nil
 }
+
+// URL maps a clean publication-relative path to its canonical website URL.
 func (m Mapping) URL(name string) (string, error) {
 	if !fs.ValidPath(name) || name == "." || strings.Contains(name, "\\") {
 		return "", fmt.Errorf("invalid publication path")
@@ -113,6 +131,8 @@ func DiskReader(root *os.Root) Reader {
 	}
 }
 
+// MemoryReader returns independent copies from files without applying DiskReader limits.
+// The caller must not mutate the map concurrently.
 func MemoryReader(files map[string][]byte) Reader {
 	return func(name string) ([]byte, error) {
 		b, ok := files[name]

@@ -15,8 +15,11 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
 )
 
+// HighOrModerate names the policy admitting HIGH/MODERATE discovery matches and
+// explicit-path sources. Every candidate still requires explicit application.
 const HighOrModerate = "high-or-moderate-v1"
 
+// Target scopes acceptance to a publication and design name, independently of proof membership.
 type Target struct {
 	Publication string `json:"publication"`
 	Design      string `json:"design"`
@@ -42,28 +45,39 @@ type Face struct {
 	Axes       []axis                 `json:"axes,omitempty"`
 	Backend    string                 `json:"backend,omitempty"`
 }
+
+// Review captures mapping identity, complete byte inventory and ordered font-role choices.
 type Review struct {
 	Identity contract.RecipeID        `json:"identity"`
 	Mapping  contract.ContentDigest   `json:"mapping"`
 	Files    []contract.InventoryFile `json:"files"`
 	Faces    []Face                   `json:"faces"`
 }
+
+// Change compares one role against accepted fonts; nil Before or After denotes addition or removal.
 type Change struct {
 	Role   string `json:"role"`
 	Before *Face  `json:"before,omitempty"`
 	After  *Face  `json:"after,omitempty"`
 }
+
+// Delta summarizes an initial, changed or unchanged candidate relative to the accepted set.
 type Delta struct {
 	Status         string   `json:"status"`
 	MappingChanged bool     `json:"mapping_changed"`
 	Changes        []Change `json:"changes"`
 }
+
+// CatalogEvidence identifies a copied catalog and, when supplied, its explicit refresh snapshot.
 type CatalogEvidence struct {
 	Provider string                 `json:"provider"`
 	File     string                 `json:"file"`
 	SHA256   contract.ContentDigest `json:"sha256"`
 	Snapshot *workspace.ArtifactRef `json:"snapshot,omitempty"`
 }
+
+// Candidate retains collection evidence and the accepted-selection revision observed at planning.
+// It is reviewable evidence, not permission to use fonts in a render.
 type Candidate struct {
 	SchemaVersion   int                    `json:"schema_version"`
 	Target          Target                 `json:"target"`
@@ -78,6 +92,8 @@ type Candidate struct {
 	Review          Review                 `json:"review"`
 	Delta           Delta                  `json:"delta"`
 }
+
+// Plan pairs a retained candidate reference with its review and collection evidence.
 type Plan struct {
 	Reference workspace.ArtifactRef `json:"reference"`
 	Candidate Candidate             `json:"candidate"`
@@ -206,6 +222,8 @@ func compare(old *Review, next Review) Delta {
 	return d
 }
 
+// ReadPlan verifies retained candidate inputs, mapping, report and fonts without
+// consulting their original paths; returned payload bytes are private evidence.
 func (s Service) ReadPlan(ref workspace.ArtifactRef) (Plan, map[string][]byte, error) {
 	var p Plan
 	r, files, err := s.repo().Read(ref)

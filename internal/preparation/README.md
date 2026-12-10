@@ -1,123 +1,75 @@
-# Portable prepared projects
+# Producing a portable TySE project
 
-P11 consumes retained assembly, captured P9 design and accepted P10 font-set
-references. It runs no Hugo, fontfind, catalog, download, FontTools or TySE process.
-[Rendering and publication](../render/README.md) are implemented by P12; author
-CLI commands are documented in the [P13 workflow](../../doc/PIPELINE-CLI.md).
+Supply retained references for a validated assembly, captured print design and
+explicitly accepted font set. Preparation reads those captured inputs only and
+runs no Hugo, fontfind or TySE process.
 
-## Operations and storage
+## Export to an empty directory
 
-`Build(ctx, repository, Inputs)` opens and revalidates the three inputs, checks the
-publication/design target and effective font requirements, and returns an immutable
-snapshot. `Snapshot.Retain` stores it without selecting a current stage. `Open`
-revalidates the retained stage against its dependency graph and captured originals.
+```go
+package example
 
-`Snapshot.Materialize` writes regular private copies into an empty absolute
-`os.Root`, with the descriptor last. It returns `Binding.InputArgs()`:
+import (
+    "context"
+    "os"
 
-```text
---publication <root>/project
---template <root>/project/design/<captured-template>
---template-css <root>/project/design/template.css
+    "github.com/npillmayer/hugo-adapter/internal/pipeline"
+    "github.com/npillmayer/hugo-adapter/internal/preparation"
+)
+
+func export(ctx context.Context, repo pipeline.Repository, in preparation.Inputs,
+    emptyDir string) (preparation.Binding, error) {
+    snapshot, err := preparation.Build(ctx, repo, in)
+    if err != nil {
+        return preparation.Binding{}, err
+    }
+    root, err := os.OpenRoot(emptyDir)
+    if err != nil {
+        return preparation.Binding{}, err
+    }
+    defer root.Close()
+    return snapshot.Materialize(ctx, root)
+}
 ```
 
-The caller supplies a PDF output outside these immutable inputs. Cancellation or
-a write failure may leave unselected job files; materialization never replaces an
-existing destination. `Files()` and `Descriptor()` return defensive copies.
+`emptyDir` must already exist, be empty and have an absolute path. Materialization
+writes private regular copies and the descriptor last. A failed operation may
+leave unselected files; retry with a fresh destination. Put render output outside
+the project inputs.
 
-`Load(root)` verifies a relocated bundle using only its bytes and supplies new
-template arguments under that root. It does not open the historical paths in
-provenance or require the original workspace. `Verify(files)` performs the same
-semantic and inventory validation on project-relative in-memory files. Validation
-establishes consistency and profile admission, not producer authenticity or a new
-act of font acceptance.
+The returned `Binding.InputArgs()` supplies `--publication`, `--template` and
+`--template-css`. Reopen a relocated export with `Load(root)` to verify bytes and
+obtain arguments under the new root. Original site/design/font/catalog paths in
+provenance are not runtime dependencies.
 
-`app.Preparer.Prepare` consumes explicit captured inputs for a registered P8
-pipeline request and selects accepted fonts/prepared input together only after
-validation and retention. Its expected revision/request guard rejects older
-completions. Failure preserves the previous project/PDF. The build/CLI layer
-still owns translating current saved settings into those inputs and checking
-desired-state freshness; preparation does not infer a live site request or change
-the publication's accepted-font registry.
+## Retain or select a project
 
-```text
-project/
-  tyse-project.json
-  document.html
-  manifest.json
-  fonts.yaml
-  fonts/fontfind-<sha256>.ttf
-  design/                         complete captured design, including scaffold
-  evidence/preparation.json       generation, profile, transform, input references
-  evidence/assembly/              original retained assembly and resource closure
-  evidence/font-acceptance.json
-  evidence/font-candidate/        plan, raw collection report and captured catalogs
-```
+`Snapshot.Retain(ctx, repo)` stores the bundle without selecting it. `Open(repo, ref)`
+revalidates the retained graph. `Verify(files)` validates an exported in-memory
+bundle; it proves consistency, not a new act of font acceptance. `Files()` and
+`Descriptor()` return copies. Use [app.Preparer](../app/README.md) or `Workflow` to
+select a prepared stage under request/freshness guards.
 
-The descriptor has exactly TySE v1's seven fields. Every other project file,
-including unused font rules/fallbacks, original assembly resources, catalog
-evidence and page scaffold inputs, has a byte size and ordinary SHA-256 entry.
-The descriptor does not inventory itself. `stage.json` remains outside the
-consumer project in managed storage. Normalized source paths and original manifest
-URLs are historical evidence; runtime content/styles/fonts/template paths are local.
+The output root contains `project/tyse-project.json`, document, manifest, mapping,
+fonts, design and captured evidence. Every project file except the descriptor is
+inventoried with its byte size and ordinary SHA-256. Do not edit the exported HTML
+or discard evidence files after validation.
 
-## Qualified transform and presentation
+## Choose admitted content and styles
 
-`oink-print-design-v1` removes only the single qualified assembly stylesheet-link
-token. Every other HTML byte, including pre/code whitespace, is preserved. The
-known structural stylesheet's SHA-256 is
-`2b84b47c2961840e283379bfec725a933b41efead81772a2a4f44c38dc18cc05`.
-Unknown styles or link qualifiers fail. Updating that stylesheet requires explicit
-transform qualification; arbitrary author CSS is never silently discarded.
+The profile admits chapter prose, headings, pre/code and the generated markerless
+ToC. It rejects authored lists, images, tables, line-break elements, inline styles,
+embedded resources and unsupported CSS, including declarations in nonmatching rules.
+Use resource-free styles, `body {hyphens:none}`, `pre {white-space:pre}` for listings,
+and markerless ToC styling. Scaffold geometry must match resolved design settings;
+author template CSS may change page/receiver background paint.
 
-The captured print design replaces that structural sheet with its ordered content
-style stream. Original HTML/CSS and the byte-identical original manifest remain
-inventoried evidence. The descriptor is authoritative for runtime stylesheet
-binding. Member order, authored numbering, wrappers, ToC membership, IDs and
-fragment references are checked again against the original manifest after the
-transform. Nothing is renumbered, flattened or rewritten to conceal unsupported
-content.
+The transform removes only the single qualified assembly stylesheet-link token;
+other HTML and the original manifest remain unchanged. Unknown structural CSS or
+link qualifiers fail rather than being discarded. Descriptor limits are 1 MiB,
+4096 files, 64 MiB per file and 512 MiB total; materialized reads further limit each
+file to 32 MiB. Symlinks and missing/extra/tampered bytes fail.
 
-The initial profile is deliberately smaller than all HTML/CSS that downstream
-libraries may support:
-
-- HTML: document metadata/envelope, headings, paragraphs, section/article/div
-  containers, anchors, code/pre, basic emphasis/span/blockquote, and the generated
-  markerless `nav > ul > li` ToC. Authored lists, images, tables, line-break elements,
-  embedded resources, inline styles and behavior attributes fail admission.
-- Content CSS: complete resource-free rule blocks; simple type/class/ID/universal
-  selectors, descendant/child/sibling combinators and selector lists; selected
-  font/color, spacing, article-break and markerless-list declarations. No at-rules,
-  functions, escapes, attribute/pseudo selectors or unknown declarations, even
-  in nonmatching rules. Colors use basic named colors or 3/6-digit hex; lengths
-  use bounded px/pt/em/rem or unitless zero. Normal CSS order/specificity and
-  `!important` remain the consumer's responsibility.
-- A design must establish `body {hyphens:none}`, `pre {white-space:pre}` when
-  needed, and `.tyse-toc {list-style:none}` (or `list-style-type:none`) when needed.
-  Other hyphenation/whitespace policies and visible list markers are rejected.
-- Scaffold: one page template with one `tyse-page` and one `tyse-main` receiver.
-  Geometry must be P9's resolved settings; author template sheets may alter
-  page/receiver background paint. More elaborate scaffolds need qualification.
-
-The visible-list gate follows an actual qualified-binary failure, not a change to
-authored content: the retained P7 TySE executable fails pagination for the added
-body list, while the otherwise identical two-member control renders without it.
-See [P11 findings](../../doc/OINK-INTEGR-PLAN.md#22-p11-implementation-record--2026-12-09).
-The generated markerless ToC remains intact and works with multiple members.
-
-## Validation boundaries
-
-Descriptor bounds match TySE v1: 1 MiB, 4096 files, 64 MiB per file, 512 MiB total.
-The current materialized reader further limits individual files to 32 MiB,
-consistent with the existing resource/font captures. It checks each file before
-retaining it, rejects all symlink components, and never fetches a URL. An
-inventoried image is still an unsupported rendering input in this profile.
-
-Portable verification repeats retained-assembly closure checks, compares the
-derived document to the exact transform, validates design/style bindings, checks
-the accepted review against the raw collection report and every font byte, and
-rejects extra/missing producer files. Missing or corrupt files never trigger
-rediscovery or repair. Fonts retain P10's static TrueType/HIGH-or-MODERATE policy.
-Content-specific glyph coverage, fitting, pagination and PDF completeness remain
-render-time responsibilities; admitted preparation is not a promise of successful
-layout for arbitrary text.
+For exact profile boundaries and transform identity, see the
+[architecture](../../doc/OINK-INTEGRATION.md#portable-prepared-project-contract-and-digests).
+Admission does not guarantee glyph coverage, fitting or successful pagination.

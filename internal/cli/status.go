@@ -14,6 +14,8 @@ import (
 	u "github.com/urfave/cli/v3"
 )
 
+// Status collects retained observations without invoking Hugo, discovery or rendering.
+// Freshness explicitly qualifies what was not rechecked.
 type Status struct {
 	Pipeline   *PipelineStatus   `json:"pipeline,omitempty"`
 	Desired    *contract.Request `json:"desired,omitempty"`
@@ -96,7 +98,7 @@ func (i *invocation) status(ctx context.Context, c *u.Command) error {
 		if err != nil {
 			return err
 		}
-		// There is no historical application timestamp in P4's active reference.
+		// The active-plan reference records identity, not application time.
 		// Do not manufacture one from a different observation.
 		v.ObservedAt = time.Time{}
 		state.Applied = &v

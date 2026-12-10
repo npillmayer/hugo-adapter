@@ -74,10 +74,10 @@ func checkTemplate(b []byte) error {
 	return nil
 }
 
-// Requirements remain fontfind's schema. P9 checks YAML and local dependency
-// closure, not font matching/acceptance semantics. P10 must use its strict reader.
+// Requirements follow fontfind's schema. Capture checks YAML and local dependency
+// closure; fontset applies strict matching and acceptance validation.
 // Path sources are rewritten to captured content-addressed files, so changing
-// their bytes changes the effective requirements digest used by P8 stage guards.
+// their bytes changes the effective requirements digest used by stage guards.
 func requirements(name string, source, captured map[string][]byte) ([]byte, error) {
 	b, ok := source[name]
 	if !ok || len(b) > 4<<20 {

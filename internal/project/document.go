@@ -25,9 +25,16 @@ type Document struct {
 	node     *yaml.Node
 }
 
-func (d *Document) Path() string                    { return d.filename }
+// Path returns the absolute settings-file location used to resolve saved relative paths.
+func (d *Document) Path() string { return d.filename }
+
+// Revision returns the loaded byte revision used by Save; empty means create only.
 func (d *Document) Revision() contract.FileRevision { return d.revision }
-func (d *Document) Bytes() []byte                   { return bytes.Clone(d.raw) }
+
+// Bytes returns an independent copy of the serialized YAML, including environment values.
+func (d *Document) Bytes() []byte { return bytes.Clone(d.raw) }
+
+// Settings returns an independent decoded settings value. It may contain private values.
 func (d *Document) Settings() Settings {
 	var s Settings
 	// The node is private, immutable, and validated before a Document is returned.
@@ -36,6 +43,8 @@ func (d *Document) Settings() Settings {
 	}
 	return s
 }
+
+// Load reads and strictly validates YAML, retaining its exact byte revision for Save.
 func Load(name string) (*Document, error) {
 	info, err := os.Lstat(name)
 	if err != nil {
@@ -98,6 +107,8 @@ func Parse(name string, b []byte) (*Document, error) {
 	}
 	return d, nil
 }
+
+// New constructs validated YAML at name without saving it. Save will require the file to be absent.
 func New(name string, s Settings) (*Document, error) {
 	if s.SchemaVersion == 0 {
 		s.SchemaVersion = contract.SchemaVersion
@@ -108,6 +119,9 @@ func New(name string, s Settings) (*Document, error) {
 	}
 	return Parse(name, b)
 }
+
+// Save atomically writes the edited YAML only if the loaded revision still matches.
+// Use the returned Document for subsequent edits; conflicts never overwrite newer settings.
 func (d *Document) Save() (*Document, error) {
 	if err := d.Settings().Validate(); err != nil {
 		return nil, err

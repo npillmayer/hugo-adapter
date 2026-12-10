@@ -1,5 +1,12 @@
-// Package assembly normalizes and validates a static Hugo assembly against an
-// explicit request and locator. Process/state coordination belongs to app.
+// Package assembly validates and captures static Hugo output against a verified request.
+//
+// Validate consumes a bounded publication-relative reader and an Expectation from
+// the overlay plan. It normalizes member IDs/links, checks the manifest and captures
+// resources. Open and VerifyRetained recheck captured bytes without the live site.
+// Callers must still guard source freshness and select the current assembly.
+//
+// Assembly acceptance is broader than the prepared renderer profile; captured
+// images or font resources are not automatically admitted to typesetting.
 package assembly
 
 import (
@@ -15,6 +22,7 @@ import (
 	"golang.org/x/net/html"
 )
 
+// Normalized owns transformed HTML and distinct raw/normalized adapter byte revisions.
 type Normalized struct {
 	Profile   contract.NormalizationProfile
 	RawDigest contract.FileRevision
@@ -212,7 +220,7 @@ func textContent(n *html.Node) string {
 }
 
 // NormalizeMembers trusts no source URL reconstructed from a logical path:
-// wrappers must agree with the manifest, which P5 must in turn bind to a plan.
+// wrappers must agree with the manifest, which the caller must bind to a verified plan.
 // It returns new bytes only. Raw output is never modified, and this result is
 // neither a validated resource closure nor a publishable assembly record.
 func NormalizeMembers(raw []byte, m contract.Manifest, base string) (Normalized, error) {

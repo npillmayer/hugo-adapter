@@ -9,6 +9,8 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
 )
 
+// Preparer validates and selects a portable project for an existing request.
+// Guard supplies additional desired-state checks at the commit boundary.
 type Preparer struct {
 	Store *workspace.Store
 	Guard CommitGuard

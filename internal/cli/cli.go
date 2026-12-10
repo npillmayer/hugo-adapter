@@ -1,5 +1,10 @@
-// Package cli translates command-line edits and operations to adapter services.
-// It never interprets Hugo configuration or renders publication content.
+// Package cli exposes the tyse-hugo command tree through Run.
+//
+// Pass arguments including the executable name, an explicit base environment and
+// separate stdout/stderr writers. Run returns an exit code instead of terminating
+// the process. Operations emit one result; help/version use ordinary text output.
+// Use --format json for the versioned public envelope. Private tool logs and
+// configuration evidence are retained in managed storage, not emitted in results.
 package cli
 
 import (
@@ -24,6 +29,8 @@ import (
 	u "github.com/urfave/cli/v3"
 )
 
+// Result is the schema-versioned public command envelope. Data is command-specific;
+// raw tool output and environment values must stay in private evidence.
 type Result struct {
 	SchemaVersion int                   `json:"schema_version"`
 	Command       string                `json:"command"`
@@ -42,6 +49,7 @@ type failure struct {
 	message string
 }
 
+// Error returns a caller-safe message with no private process details.
 func (e failure) Error() string { return e.message }
 func invalid(s string) error    { return failure{2, s} }
 
@@ -232,6 +240,8 @@ type observer struct {
 	invocation *invocation
 }
 
+// Run records a public Hugo summary and redacts captured environment values
+// from forwarded diagnostic lines; complete stdout remains private evidence.
 func (o observer) Run(ctx context.Context, c hugo.Command) hugo.ProcessResult {
 	r := o.runner.Run(ctx, c)
 	o.invocation.result.Processes = append(o.invocation.result.Processes, r.Summary)

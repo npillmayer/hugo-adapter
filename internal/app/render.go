@@ -12,11 +12,16 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
 )
 
+// Renderer records attempts, runs captured inputs and publishes verified PDFs.
+// Guard supplies live desired-state checks; nil Runner uses process supervision.
 type Renderer struct {
 	Store  *workspace.Store
 	Runner process.Runner
 	Guard  CommitGuard
 }
+
+// RenderResult separates a retained candidate from a published selection.
+// Published is authoritative; Candidate may be present even when publication loses a race.
 type RenderResult struct {
 	Attempt   workspace.ArtifactRef  `json:"attempt"`
 	Candidate *workspace.ArtifactRef `json:"candidate,omitempty"`
@@ -27,7 +32,7 @@ type RenderResult struct {
 
 // Render consumes the selected captured project for an already registered
 // request. No discovery, source edits, Hugo rebuild or settings resolution runs
-// here. P13 orchestrates those desired-state operations before registering work.
+// here. Workflow orchestrates desired-state checks before registering work.
 func (r Renderer) Render(ctx context.Context, revision contract.FileRevision, request contract.GenerationID, options render.Options) (out RenderResult, err error) {
 	stages := Stages{Store: r.Store}
 	repo := pipeline.Repository{Store: r.Store}
@@ -162,6 +167,8 @@ func (r Renderer) Recover(ctx context.Context, revision contract.FileRevision) (
 	return state, rev, err
 }
 
+// RenderStatus distinguishes the latest request/attempt from the displayed PDF
+// and its originating prepared input. It does not recheck live source freshness.
 type RenderStatus struct {
 	State            PipelineState          `json:"state"`
 	Revision         contract.FileRevision  `json:"revision"`

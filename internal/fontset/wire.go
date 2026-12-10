@@ -1,5 +1,13 @@
-// Package fontset plans explicit font collection, applies exact retained
-// candidates and reuses accepted bytes without discovery or external tools.
+// Package fontset plans explicit font collection and persists accepted font bytes.
+//
+// Use Service.Plan to capture a candidate, ReadPlan to review it, and Apply to
+// accept that exact reference. Reuse verifies an accepted publication/design pair
+// without discovery, catalog access or substitution. Refresh is a separate explicit
+// provider operation; neither refresh nor planning accepts a set.
+//
+// Candidates require a captured design, an explicit policy and configured sources.
+// The supported profile uses static monochrome TrueType; a successful collector
+// exit alone does not establish profile compatibility or glyph coverage.
 package fontset
 
 import (

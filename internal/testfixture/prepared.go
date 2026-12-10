@@ -1,4 +1,12 @@
-// Package testfixture builds disposable retained inputs for pipeline tests.
+// Package testfixture builds disposable retained inputs for internal package tests.
+//
+// New provides assembly, captured design and accepted fonts using a synchronous
+// fake collector. It registers workspace cleanup with testing.T. The helpers read
+// repository fixtures relative to an internal package test directory, so callers
+// must preserve that working-directory convention.
+//
+// Synthetic font tables exercise contracts and storage, not shaping or PDF painting.
+// Use opt-in real-tool fixtures for consumer/font compatibility qualification.
 package testfixture
 
 import (
@@ -80,11 +88,15 @@ func testFont(seed byte) []byte {
 	return b
 }
 
+// Collector is a synchronous fake fontfind collector initialized by New.
+// Its synthetic font bytes test contracts and inventories, not real shaping or PDF output.
 type Collector struct {
 	t     *testing.T
 	Calls int
 }
 
+// Run writes deterministic mapping/report output and counts invocations; it does not launch a tool.
+// Use only serially with the fixture's controlled requirements.
 func (f *Collector) Run(_ context.Context, c process.Command) process.ProcessResult {
 	f.Calls++
 	arg := func(key string) string {
@@ -136,6 +148,8 @@ func (f *Collector) Run(_ context.Context, c process.Command) process.ProcessRes
 	return process.Result(process.ProcessSummary{Status: "succeeded", Started: true, ExitCode: &zero, CleanupComplete: true}, jsonBytes(f.t, report), nil, "")
 }
 
+// Fixture owns disposable retained assembly, design and accepted fonts.
+// New registers workspace cleanup with the supplied testing.T.
 type Fixture struct {
 	Root   string
 	Store  *workspace.Store
@@ -144,6 +158,8 @@ type Fixture struct {
 	Calls  *Collector
 }
 
+// Assembly retains the checked-in chapter input with supplied structural CSS.
+// It expects a working directory two levels below the module root, as used by internal package tests.
 func Assembly(t *testing.T, s *workspace.Store, css []byte) workspace.ArtifactRef {
 	h := read(t, "../../doc/qualification/p7-pre/chapter-original.html")
 	mbytes := read(t, "../../doc/qualification/p7-pre/chapter-manifest.json")
@@ -193,6 +209,9 @@ func Assembly(t *testing.T, s *workspace.Store, css []byte) workspace.ArtifactRe
 	}
 	return ref
 }
+
+// Design captures a disposable book-a5 definition with extra appended content CSS.
+// The additional CSS must satisfy the design profile; font bytes remain synthetic.
 func (f *Fixture) Design(t *testing.T, extra string) workspace.ArtifactRef {
 	dir := filepath.Join(f.Root, "author-design")
 	files := map[string][]byte{"pages.html": read(t, "../../print-designs/book-a5/pages.html"), "publication.css": read(t, "../../print-designs/book-a5/publication.css"), "extra.css": []byte(extra), "requirements.yaml": []byte("default: {path: body.ttf}\nfallbacks: [{path: fallback.ttf}]\nrules: [{family: unused, path: unused.ttf}]\n"), "body.ttf": testFont(1), "fallback.ttf": testFont(2), "unused.ttf": testFont(3)}
@@ -214,6 +233,9 @@ func (f *Fixture) Design(t *testing.T, extra string) workspace.ArtifactRef {
 	}
 	return ref
 }
+
+// New builds a self-contained fixture using repository inputs and a fake collector.
+// Call from an internal package test; all mutable files live under t.TempDir.
 func New(t *testing.T) *Fixture {
 	f := &Fixture{Root: t.TempDir()}
 	s, e := workspace.Open(filepath.Join(f.Root, "work"), filepath.Join(f.Root, "adapter.yaml"))
@@ -240,4 +262,5 @@ func New(t *testing.T) *Fixture {
 	return f
 }
 
+// Inputs holds the three retained references needed to construct a preparation.Inputs value.
 type Inputs struct{ Assembly, Design, Fonts workspace.ArtifactRef }

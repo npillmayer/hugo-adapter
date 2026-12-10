@@ -1,5 +1,13 @@
-// Package render supervises TySE and checks candidate PDF bytes. It never selects
-// a current artifact; app owns request freshness and atomic publication.
+// Package render runs TySE against captured inputs and validates candidate PDFs.
+//
+// Most callers should use app.Renderer for request selection and publication.
+// For a lower-level session, Start captures private inputs, Running supplies launch
+// evidence, and WithLease must cover selection, one Run, retention and publication.
+// Close releases the input root after the attempt. RetainPDF stores a candidate;
+// it never selects it as the displayed PDF.
+//
+// The structural policy requires orderly TySE success and strict qpdf checks on
+// captured bytes. It does not certify visual correctness or general pagination.
 package render
 
 import (
@@ -25,11 +33,14 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
 )
 
+// ValidationProfile names strict qpdf structure and positive-page-count checks, not visual acceptance.
 const ValidationProfile = "qpdf-structural-v1"
 
 // Options accepts resolved tool paths, time budgets and explicitly captured
 // environments. Render arguments/output names are fixed by the producer.
 type Options struct{ TySE, QPDF project.ResolvedTool }
+
+// Launch records private captured invocation, prepared-project and validator provenance for one attempt.
 type Launch struct {
 	SchemaVersion     int                    `json:"schema_version"`
 	Request           contract.GenerationID  `json:"request"`
@@ -44,6 +55,8 @@ type Launch struct {
 	ValidationTimeout time.Duration          `json:"validation_timeout_ns"`
 	Started           time.Time              `json:"started"`
 }
+
+// Validation binds structural checks and positive page count to the exact candidate PDF bytes.
 type Validation struct {
 	Profile string                 `json:"profile"`
 	PDF     contract.ContentDigest `json:"pdf_sha256"`
@@ -51,17 +64,25 @@ type Validation struct {
 	Pages   int                    `json:"pages"`
 	Checks  []Check                `json:"checks"`
 }
+
+// Check records one validator invocation and its supervised process outcome.
 type Check struct {
 	Invocation process.Invocation     `json:"invocation"`
 	Arguments  []string               `json:"arguments"`
 	Process    process.ProcessSummary `json:"process"`
 }
+
+// Outcome contains a terminal attempt and private evidence. PDF is populated
+// only after validation; publication still requires a guarded application commit.
 type Outcome struct {
 	Attempt    pipeline.Attempt
 	Files      map[string][]byte
 	PDF        []byte
 	Validation Validation
 }
+
+// Session owns private inputs and one render attempt. Close it after completion
+// and hold WithLease across recording Running, Run, retention and publication.
 type Session struct {
 	store     *workspace.Store
 	launch    Launch
@@ -139,8 +160,15 @@ func Start(ctx context.Context, repo pipeline.Repository, request contract.Gener
 	ok = true
 	return &Session{store: repo.Store, launch: launch, command: cmd, validator: validator, runner: runner, root: root, snapshot: snap}, nil
 }
-func (s *Session) Close() error                    { return s.root.Close() }
+
+// Close releases the private input root; it does not delete jobs, publish output or cancel a running process.
+func (s *Session) Close() error { return s.root.Close() }
+
+// WithLease excludes recovery while fn records, runs and commits this attempt.
+// It must cover the complete attempt lifecycle, not only the child process.
 func (s *Session) WithLease(fn func() error) error { return s.store.WithJobLease(s.launch.Job, fn) }
+
+// Running returns the running attempt and launch evidence to retain/select before Run.
 func (s *Session) Running() (pipeline.Attempt, map[string][]byte) {
 	return pipeline.Attempt{Request: s.launch.Request, Prepared: s.launch.Prepared, Invocation: s.launch.Invocation, Status: "running", Diagnostics: []contract.Diagnostic{}}, map[string][]byte{"launch.json": encoded(s.launch)}
 }
@@ -178,6 +206,9 @@ func (s *Session) invoke(ctx context.Context, c process.Command, expected proces
 	}
 	return r, nil
 }
+
+// Fail converts an outcome to failed, clears candidate PDF bytes and records
+// a public code with private error evidence. Use it when post-render retention or commit fails.
 func (o *Outcome) Fail(code string, err error) {
 	if o.Files == nil {
 		o.Files = map[string][]byte{}

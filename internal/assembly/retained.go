@@ -11,12 +11,14 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
 )
 
+// Retained contains a revalidated assembly and independent captured publication bytes.
 type Retained struct {
 	Result      Result
 	Expectation Expectation
 	Publication map[string][]byte
 }
 
+// Open verifies the workspace artifact and repeats retained assembly checks without reading the live site.
 func Open(store *workspace.Store, ref workspace.ArtifactRef) (*Retained, error) {
 	files, err := store.Read(ref)
 	if err != nil {

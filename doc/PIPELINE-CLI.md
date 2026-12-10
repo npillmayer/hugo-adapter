@@ -1,6 +1,6 @@
 # Hugo-to-PDF CLI workflow
 
-P13 adds the one-shot PDF workflow to the existing urfave/cli v3 executable.
+`tyse-hugo` provides the one-shot PDF workflow through a urfave/cli v3 executable.
 All commands take the global `--adapter-config FILE` and `--format text|json`
 options. Relative settings paths are resolved from the caller's directory; there
 is no parent-directory search. Path arguments to configuration commands are also
@@ -12,14 +12,14 @@ TySE and qpdf. Fontfind, discovery catalogs and original font source files are
 needed when planning a new font candidate; ordinary builds use accepted captured
 bytes without consulting those discovery inputs. `prepare` needs the current
 Hugo context and an existing validated assembly, but launches neither a Hugo
-build nor downstream executables. `assemble` remains the P6 assembly-only command.
+build nor downstream executables. `assemble` performs assembly only.
 
 ## Configure intent and review prerequisites
 
 This example uses disposable site/theme copies and external adapter storage.
 Substitute real paths to the qualified binaries and design definitions. Initial
 Hugo configuration/inspection/overlay details remain documented in the repository
-README and the OINK integration plan.
+[README](../README.md) and [architecture](OINK-INTEGRATION.md).
 
 ```sh
 tyse-hugo --adapter-config /scratch/adapter.yaml configure site \
@@ -130,8 +130,8 @@ Applying a reviewed ID retains those exact candidate bytes; it does not rediscov
 
 ## Results, failures and recovery
 
-The existing JSON result envelope remains schema version 1. `hugo_processes`
-continues to contain Hugo summaries; the additive `tool_processes` field contains
+The JSON result envelope uses schema version 1. `hugo_processes`
+contains Hugo summaries; `tool_processes` contains
 downstream executable locations and summaries without raw logs or environment
 values. `data` is command-specific:
 
@@ -152,7 +152,7 @@ unchanged: `external_freshness` explicitly remains `not-rechecked`. A new build
 rechecks those files. `operation_status` also accounts for a terminal renderer
 record if a crash prevented the final advisory operation receipt from being saved.
 
-The exit codes retain the P6 meanings:
+Exit codes:
 
 | Exit | Meaning |
 | --- | --- |
@@ -233,13 +233,14 @@ once to stdout (JSON when requested), with the existing cancellation exit 130.
 Startup notification stays on stderr, keeping stdout machine-readable. HTTP
 status exposes only stage IDs and safe status fields, not settings, process
 environments, filesystem paths or raw tool logs. See the
-[P14 qualification record](qualification/p14/README.md) for repeatable tests and
-the supported-host browser smoke result.
+[preview qualification](qualification/p14/README.md) for repeatable tests and
+the browser smoke result. Native PDF visual display remains an open acceptance
+check; the in-app browser showed a blank PDF area, including a minimal HTTP control.
 
 ## Qualification
 
 The executable acceptance entry point is `TestRealPDFCLIMilestone`; see
-[the P13 qualification record](qualification/p13/README.md) for opt-in fixture
-paths, commands, tool identities and retained PDF evidence. The P11 rendering
-profile and P12 qpdf validation policy remain unchanged: authored lists are
+[the CLI qualification guide](qualification/p13/README.md) for opt-in fixture
+paths, commands, tool identities and retained PDF evidence. The rendering
+profile and qpdf validation policy are deliberately bounded: authored lists are
 excluded, `pre` does not wrap, and structural PDF validation is not visual proof.

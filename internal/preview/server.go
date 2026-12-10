@@ -35,6 +35,9 @@ type event struct {
 	id   string
 	data []byte
 }
+
+// Server serves committed PDF/status snapshots and embedded browser assets from one read-only Feed.
+// Construct it with New and run it with a literal loopback listener.
 type Server struct {
 	source   Feed
 	interval time.Duration
@@ -43,6 +46,7 @@ type Server struct {
 	clients  map[chan event]struct{}
 }
 
+// New constructs a server without listening. The polling interval must be between 50ms and one minute.
 func New(source Feed, interval time.Duration) (*Server, error) {
 	if source == nil || interval < 50*time.Millisecond || interval > time.Minute {
 		return nil, fmt.Errorf("preview polling interval must be between 50ms and 1m")

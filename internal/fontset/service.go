@@ -18,15 +18,22 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
 )
 
+// Service supervises explicit collection/refresh and manages accepted font references in Store.
+// A nil Runner selects the shared process supervisor.
 type Service struct {
 	Store  *workspace.Store
 	Runner process.Runner
 }
+
+// Catalog supplies a saved provider Path or a retained refresh Snapshot for one plan.
+// Supply exactly one of Path or Snapshot; planning does not refresh implicitly.
 type Catalog struct {
 	Provider string
 	Path     string
 	Snapshot *workspace.ArtifactRef
 }
+
+// Options binds collection to an explicit target, captured design, policy, tool and catalog list.
 type Options struct {
 	Target   Target
 	Design   workspace.ArtifactRef
@@ -34,12 +41,16 @@ type Options struct {
 	Tool     project.ResolvedTool
 	Catalogs []Catalog
 }
+
+// Failure reports a supervised font operation failure without exposing private output.
+// Job identifies where private diagnostic files were retained.
 type Failure struct {
 	Job       workspace.Job
 	Process   process.ProcessSummary
 	Operation string
 }
 
+// Error returns a public operation/status description, excluding tool output.
 func (f *Failure) Error() string {
 	return fmt.Sprintf("fontfind %s failed (%s); private diagnostics retained in %s", f.Operation, f.Process.Status, f.Job.Generation)
 }

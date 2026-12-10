@@ -17,11 +17,14 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
 )
 
+// Inputs selects retained assembly, design and explicitly accepted fonts; live source paths are not inputs.
 type Inputs struct {
 	Assembly workspace.ArtifactRef `json:"assembly"`
 	Design   workspace.ArtifactRef `json:"design"`
 	Fonts    workspace.ArtifactRef `json:"fonts"`
 }
+
+// Evidence binds the generated project to its producer profile, transform and captured input references.
 type Evidence struct {
 	SchemaVersion int                   `json:"schema_version"`
 	Profile       string                `json:"profile"`
@@ -29,6 +32,8 @@ type Evidence struct {
 	Generation    contract.GenerationID `json:"generation"`
 	Inputs        Inputs                `json:"inputs"`
 }
+
+// Snapshot owns a verified portable project and its captured design. Accessors return independent data.
 type Snapshot struct {
 	evidence   Evidence
 	descriptor contract.PreparedProject
@@ -36,13 +41,18 @@ type Snapshot struct {
 	design     *printdesign.Snapshot
 }
 
+// Evidence returns the preparation generation, profile and captured input references.
 func (s *Snapshot) Evidence() Evidence { return s.evidence }
+
+// Descriptor returns an independent copy of the exact consumer wire descriptor.
 func (s *Snapshot) Descriptor() contract.PreparedProject {
 	d := s.descriptor
 	d.Styles = append([]string{}, d.Styles...)
 	d.Files = append([]contract.InventoryFile{}, d.Files...)
 	return d
 }
+
+// Files returns independent project-relative bytes, including tyse-project.json.
 func (s *Snapshot) Files() map[string][]byte { return clone(s.files) }
 func clone(m map[string][]byte) map[string][]byte {
 	c := map[string][]byte{}
@@ -271,7 +281,7 @@ func Verify(all map[string][]byte) (*Snapshot, error) {
 	return &Snapshot{e, desc, files, d}, nil
 }
 
-// Retain uses the existing P8 dependency graph and never selects a current stage.
+// Retain stores the complete project with its dependency graph without selecting a current stage.
 func (s *Snapshot) Retain(ctx context.Context, repo pipeline.Repository) (workspace.ArtifactRef, error) {
 	files := map[string][]byte{}
 	prefix(files, "project/", s.files)
@@ -279,6 +289,7 @@ func (s *Snapshot) Retain(ctx context.Context, repo pipeline.Repository) (worksp
 	return repo.Retain(ctx, pipeline.Record{SchemaVersion: 1, Profile: contract.PreProfileV1, Prepared: &pipeline.Prepared{Assembly: in.Assembly, Design: in.Design, Fonts: in.Fonts, Descriptor: "project/tyse-project.json"}}, files)
 }
 
+// Open verifies a retained prepared stage, its dependency graph and the exact reconstruction from captured originals.
 func Open(repo pipeline.Repository, ref workspace.ArtifactRef) (*Snapshot, error) {
 	r, files, err := repo.Read(ref)
 	if err != nil {

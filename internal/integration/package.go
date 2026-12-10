@@ -1,5 +1,11 @@
-// Package integration verifies an explicitly located, versioned assembly
-// package. It does not discover themes, compose overlays, or write site files.
+// Package integration loads and verifies a local Hugo assembly package.
+//
+// Load checks descriptor and file inventories. BindUpstream validates the actual
+// resolved theme bytes, and CheckProjectClaims rejects incompatible project
+// collisions. AdditionalMounts returns additions only: the planner must preserve
+// the inspected site mounts and verify the resulting Hugo configuration.
+//
+// The package performs no theme discovery, download, configuration edit or build.
 package integration
 
 import (
@@ -15,6 +21,7 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/contract"
 )
 
+// Format describes one dedicated Hugo home-output format supplied by the assembly package.
 type Format struct {
 	MediaType      string `json:"mediaType"`
 	BaseName       string `json:"baseName"`
@@ -24,16 +31,22 @@ type Format struct {
 	NotAlternative bool   `json:"notAlternative"`
 	Permalinkable  bool   `json:"permalinkable"`
 }
+
+// Locator names physical publication paths relative to Hugo output, without a website base-path prefix.
 type Locator struct {
 	HTML     string   `json:"html"`
 	Manifest string   `json:"manifest"`
 	Styles   []string `json:"styles"`
 }
+
+// Upstream pins one required theme file; Alias optionally exposes it under a compatibility partial path.
 type Upstream struct {
 	Source string                `json:"source"`
 	Alias  string                `json:"alias"` // empty for an unaliased dependency
 	Digest contract.FileRevision `json:"digest"`
 }
+
+// Descriptor defines package compatibility, output contracts and exact local/upstream byte pins.
 type Descriptor struct {
 	SchemaVersion int                              `json:"schema_version"`
 	Name          string                           `json:"name"`
@@ -48,14 +61,21 @@ type Descriptor struct {
 	Files         map[string]contract.FileRevision `json:"files"`
 	Upstream      []Upstream                       `json:"upstream"`
 }
+
+// Package is a validated local descriptor and inventory. Loading it neither mounts files nor edits a site.
 type Package struct {
 	root       string
 	descriptor Descriptor
 	digest     contract.FileRevision
 }
 
-func (p *Package) Root() string                  { return p.root }
+// Root returns the canonical package directory used to construct external mounts.
+func (p *Package) Root() string { return p.root }
+
+// Digest identifies the descriptor and inventoried package bytes, including its README.
 func (p *Package) Digest() contract.FileRevision { return p.digest }
+
+// Descriptor returns an independent copy of the validated package contract.
 func (p *Package) Descriptor() Descriptor {
 	b, _ := json.Marshal(p.descriptor)
 	var d Descriptor
@@ -109,6 +129,9 @@ func inventory(root string, omitDescriptor bool) (map[string]contract.FileRevisi
 	})
 	return files, err
 }
+
+// Load validates package.json and the exact local file inventory, rejecting missing,
+// extra, modified or symlinked inputs. It does not discover or download a theme.
 func Load(root string) (*Package, error) {
 	root, err := filepath.Abs(root)
 	if err != nil {
@@ -171,10 +194,13 @@ func Load(root string) (*Package, error) {
 	return &Package{root: root, descriptor: d, digest: contract.FileHash(data)}, nil
 }
 
+// Mount maps one external source into a Hugo virtual target.
 type Mount struct {
 	Source string `json:"source"`
 	Target string `json:"target"`
 }
+
+// Binding records checked upstream source bytes and the alias mounts needed by compatibility hooks.
 type Binding struct {
 	Owner           string                           `json:"owner"`
 	Directory       string                           `json:"directory"`
@@ -250,11 +276,13 @@ func (p *Package) CheckProjectClaims(projectFiles []string) error {
 	return nil
 }
 
-// AdditionalMounts supplies only package/alias additions. P4 must preserve the
+// AdditionalMounts supplies only package/alias additions. The planner must preserve the
 // site's existing mounts and verify the composed result through Hugo.
 func (p *Package) AdditionalMounts(b Binding) []Mount {
 	return append([]Mount{{filepath.Join(p.root, "layouts"), "layouts"}, {filepath.Join(p.root, "static", "tyse"), "static/tyse"}}, b.Aliases...)
 }
+
+// ClaimedPaths returns the package and upstream virtual paths that project files must not override.
 func (p *Package) ClaimedPaths() []string {
 	paths := []string{}
 	for name := range p.descriptor.Files {

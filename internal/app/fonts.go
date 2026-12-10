@@ -32,6 +32,9 @@ func fontContext(settings string, env []string) (*project.Document, project.Pipe
 	s := d.Settings()
 	return d, c, fontset.Target{Publication: s.Proofs[s.Active.Proof].Publication, Design: c.DesignName}, nil
 }
+
+// Plan captures a candidate using the active publication design. A nonempty
+// refreshProvider explicitly refreshes one configured catalog; accepted fonts remain unchanged.
 func (f Fonts) Plan(ctx context.Context, settings string, env []string, refreshProvider string) (fontset.Plan, error) {
 	var zero fontset.Plan
 	_, c, t, err := fontContext(settings, env)
@@ -72,6 +75,9 @@ func (f Fonts) Plan(ctx context.Context, settings string, env []string, refreshP
 	}
 	return f.service().Plan(ctx, fontset.Options{Target: t, Design: design, Policy: c.AcceptancePolicy, Tool: c.Fontfind, Catalogs: catalogs})
 }
+
+// Apply accepts the specified candidate under current settings and workspace
+// revision guards. It never reruns discovery or substitutes another candidate.
 func (f Fonts) Apply(ctx context.Context, settings string, env []string, candidate workspace.ArtifactRef) (*fontset.Accepted, error) {
 	d, c, t, err := fontContext(settings, env)
 	if err != nil {
@@ -95,6 +101,8 @@ func (f Fonts) Apply(ctx context.Context, settings string, env []string, candida
 	}
 	return f.service().Apply(ctx, t, design, c.AcceptancePolicy, candidate, guard)
 }
+
+// Reuse verifies the active publication/design accepted set without invoking fontfind or reading catalogs.
 func (f Fonts) Reuse(ctx context.Context, settings string, env []string) (*fontset.Accepted, error) {
 	_, c, t, err := fontContext(settings, env)
 	if err != nil {
@@ -106,6 +114,8 @@ func (f Fonts) Reuse(ctx context.Context, settings string, env []string) (*fonts
 	}
 	return f.service().Reuse(t, design, c.AcceptancePolicy)
 }
+
+// RefreshCatalog captures one configured provider catalog without selecting fonts or changing author catalogs.
 func (f Fonts) RefreshCatalog(ctx context.Context, settings string, env []string, provider string) (workspace.ArtifactRef, error) {
 	_, c, _, err := fontContext(settings, env)
 	if err != nil {

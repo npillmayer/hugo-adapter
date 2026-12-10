@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// PreProfileV1 identifies the bounded P7 contract, not arbitrary HTML/CSS or
+// PreProfileV1 identifies the bounded prepared-project profile, not arbitrary HTML/CSS or
 // fonts: normal/pre, explicit CSS, captured static TrueType faces, project v1.
 const PreProfileV1 = "tyse-pre-v1"
 

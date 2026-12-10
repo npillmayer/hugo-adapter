@@ -1,128 +1,64 @@
-# One-shot rendering and PDF publication
+# Rendering and validating a captured project
 
-P12 consumes a retained P11 project. `render` materializes private inputs, runs
-TySE, captures a candidate and validates its bytes. `app.Renderer` registers and
-finishes attempts against the selected request. Neither package discovers fonts,
-runs Hugo, reads live author designs, edits source files or serves a preview.
+Use [app.Workflow or app.Renderer](../app/README.md) for normal publication. They
+coordinate request registration, selected prepared inputs, leases and atomic PDF
+selection. This package runs one captured project and retains validation evidence.
 
-## Calling the API
+## Render an already selected project
 
-1. Register a request with `app.Stages.Begin`, then select its captured project
-   using `app.Preparer.Prepare` (or explicitly select an existing retained project).
-2. Call `app.Renderer.Render(ctx, revision, request, render.Options{...})` with
-   resolved absolute TySE and qpdf executable paths, positive time budgets and
-   explicitly captured environments. Zero budgets default to two minutes for
-   TySE and 30 seconds for each qpdf operation. No ambient environment is inherited.
-3. Use `Renderer.Status` to distinguish the latest request/prepared project/attempt
-   from the displayed PDF and its originating request/prepared project.
-4. Read the selected PDF with `render.ReadPDF`, which verifies its retained
-   provenance and byte digest. A candidate reference returned by `Render` is not
-   evidence that publication succeeded: check `Published` or the committed state.
+The caller must supply the request/revision returned by preparation, resolved
+absolute TySE/qpdf executables, explicit environments and an appropriate freshness
+guard:
 
-`pipeline.tools.qpdf` is an optional settings entry with the same executable,
-timeout and process-environment fields as TySE/fontfind. Omission preserves old
-assembly/font workflows; rendering requires a concrete validator. P13 wires
-settings resolution, executable lookup and CLI commands to this API. These APIs consume
-an explicitly registered request; P13 also owns saved-settings/desired-state
-freshness and choosing the intended captured project before starting it.
+```go
+package example
 
-Configuration/input/tool-capture errors detected before registration return to
-the caller without selecting an attempt. The caller should register the new
-request first and surface those synchronous errors; it must not describe a
-preflight failure as a completed render. Once registered, launched attempts have
-a durable running/terminal status as described below.
+import (
+    "context"
 
-`render.Start` is the lower-level allocation boundary. `Session.Running` supplies
-an immutable launch record. Hold `Session.WithLease` across selecting the running
-attempt, its single `Run` call, retaining its outcome and publication. Close the
-session afterwards. `app.Renderer` performs that protocol.
+    "github.com/npillmayer/hugo-adapter/internal/app"
+    "github.com/npillmayer/hugo-adapter/internal/contract"
+    "github.com/npillmayer/hugo-adapter/internal/render"
+    "github.com/npillmayer/hugo-adapter/internal/workspace"
+)
 
-## Inputs, process supervision and evidence
-
-Each attempt gets an owned `jobs/generation-…/output/` directory:
-
-```text
-project/                  private copies of the complete P11 bundle
-candidate/document.pdf    TySE output, outside its inputs
-validation/document.pdf   exact captured bytes checked by qpdf
+func renderSelected(ctx context.Context, store *workspace.Store,
+    revision contract.FileRevision, request contract.GenerationID,
+    options render.Options, guard app.CommitGuard) (app.RenderResult, error) {
+    return (app.Renderer{Store: store, Guard: guard}).Render(ctx, revision, request, options)
+}
 ```
 
-The immutable stage graph is never passed as a process output destination. The
-adapter constructs all input/output arguments; arbitrary extra render flags and
-external output paths are not accepted. The portable input graph is checked before
-launch and after rendering/validation. Editing live font/design sources cannot
-change those captured bytes; modifying job input copies rejects the result.
+Inspect `Published`, not just `Candidate`. A valid retained candidate may lose a
+freshness race and remain unselected. Failures preserve the previously selected
+PDF and report the current attempt separately. A nil guard performs no extra live
+source check; use `Workflow` for saved-settings orchestration.
 
-Launch evidence binds the request, prepared reference, project generation,
-assembly/design/accepted-font references, descriptor SHA-256, tool hashes,
-argument order, working directory, environment identities and time budgets.
-Environment values are not serialized. Raw stdout, stderr, launch errors and
-validation/publication error details stay in private inventoried files. Public
-status contains sanitized diagnostics. Tool hashes are rechecked before and after
-each invocation. They identify executable bytes, not the entire OS/interpreter/
-dynamic-library environment or a cryptographically authenticated tool distribution.
+`Options` contains separate TySE and qpdf settings. Zero API time budgets use two
+minutes for TySE and 30 seconds per qpdf invocation. Configured positive budgets
+override them. No ambient environment is inherited.
 
-The existing process supervisor runs explicit commands without a shell, enforces
-per-command timeouts and bounded logs (4 MiB stdout, 256 KiB stderr), and cleans up
-the process group. Success requires a started process, exit zero, complete cleanup
-and no truncated logs. TySE's human-readable completion message is never parsed.
-The separately qualified P7/P11 consumer profile still applies; P12 does not qualify
-an arbitrary newly built TySE binary or expand the authored-list profile.
+## Use a session directly
 
-## PDF validation
+1. `Start` verifies retained inputs and allocates private copies; it runs no tool.
+2. Hold `Session.WithLease` while retaining/selecting `Running()`, calling `Run`
+   once, retaining its terminal attempt and handling publication.
+3. For a successful outcome, `RetainPDF` checks its evidence and stores candidate
+   bytes. It does not publish; select the result only under request/revision guards.
+4. Close the session after the complete lifecycle.
 
-Runtime dependency: **qpdf**, qualified here at **12.4.3**. The
-`qpdf-structural-v1` policy requires:
+`ReadPDF` verifies retained PDF/provenance bytes without rerunning tools. It does
+not itself check preview eligibility; the caller must select a committed reference.
+Raw launch/error/stdout/stderr evidence remains private.
 
-- A stable regular candidate file, currently bounded to 32 MiB by the shared
-  resource reader; symlink components are rejected.
-- A PDF signature and final `%%EOF` marker, followed by full structural checks.
-- `qpdf --check` on the captured validation copy, with exit **0** and complete
-  supervision. Warnings/recovery (including exit 3) are failures.
-- `qpdf --show-npages` on the same bytes, with exit 0 and a strictly numeric,
-  positive page count. No expected chapter page count is hardcoded in production.
-- An unchanged validation-copy digest and unchanged prepared inputs afterwards.
+## Handle validation and recovery
 
-qpdf checks PDF syntax/structure; its own help explicitly excludes page-content
-semantics. This policy does not prove visual correctness, glyph coverage,
-accessibility or successful layout of every future document. Those remain separate
-qualification/typesetter concerns. There is no prefix-only fallback if qpdf is
-missing or fails. PDF records retain the digest, page count, process summaries,
-validator invocations and logs; readback checks their relationship to the exact
-prepared project and output bytes without executing tools again.
+A candidate must be a stable regular PDF file (currently at most 32 MiB), have a
+signature/final EOF marker, pass `qpdf --check` with exit 0, and produce a positive
+numeric `--show-npages` result. Warnings/recovery exits fail. Input, validation-copy
+and executable changes also reject the candidate. qpdf checks structure, not visual
+fidelity, glyph coverage or successful layout of arbitrary content.
 
-## Publication, failure and recovery
-
-The running attempt is selected before launching TySE. A terminal attempt and any
-validated candidate PDF are retained first. One compare-and-swap of the existing
-pipeline-state reference then selects both attempt and PDF. Readers see either the
-old complete selection or the new complete selection. This is atomic visibility,
-not a promise of directory-entry durability through power loss.
-
-Failure keeps the previously published PDF and the selected prepared input. A
-request without a successful PDF continues to have none. Cancellation stops
-external work but does not suppress recording its terminal failure: short storage
-operations use a detached context, guarded by the same request and revision.
-A newer request, a same-request competing attempt, or an away-and-back request
-change prevents an old completion/failure from changing the current selection.
-Retained successful candidates that lose this race remain unselected evidence.
-
-A PDF-retention/publication failure records a failed attempt if storage remains
-usable. If storage itself prevents that status write, the API reports the error;
-it cannot claim a durable update. Once storage is available, `Renderer.Recover`
-can mark the still-running record as interrupted. Its OS job lease prevents it
-from recovering an active adapter owner. Recovery never adopts an orphan candidate
-or claims that an orphan process was cleaned up. Any remaining child output stays
-inside that uncommitted job. A successful PDF from an earlier request remains
-selected. The CLI exposes explicit `recover`; future preview startup can use the same API;
-P12 does not start a daemon, watcher or automatic job scheduler.
-
-## Tests
-
-Deterministic tests share disposable P11 inputs and inject bounded process results
-for failure/publication/concurrency controls. Separate tests exercise real process
-launch failure, timeout and cancellation. `TestRealPDFValidator` uses real qpdf on
-valid, malformed, truncated and zero-page PDF fixtures. `TestRealPDFPublication`
-runs the copied Markdown → Hugo → preparation → TySE → qpdf → publication workflow
-for base, derived and control cases and an actual pagination failure. See the
-[qualification record](../../doc/qualification/p12/README.md) for opt-in inputs.
+Use explicit `app.RecoverPipeline` or `tyse-hugo recover` after interrupted work.
+Recovery refuses active leases and never publishes orphan output. Preview startup
+does not recover jobs. See the [CLI guide](../../doc/PIPELINE-CLI.md) for tool setup.

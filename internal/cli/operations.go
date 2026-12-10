@@ -87,6 +87,7 @@ func (i *invocation) inspect(ctx context.Context, c *u.Command) error {
 	return inspectErr
 }
 
+// PlanView presents retained plan/application state while keeping desired-state matching separate from external freshness.
 type PlanView struct {
 	Plan           plan.Plan `json:"plan"`
 	Applied        bool      `json:"applied"`
@@ -221,6 +222,7 @@ func (i *invocation) applyPlan(ctx context.Context, c *u.Command) error {
 	return err
 }
 
+// AssemblyView pairs assembly promotion status with retained artifact locations.
 type AssemblyView struct {
 	Outcome   app.Outcome       `json:"outcome"`
 	Artifacts map[string]string `json:"artifacts"`

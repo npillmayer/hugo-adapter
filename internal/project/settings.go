@@ -1,4 +1,15 @@
-// Package project manages adapter-owned settings, not Hugo's configuration.
+// Package project loads and edits adapter-owned YAML settings.
+//
+// Load retains a byte revision. Typed Document edits return validated copies;
+// Save uses that revision to reject concurrent changes. Parse and New create
+// unsaved documents and cannot grant permission to overwrite an existing file.
+// Editing a proof does not activate it; use Document.Use explicitly.
+//
+// Resolve normalizes proof intent and captures a caller-supplied environment without
+// running Hugo. Saved filesystem paths resolve beside the settings file, while
+// EditSite receives an explicit command working directory. Hugo config spellings
+// remain source-relative. Environment formatting is redacted; Bytes and Settings
+// still contain the original private values.
 package project
 
 import (
@@ -13,6 +24,8 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
 )
 
+// Settings is the adapter YAML schema. Pipeline may be nil for assembly-only use.
+// Relative saved filesystem paths resolve beside the settings file.
 type Settings struct {
 	SchemaVersion  int                    `yaml:"schemaVersion"`
 	Hugo           Hugo                   `yaml:"hugo"`
@@ -23,6 +36,9 @@ type Settings struct {
 	Active         Active                 `yaml:"active,omitempty"`
 	Pipeline       *PipelineSettings      `yaml:"pipeline,omitempty"`
 }
+
+// Hugo selects source, ordered configuration and process context. ConfigFiles and
+// ConfigDir remain source-relative; executable lookup belongs to the invoking service.
 type Hugo struct {
 	Clock              string    `yaml:"clock,omitempty"`
 	BaseURL            string    `yaml:"baseURL,omitempty"`
@@ -34,6 +50,9 @@ type Hugo struct {
 	Environment        string    `yaml:"environment"`
 	ProcessEnvironment Overrides `yaml:"processEnvironment,omitempty"`
 }
+
+// Publication defines a root and default assembly policies. PrintDesign selects
+// a registered downstream design; PageTemplate is independent assembly metadata.
 type Publication struct {
 	PrintDesign        string `yaml:"printDesign,omitempty"`
 	Root               string `yaml:"root"`
@@ -43,6 +62,9 @@ type Publication struct {
 	PageTemplate       string `yaml:"pageTemplate,omitempty"`
 	ChapterNumbers     string `yaml:"chapterNumbers,omitempty"`
 }
+
+// Proof selects a publication subset. Exactly one of All or Include must be set;
+// nil policy pointers inherit defaults rather than supplying false.
 type Proof struct {
 	Publication        string    `yaml:"publication"`
 	Include            *[]string `yaml:"include,omitempty"`
@@ -51,6 +73,8 @@ type Proof struct {
 	TOC                *bool     `yaml:"toc,omitempty"`
 	OmittedReferences  string    `yaml:"omittedReferences,omitempty"`
 }
+
+// Active names the proof used by Resolve; editing another proof does not activate it.
 type Active struct {
 	Proof string `yaml:"proof,omitempty"`
 }
@@ -80,6 +104,8 @@ func (p Proof) selection() (contract.Selection, error) {
 	s := contract.Selection{Mode: "include", Paths: append([]string{}, (*p.Include)...)}
 	return s, s.Validate()
 }
+
+// Validate checks schema, policy and reference consistency without invoking Hugo or tools.
 func (s Settings) Validate() error {
 	if s.Hugo.Clock != "" {
 		if _, err := time.Parse(time.RFC3339, s.Hugo.Clock); err != nil {
@@ -173,6 +199,7 @@ func sortedKeys[V any](m map[string]V) []string {
 	return keys
 }
 
+// Context contains resolved Hugo input paths and identities, excluding environment values.
 type Context struct {
 	Clock          string                 `json:"clock,omitempty"`
 	BaseURL        string                 `json:"base_url,omitempty"`
@@ -185,6 +212,8 @@ type Context struct {
 	WorkDir        string                 `json:"work_dir"`
 	IntegrationDir string                 `json:"integration_dir"`
 }
+
+// Resolved binds normalized proof intent to a Hugo context and captured process environment.
 type Resolved struct {
 	Request              contract.Request `json:"request"`
 	Context              Context          `json:"context"`

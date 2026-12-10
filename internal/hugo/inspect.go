@@ -18,9 +18,14 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
 )
 
+// ErrIncomplete means required effective configuration or capability evidence is unavailable.
 var ErrIncomplete = errors.New("inspection incomplete")
+
+// ErrStale means observed inspection inputs changed while they were being checked.
 var ErrStale = errors.New("inspection inputs changed")
 
+// Options selects source-only or full inspection and explicit invocation overrides.
+// ManagedOverlay must identify retained adapter-owned candidate bytes.
 type Options struct {
 	SourceOnly    bool     `json:"source_only"`
 	Language      string   `json:"language"`
@@ -35,6 +40,8 @@ type binding struct {
 	Context project.Context
 	Options Options
 }
+
+// Inspector probes Hugo through Runner; a nil Runner uses bounded process supervision.
 type Inspector struct{ Runner Runner }
 
 func makeBinding(doc *project.Document, base []string, o Options) (binding, project.Environment, error) {
@@ -95,7 +102,7 @@ func makeBinding(doc *project.Document, base []string, o Options) (binding, proj
 // Inspect returns a report even when effective resolution fails. Ordinary full
 // inspection failures also return ErrIncomplete/ErrStale, so nil error cannot
 // accidentally certify a failed process. Source-only never launches a process
-// or creates storage. Full probes are limited to the P0-qualified local setup.
+// or creates storage. Full probes require the qualified local-module setup.
 func (in Inspector) Inspect(ctx context.Context, doc *project.Document, baseEnv []string, o Options) (snap *Snapshot, err error) {
 	b, env, err := makeBinding(doc, baseEnv, o)
 	if err != nil {
@@ -517,6 +524,7 @@ func prepareCache(work string) error {
 	})
 }
 
+// Freshness describes a recheck of observed configuration inputs, not live page-content freshness.
 type Freshness struct {
 	Unchanged bool      `json:"unchanged"`
 	CheckedAt time.Time `json:"checked_at"`
@@ -524,7 +532,7 @@ type Freshness struct {
 }
 
 // CheckFreshness only checks observed configuration inputs. It does not rerun
-// Hugo or upgrade the snapshot's coverage. P4 must still verify its candidate.
+// Hugo or upgrade the snapshot's coverage. Planning must still verify its candidate.
 func (s *Snapshot) CheckFreshness(doc *project.Document, baseEnv []string, o Options) (Freshness, error) {
 	f := Freshness{CheckedAt: time.Now().UTC()}
 	b, env, err := makeBinding(doc, baseEnv, o)

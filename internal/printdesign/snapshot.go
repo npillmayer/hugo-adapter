@@ -17,11 +17,14 @@ import (
 	"reflect"
 )
 
+// Source identifies one pinned definition in the base-to-derived capture order.
 type Source struct {
 	Name       string                 `json:"name"`
 	Revision   contract.ContentDigest `json:"revision"`
 	Definition string                 `json:"definition"`
 }
+
+// Evidence describes resolved geometry, active files, inheritance provenance and captured byte inventory.
 type Evidence struct {
 	SchemaVersion      int                      `json:"schema_version"`
 	Name               string                   `json:"name"`
@@ -45,12 +48,17 @@ type Snapshot struct {
 	revision contract.ContentDigest
 }
 
+// Revision returns the byte digest of resolved.json, distinct from the source definition pin.
 func (s *Snapshot) Revision() contract.ContentDigest { return s.revision }
+
+// Evidence returns an independent decoded copy of resolved.json.
 func (s *Snapshot) Evidence() Evidence {
 	var e Evidence
 	_ = json.Unmarshal(s.files["resolved.json"], &e)
 	return e
 }
+
+// Files returns independent copies of every captured and generated design file.
 func (s *Snapshot) Files() map[string][]byte {
 	f := map[string][]byte{}
 	for n, b := range s.files {
@@ -168,11 +176,13 @@ func (s *Snapshot) design() *pipeline.Design {
 	e := s.evidence
 	return &pipeline.Design{Name: e.Name, Revision: s.revision, Requirements: e.Requirements, Template: e.Template, ContentStyles: append([]string{}, e.ContentStyles...), TemplateStyles: []string{e.TemplateCSS}}
 }
+
+// Retain stores the captured design and inventory without selecting it for any publication or request.
 func (s *Snapshot) Retain(ctx context.Context, repo pipeline.Repository) (workspace.ArtifactRef, error) {
 	return repo.Retain(ctx, pipeline.Record{SchemaVersion: 1, Profile: s.evidence.Profile, Design: s.design()}, s.files)
 }
 
-// Open verifies a P9 capture without consulting or repairing source files.
+// Open verifies a retained design capture without consulting or repairing source files.
 func Open(repo pipeline.Repository, ref workspace.ArtifactRef) (*Snapshot, error) {
 	r, files, err := repo.Read(ref)
 	if err != nil {
@@ -193,6 +203,7 @@ func Open(repo pipeline.Repository, ref workspace.ArtifactRef) (*Snapshot, error
 	return s, nil
 }
 
+// Binding contains absolute materialized paths for the scaffold, requirements and ordered publication styles.
 type Binding struct {
 	Template      string
 	TemplateCSS   string
@@ -200,6 +211,7 @@ type Binding struct {
 	ContentStyles []string
 }
 
+// TemplateArgs returns literal TySE --template and --template-css arguments; it runs no process.
 func (b Binding) TemplateArgs() []string {
 	return []string{"--template", b.Template, "--template-css", b.TemplateCSS}
 }

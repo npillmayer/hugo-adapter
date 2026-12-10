@@ -8,6 +8,7 @@ import (
 	"sort"
 )
 
+// Object preserves the full Hugo JSON object, including fields unknown to this adapter.
 type Object map[string]json.RawMessage
 
 // JSON evidence deliberately permits unknown fields and null/zero values.
@@ -77,6 +78,8 @@ func required[T any](o Object, key string) (T, error) {
 	return v, nil
 }
 
+// Effective pairs the complete config tree with the subset needed for overlay planning.
+// ProjectMounts preserves full options; mount-stream records alone are insufficient.
 type Effective struct {
 	Raw              Object
 	DefaultLanguage  string
@@ -86,6 +89,8 @@ type Effective struct {
 	ProjectMounts    []Object
 }
 
+// DecodeConfig decodes qualified Hugo config JSON, retaining unknown fields.
+// It does not prove that the invocation or source inputs are qualified for planning.
 func DecodeConfig(data []byte) (Effective, error) {
 	o, err := decodeObject(data)
 	if err != nil {
@@ -160,6 +165,7 @@ func mountShape(o Object) error {
 	return nil
 }
 
+// MountGroup retains one module owner and its ordered mount records from Hugo stdout.
 type MountGroup struct {
 	Path    string
 	Version string

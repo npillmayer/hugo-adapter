@@ -23,6 +23,9 @@ type ownership struct {
 	SchemaVersion int    `json:"schema_version"`
 	SettingsFile  string `json:"settings_file"`
 }
+
+// Store owns an open workspace directory and its settings-path identity.
+// Close it after all readers, transactions and job leases have finished.
 type Store struct {
 	root  *os.Root
 	owner []byte
@@ -104,9 +107,11 @@ func open(dir, settingsFile string, create bool) (*Store, error) {
 	ok = true
 	return s, nil
 }
+
+// Close releases the workspace directory handle; it does not delete retained artifacts.
 func (s *Store) Close() error { return s.root.Close() }
 
-// WithLock allows later application code to check desired state and update a
+// WithLock lets application code check desired state and update a
 // reference while holding one workspace lock. It does not roll back a callback's
 // already completed writes; each operation has its own commit point.
 func (s *Store) WithLock(fn func(*Transaction) error) error {
@@ -136,6 +141,8 @@ func kindOK(k string) bool {
 	return false
 }
 
+// ArtifactRef addresses an immutable artifact by namespace and ID.
+// Its spelling alone does not establish existence, integrity or publication.
 type ArtifactRef struct {
 	Kind string `json:"kind"`
 	ID   string `json:"id"`
@@ -149,9 +156,13 @@ type artifactIndex struct {
 	Files         map[string]contract.FileRevision `json:"files"`
 }
 
+// Put retains an inventoried artifact under the workspace lock. Identical
+// existing bytes are accepted; a different payload cannot replace the artifact.
 func (s *Store) Put(ref ArtifactRef, files map[string][]byte) error {
 	return s.WithLock(func(t *Transaction) error { return t.Put(ref, files) })
 }
+
+// Put retains an artifact inside the active WithLock callback without reacquiring its lock.
 func (t *Transaction) Put(ref ArtifactRef, files map[string][]byte) error {
 	if t == nil || !t.active.Load() {
 		return fmt.Errorf("workspace transaction is closed")
@@ -280,11 +291,14 @@ func (s *Store) Read(ref ArtifactRef) (map[string][]byte, error) {
 	return result, nil
 }
 
+// Reference is an atomic selection of an existing artifact, separate from the artifact itself.
 type Reference struct {
 	SchemaVersion int         `json:"schema_version"`
 	Artifact      ArtifactRef `json:"artifact"`
 }
 
+// Reference reads a named selection and its compare-and-swap revision.
+// An absent selection returns zero values and a nil error.
 func (s *Store) Reference(name string) (Reference, contract.FileRevision, error) {
 	if !contract.Name(name) {
 		return Reference{}, "", fmt.Errorf("invalid reference name")
@@ -305,9 +319,14 @@ func (s *Store) Reference(name string) (Reference, contract.FileRevision, error)
 	}
 	return v, rev, nil
 }
+
+// UpdateReference verifies the target artifact and selects it only if expected
+// matches the current reference revision; empty expected requires absence.
 func (s *Store) UpdateReference(name string, expected contract.FileRevision, ref ArtifactRef) error {
 	return s.WithLock(func(t *Transaction) error { return t.UpdateReference(name, expected, ref) })
 }
+
+// UpdateReference performs the same revision-checked selection within an active transaction.
 func (t *Transaction) UpdateReference(name string, expected contract.FileRevision, ref ArtifactRef) error {
 	if t == nil || !t.active.Load() {
 		return fmt.Errorf("workspace transaction is closed")
@@ -329,6 +348,8 @@ func (t *Transaction) UpdateReference(name string, expected contract.FileRevisio
 	_, err = replace(t.store.root, path.Join("state", name+".json"), expected, b, t.store.root.Rename)
 	return err
 }
+
+// AllocateGeneration creates an owned empty Hugo output directory and returns its ID and absolute path.
 func (s *Store) AllocateGeneration() (contract.GenerationID, string, error) {
 	var id contract.GenerationID
 	var dest string
@@ -340,6 +361,7 @@ func (s *Store) AllocateGeneration() (contract.GenerationID, string, error) {
 	return id, dest, err
 }
 
+// AllocateGeneration creates a Hugo generation within an active workspace transaction.
 func (t *Transaction) AllocateGeneration() (contract.GenerationID, string, error) {
 	if t == nil || !t.active.Load() {
 		return "", "", fmt.Errorf("workspace transaction is closed")

@@ -11,10 +11,13 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/contract"
 )
 
+// ToolIdentity binds executable bytes and path, not shared libraries or the entire host runtime.
 type ToolIdentity struct {
 	Path   string                 `json:"path"`
 	SHA256 contract.ContentDigest `json:"sha256"`
 }
+
+// Invocation records a tool/context identity while omitting literal arguments and environment values.
 type Invocation struct {
 	SchemaVersion int                    `json:"schema_version"`
 	Identity      contract.RecipeID      `json:"identity"`
@@ -69,13 +72,17 @@ func Capture(c Command) (Invocation, error) {
 	return in, err
 }
 
-// Raw arguments and environment can contain credentials. An explicit Command
-// remains executable, but incidental formatting/logging exposes only paths/counts.
+// MarshalJSON exposes executable/directory paths and argument/environment counts.
+// Raw arguments and environment values remain available only through explicit fields.
 func (c Command) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Executable, Directory         string
 		Arguments, EnvironmentEntries int
 	}{c.Executable, c.Dir, len(c.Args), len(c.Env)})
 }
-func (c Command) String() string   { b, _ := c.MarshalJSON(); return string(b) }
+
+// String formats paths and argument/environment counts, never their values.
+func (c Command) String() string { b, _ := c.MarshalJSON(); return string(b) }
+
+// GoString uses the same redacted representation as String.
 func (c Command) GoString() string { return c.String() }

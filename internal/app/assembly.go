@@ -1,5 +1,13 @@
-// Package app coordinates adapter operations; it does not interpret Markdown
-// or perform typesetting. Assembly success and current-result promotion differ.
+// Package app coordinates saved proof settings, assembly, preparation and PDF publication.
+//
+// Use Workflow.Run for the complete build or prepare path, Fonts for explicit
+// font planning/application, and Assembler for assembly-only use. These services
+// require owned workspace storage and explicit process environments. Lower-level
+// Stages, Preparer and Renderer calls require the caller to register a request and
+// supply any live-input commit guard. Retaining an artifact is not publication.
+//
+// Failed or superseded work preserves the last selected PDF. Status reads retained
+// observations; RecoverPipeline is an explicit operation, never a preview side effect.
 package app
 
 import (
@@ -20,22 +28,36 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
 )
 
+// RequestedAssembly names the most recently registered assembly launch reference.
 const RequestedAssembly = "requested-assembly"
+
+// CurrentAssembly names the last successfully validated and promoted assembly reference.
 const CurrentAssembly = "current-assembly"
 
+// ErrInvalidated means source or configuration observations changed before assembly promotion.
 var ErrInvalidated = errors.New("assembly inputs changed")
+
+// ErrPrerequisite means required assembly setup is missing or incompatible with the verified plan.
 var ErrPrerequisite = errors.New("assembly context is not ready")
 
+// Assembler coordinates verified plans, finite Hugo builds and guarded assembly promotion.
+// A nil Runner uses the shared bounded process supervisor.
 type Assembler struct {
 	Plans  plan.Service
 	Runner hugo.Runner
 }
 
-// These aliases preserve the application API; assembly owns its retained schema.
+// Launch is the assembly invocation evidence exposed by the application API.
 type Launch = assembly.Launch
+
+// InventoryFile is the retained assembly inventory entry exposed by the application API.
 type InventoryFile = assembly.InventoryFile
+
+// Result is the retained validated-assembly record exposed by the application API.
 type Result = assembly.Result
 
+// Outcome distinguishes generated evidence from promotion. Inspect Promoted and
+// Superseded; retaining an artifact does not make it the current assembly.
 type Outcome struct {
 	Generation  contract.GenerationID `json:"generation"`
 	Status      string                `json:"status"`

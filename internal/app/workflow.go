@@ -24,9 +24,12 @@ import (
 // belongs in private evidence, never interpolated into CLI diagnostics.
 type Prerequisite struct{ Code, Message, Next string }
 
+// Error returns the public prerequisite message without private failure details.
 func (e *Prerequisite) Error() string               { return e.Message }
 func prerequisite(code, message, next string) error { return &Prerequisite{code, message, next} }
 
+// Operation is a workflow receipt for one request. A terminal render record
+// can supersede a receipt left running by an interrupted final status write.
 type Operation struct {
 	SchemaVersion int                    `json:"schema_version"`
 	Request       contract.GenerationID  `json:"request"`
@@ -43,6 +46,7 @@ type Operation struct {
 	Diagnostics   []contract.Diagnostic  `json:"diagnostics"`
 }
 
+// ReadOperation verifies and decodes a retained workflow receipt without launching tools.
 func ReadOperation(s *workspace.Store, ref workspace.ArtifactRef) (Operation, error) {
 	var o Operation
 	if !pipeline.IsRef(ref, "pipeline-operations") {
@@ -81,11 +85,16 @@ func saveOperation(ctx context.Context, s *workspace.Store, o Operation) (worksp
 	return ref, err
 }
 
+// Workflow orchestrates saved settings, assembly, accepted-font reuse, preparation and rendering.
+// Its Store must belong to the supplied settings path; it does not implicitly accept prerequisites.
 type Workflow struct {
 	Store     *workspace.Store
 	Assembler Assembler
 	Runner    process.Runner
 }
+
+// WorkflowResult reports selected state and artifact locations even when a build fails.
+// Check Published before treating an artifacts PDF path as output from the latest request.
 type WorkflowResult struct {
 	Operation Operation             `json:"operation"`
 	State     PipelineState         `json:"state"`

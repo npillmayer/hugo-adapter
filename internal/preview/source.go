@@ -1,5 +1,12 @@
-// Package preview observes committed adapter records. It never schedules builds,
-// runs tools, accepts candidates, recovers jobs or modifies managed storage.
+// Package preview serves committed PDF bytes and build status over loopback HTTP.
+//
+// Use Source with an existing owned workspace, New with an explicit polling
+// interval, and Listen with a literal loopback address. Server.Run owns the listener
+// until context cancellation and waits for streams/observation to stop.
+//
+// Preview never starts tools, schedules builds or recovers jobs. Only current or
+// previously committed PDFs are eligible; retained candidates alone are not served.
+// Snapshots omit filesystem paths, raw logs and process-environment values.
 package preview
 
 import (
@@ -26,6 +33,8 @@ type Snapshot struct {
 	MatchesLatest bool                  `json:"pdf_matches_latest"`
 	Freshness     string                `json:"external_freshness"`
 }
+
+// PDF exposes one committed PDF identity and its relative immutable URL, without filesystem paths.
 type PDF struct {
 	ID       string                `json:"id"`
 	URL      string                `json:"url"`
@@ -37,11 +46,13 @@ type PDF struct {
 // server avoid repeatedly validating the entire captured input graph when idle.
 type Source struct{ Store *workspace.Store }
 
+// Revision reads the atomic pipeline-reference byte identity without loading its full dependency graph.
 func (s Source) Revision() (contract.FileRevision, error) {
 	_, rev, err := s.Store.Reference(app.CurrentPipeline)
 	return rev, err
 }
 
+// Observe verifies selected state and derives public workflow/PDF status without running tools or reading live sources.
 func (s Source) Observe() (Snapshot, error) {
 	v := Snapshot{SchemaVersion: 1, Status: "idle", Freshness: "not-rechecked"}
 	r, err := (app.Renderer{Store: s.Store}).Status()

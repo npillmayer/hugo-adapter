@@ -1,4 +1,13 @@
-// Package process supervises explicit external commands without a shell.
+// Package process runs explicit external commands with bounded supervision.
+//
+// Command requires absolute executable/directory paths and a complete environment;
+// nil Env is empty. Lookup searches only the supplied PATH. ProcessRunner.Run uses
+// no shell and reports launch, timeout, cancellation, output-limit and process-group
+// cleanup failures. Process supervision is supported on Darwin and Linux.
+//
+// Check ProcessResult.Success rather than only the leader exit code. JSON and fmt
+// output redact arguments/environment values and omit captured logs; explicit
+// Stdout, Stderr and PrivateError access is for private evidence or controlled parsing.
 package process
 
 import (
@@ -11,12 +20,17 @@ import (
 	"time"
 )
 
+// Command supplies an absolute executable and working directory, literal arguments
+// and the complete child environment. Nil Env means empty, never ambient inheritance.
 type Command struct {
 	Executable string
 	Args       []string
 	Dir        string
 	Env        []string
 }
+
+// ProcessSummary is the public outcome of supervision. A zero ExitCode alone
+// is insufficient: inspect Status or ProcessResult.Success for cleanup/truncation failures.
 type ProcessSummary struct {
 	Status          string        `json:"status"`
 	Started         bool          `json:"started"`
@@ -27,6 +41,9 @@ type ProcessSummary struct {
 	Truncated       bool          `json:"truncated"`
 	CleanupComplete bool          `json:"cleanup_complete"`
 }
+
+// ProcessResult separates public status from private captured output and error details.
+// Use Stdout, Stderr and PrivateError only for private diagnostics or controlled parsing.
 type ProcessResult struct {
 	Summary        ProcessSummary
 	stdout, stderr []byte
@@ -43,17 +60,36 @@ func Result(summary ProcessSummary, stdout, stderr []byte, detail string) Proces
 	return ProcessResult{summary, append([]byte(nil), stdout...), append([]byte(nil), stderr...), detail}
 }
 
-func (r ProcessResult) Success() bool                { return r.Summary.Status == "succeeded" }
-func (r ProcessResult) Stdout() []byte               { return append([]byte(nil), r.stdout...) }
-func (r ProcessResult) Stderr() []byte               { return append([]byte(nil), r.stderr...) }
-func (r ProcessResult) PrivateError() string         { return r.detail }
-func (r ProcessResult) MarshalJSON() ([]byte, error) { return json.Marshal(r.Summary) }
-func (r ProcessResult) String() string               { b, _ := r.MarshalJSON(); return string(b) }
-func (r ProcessResult) GoString() string             { return r.String() }
+// Success reports whether the runner classified the complete operation as succeeded.
+func (r ProcessResult) Success() bool { return r.Summary.Status == "succeeded" }
 
+// Stdout returns an independent copy of private captured stdout.
+func (r ProcessResult) Stdout() []byte { return append([]byte(nil), r.stdout...) }
+
+// Stderr returns an independent copy of private captured stderr.
+func (r ProcessResult) Stderr() []byte { return append([]byte(nil), r.stderr...) }
+
+// PrivateError returns unredacted launch or wait details; do not expose them as public diagnostics.
+func (r ProcessResult) PrivateError() string { return r.detail }
+
+// MarshalJSON serializes only the public process summary.
+func (r ProcessResult) MarshalJSON() ([]byte, error) { return json.Marshal(r.Summary) }
+
+// String formats only the public process summary.
+func (r ProcessResult) String() string { b, _ := r.MarshalJSON(); return string(b) }
+
+// GoString keeps Go-syntax formatting limited to the public summary.
+func (r ProcessResult) GoString() string { return r.String() }
+
+// Runner executes an explicit command and reports failures through ProcessResult.
+// Injected runners must preserve supervision and privacy semantics expected by callers.
 type Runner interface {
 	Run(context.Context, Command) ProcessResult
 }
+
+// ProcessRunner bounds runtime, captured output and process-group cleanup on Darwin/Linux.
+// Nonpositive fields use defaults: 30s runtime, 4MiB stdout, 256KiB stderr,
+// 200ms termination grace and 2s cleanup.
 type ProcessRunner struct {
 	Timeout               time.Duration
 	MaxStdout, MaxStderr  int
@@ -88,6 +124,8 @@ type capture struct {
 	once     sync.Once
 }
 
+// Write counts the complete stream while retaining at most limit bytes. It
+// signals overflow once and reports a full write so the supervisor controls shutdown.
 func (b *capture) Write(p []byte) (int, error) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -100,6 +138,9 @@ func (b *capture) Write(p []byte) (int, error) {
 	}
 	return n, nil
 }
+
+// Run executes c without a shell and returns launch, timeout, cancellation,
+// output-limit and cleanup failures in its result. It never inherits ambient Env.
 func (p ProcessRunner) Run(parent context.Context, c Command) (result ProcessResult) {
 	p = p.defaults()
 	start := time.Now()

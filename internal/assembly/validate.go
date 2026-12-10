@@ -12,6 +12,7 @@ import (
 	"golang.org/x/net/html"
 )
 
+// Expectation binds validation to a verified plan: exact request, locations, style pins and profiles.
 type Expectation struct {
 	Request        contract.Request
 	BaseURL        string
@@ -21,6 +22,9 @@ type Expectation struct {
 	Validation     contract.ValidationProfile
 	Normalization  contract.NormalizationProfile
 }
+
+// Validated contains normalized HTML and captured dependency bytes ready for guarded retention.
+// The caller still owns input-freshness checks and selection of the current assembly.
 type Validated struct {
 	Manifest   contract.Manifest
 	Normalized Normalized

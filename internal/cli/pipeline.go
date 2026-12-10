@@ -171,12 +171,15 @@ func (i *invocation) inspectDesign(ctx context.Context, c *u.Command) error {
 	return nil
 }
 
+// ToolProcess reports a downstream executable and public process summary, excluding raw logs and environment values.
 type ToolProcess struct {
 	Executable string                 `json:"executable"`
 	Process    process.ProcessSummary `json:"process"`
 }
 type toolObserver struct{ inv *invocation }
 
+// Run records only downstream process summaries; raw output is retained by
+// the invoking service. The service supplies the per-tool context deadline.
 func (o toolObserver) Run(ctx context.Context, c process.Command) process.ProcessResult {
 	runner := o.inv.runner
 	if runner == nil {
@@ -310,6 +313,8 @@ func (i *invocation) allProcesses() []hugo.ProcessSummary {
 	return all
 }
 
+// PipelineStatus separates desired settings, accepted inputs, operation status and displayed PDF provenance.
+// MatchesLastRequest is not a live-source freshness guarantee.
 type PipelineStatus struct {
 	OperationStatus    string                   `json:"operation_status,omitempty"`
 	Desired            *project.PipelineContext `json:"desired,omitempty"`

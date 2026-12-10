@@ -1,5 +1,17 @@
-// Package workspace provides owned storage and atomic reference primitives.
-// It makes no claim that a stored plan or assembly has been validated.
+// Package workspace provides owned storage, immutable artifacts and atomic selections.
+//
+// Open creates or verifies ownership by the canonical settings-file path;
+// OpenExisting never adopts a directory. Put captures exact files and Read verifies
+// the complete inventory. UpdateReference selects an existing artifact with a
+// compare-and-swap revision; retention by itself does not validate or publish it.
+//
+// WithLock callbacks must use Transaction methods and must not reacquire the writer
+// lock. Job leases span external work and publication independently of short storage
+// transactions. Callers must close Store and any returned os.Root handles.
+//
+// Locks are cooperative and managed writes require Darwin or Linux. Atomic rename
+// gives reference visibility, not a power-loss durability guarantee; arbitrary
+// external editors can still race observations and writes.
 package workspace
 
 import (
@@ -14,10 +26,14 @@ import (
 )
 
 var (
+	// ErrConflict means a compare-and-swap revision no longer matches; reload before deciding what to write.
 	ErrConflict = errors.New("revision conflict")
-	ErrBusy     = errors.New("another adapter writer holds the lock")
-	ErrUnowned  = errors.New("destination is not owned by this workspace")
-	ErrCorrupt  = errors.New("managed artifact was modified")
+	// ErrBusy means another owner holds the requested writer lock or job lease.
+	ErrBusy = errors.New("another adapter writer holds the lock")
+	// ErrUnowned means the path, marker or object cannot be used as managed storage.
+	ErrUnowned = errors.New("destination is not owned by this workspace")
+	// ErrCorrupt means retained bytes differ from their ownership inventory.
+	ErrCorrupt = errors.New("managed artifact was modified")
 )
 
 // CanonicalPath resolves existing ancestors, including /tmp's macOS alias,

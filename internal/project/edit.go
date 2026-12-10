@@ -9,19 +9,27 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+// RootContent is an edit instruction for inclusion of a publication root body.
 type RootContent string
 
 const (
+	// IncludeRoot explicitly includes the root body.
 	IncludeRoot RootContent = "include"
-	OmitRoot    RootContent = "omit"
+	// OmitRoot explicitly excludes the root body.
+	OmitRoot RootContent = "omit"
+	// InheritRoot removes a proof override; publications cannot inherit this setting.
 	InheritRoot RootContent = "inherit"
 )
 
+// PublicationEdit changes only non-nil fields of a named publication.
 type PublicationEdit struct {
 	PrintDesign                                         *string
 	Root, Language, Order, PageTemplate, ChapterNumbers *string
 	RootContent                                         *RootContent
 }
+
+// ProofEdit changes supplied proof fields. Include replaces the complete subset;
+// All clears Include. Neither operation changes the active proof.
 type ProofEdit struct {
 	Publication       *string
 	Include           *[]string
@@ -30,6 +38,9 @@ type ProofEdit struct {
 	TOC               *bool
 	OmittedReferences *string
 }
+
+// SiteEdit changes supplied Hugo/storage fields. AutoConfig removes explicit
+// ConfigFiles and is mutually exclusive with supplying them.
 type SiteEdit struct {
 	Clock, BaseURL                                                      *string
 	Source, Executable, ConfigDir, Environment, WorkDir, IntegrationDir *string
@@ -63,6 +74,7 @@ func stringEdit(n *yaml.Node, key string, value *string) {
 	}
 }
 
+// EditPublication returns a validated copy with the named publication fields changed; it does not save.
 func (d *Document) EditPublication(name string, p PublicationEdit) (*Document, error) {
 	if !contract.Name(name) {
 		return nil, fmt.Errorf("invalid publication name")
@@ -78,6 +90,8 @@ func (d *Document) EditPublication(name string, p PublicationEdit) (*Document, e
 		return rootEdit(n, p.RootContent, false)
 	})
 }
+
+// EditProof returns a validated copy with the named proof changed; it neither saves nor activates it.
 func (d *Document) EditProof(name string, p ProofEdit) (*Document, error) {
 	if !contract.Name(name) {
 		return nil, fmt.Errorf("invalid proof name")
@@ -103,6 +117,8 @@ func (d *Document) EditProof(name string, p ProofEdit) (*Document, error) {
 		return rootEdit(n, p.RootContent, true)
 	})
 }
+
+// Use returns a copy selecting an existing proof. Call Save to persist the selection.
 func (d *Document) Use(name string) (*Document, error) {
 	if _, ok := d.Settings().Proofs[name]; !ok {
 		return nil, fmt.Errorf("unknown proof")
@@ -110,7 +126,8 @@ func (d *Document) Use(name string) (*Document, error) {
 	return d.edited(func(root *yaml.Node) error { put(mapping(root, "active"), "proof", name); return nil })
 }
 
-// cwd is the command-time base for path-valued arguments. Hugo config file and
+// EditSite returns a validated copy using cwd as the base for path arguments.
+// It does not save. Hugo config file and
 // config-directory spellings remain source-relative; executable names without
 // a slash are left for PATH resolution during inspection.
 func (d *Document) EditSite(p SiteEdit, cwd string) (*Document, error) {

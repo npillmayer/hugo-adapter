@@ -14,11 +14,14 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/resources"
 )
 
+// Binding supplies absolute paths for a materialized portable project and its captured scaffold.
 type Binding struct {
 	Publication string
 	Design      printdesign.Binding
 }
 
+// InputArgs returns literal --publication, --template and --template-css arguments.
+// The caller must add an output destination outside the prepared inputs.
 func (b Binding) InputArgs() []string {
 	return append([]string{"--publication", b.Publication}, b.Design.TemplateArgs()...)
 }

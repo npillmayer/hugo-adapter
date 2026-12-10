@@ -13,7 +13,10 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
 )
 
+// ErrOutdated means accepted requirements or policy do not match the requested design; plan and apply explicitly.
 var ErrOutdated = errors.New("accepted font requirements are out of date; plan and apply a new candidate")
+
+// ErrNotAccepted means no accepted reference exists for the publication/design pair.
 var ErrNotAccepted = errors.New("no font set has been accepted for this publication/design")
 
 type acceptedRecord struct {
@@ -32,16 +35,27 @@ type Accepted struct {
 	files        map[string][]byte
 }
 
-func (a *Accepted) Reference() workspace.ArtifactRef     { return a.ref }
+// Reference returns the retained accepted-set identity, not a candidate reference.
+func (a *Accepted) Reference() workspace.ArtifactRef { return a.ref }
+
+// Requirements returns the effective requirements byte digest used for reuse checks.
 func (a *Accepted) Requirements() contract.ContentDigest { return a.requirements }
-func (a *Accepted) Target() Target                       { return a.target }
-func (a *Accepted) Policy() string                       { return a.policy }
+
+// Target returns the publication/design pair that owns this accepted selection.
+func (a *Accepted) Target() Target { return a.target }
+
+// Policy returns the named policy under which the candidate was accepted.
+func (a *Accepted) Policy() string { return a.policy }
+
+// Review returns an independent copy of the accepted mapping and ordered face evidence.
 func (a *Accepted) Review() Review {
 	b, _ := json.Marshal(a.review)
 	var r Review
 	_ = json.Unmarshal(b, &r)
 	return r
 }
+
+// Files returns independent copies of the complete mapping/font closure, including unused fallbacks and rules.
 func (a *Accepted) Files() map[string][]byte {
 	m := map[string][]byte{}
 	for n, b := range a.files {
@@ -50,6 +64,8 @@ func (a *Accepted) Files() map[string][]byte {
 	return m
 }
 
+// OpenAccepted verifies an explicit retained accepted set and its candidate/design evidence.
+// It does not require that the reference is still the target's current selection.
 func (s Service) OpenAccepted(ref workspace.ArtifactRef) (*Accepted, error) {
 	r, files, err := s.repo().Read(ref)
 	if err != nil {
@@ -76,6 +92,9 @@ func (s Service) OpenAccepted(ref workspace.ArtifactRef) (*Accepted, error) {
 	}
 	return &Accepted{ref, a.Target, r.Fonts.Requirements, r.Fonts.Policy, p.Candidate.Review, payload}, nil
 }
+
+// Current reads and verifies the target's accepted set and selection revision.
+// It returns ErrNotAccepted when no set has been selected.
 func (s Service) Current(t Target) (*Accepted, contract.FileRevision, error) {
 	if !t.valid() {
 		return nil, "", fmt.Errorf("invalid font target")

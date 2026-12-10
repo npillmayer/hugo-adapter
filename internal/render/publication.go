@@ -16,6 +16,8 @@ import (
 
 var publicationChecks = []string{ValidationProfile, "positive-page-count", "captured-inputs-unchanged"}
 
+// RetainPDF verifies a successful outcome against its retained terminal attempt
+// and stores PDF bytes. It does not publish them; the application must select the reference.
 func RetainPDF(ctx context.Context, repo pipeline.Repository, attempt workspace.ArtifactRef, o Outcome) (workspace.ArtifactRef, error) {
 	if o.Attempt.Status != "succeeded" || len(o.PDF) == 0 {
 		return workspace.ArtifactRef{}, fmt.Errorf("render has no validated PDF")

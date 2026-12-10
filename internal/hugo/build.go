@@ -8,6 +8,7 @@ import (
 	"strings"
 )
 
+// BuildResult combines the finite Hugo process outcome with its private pre-build probe evidence.
 type BuildResult struct {
 	Process ProcessResult
 	Probes  []ProbeEvidence

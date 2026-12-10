@@ -1,5 +1,13 @@
-// Package printdesign resolves pinned local definitions and captures effective
-// inputs. It does not discover fonts, prepare publication HTML or render PDFs.
+// Package printdesign resolves pinned base/derived definitions into captured designs.
+//
+// Resolve accepts an absolute entry definition and its exact byte digest. Derived
+// settings replace supplied keys; whole template/requirements files replace their
+// inherited counterparts, and CSS appends in base-to-derived order. Pins must match;
+// resolution never repairs them or finds a newer base.
+//
+// Retain and Open use managed storage; FromFiles verifies an exported capture.
+// Materialize writes to an empty absolute root and returns local tool arguments.
+// These operations do not select fonts or qualify arbitrary consumer HTML/CSS.
 package printdesign
 
 import (

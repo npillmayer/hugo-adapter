@@ -10,7 +10,8 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// Optional, independently versioned extension to settings v1. Reading or editing
+// PipelineSettings is an optional, independently versioned settings extension.
+// Reading or editing
 // assembly-only settings never resolves these tools, catalogs or design files.
 type PipelineSettings struct {
 	SchemaVersion   int                     `yaml:"schemaVersion"`
@@ -19,30 +20,41 @@ type PipelineSettings struct {
 	Tools           PipelineTools           `yaml:"tools"`
 	Fonts           FontSettings            `yaml:"fonts"`
 }
+
+// DesignSource pins exact local definition-file bytes with an ordinary SHA-256 digest.
 type DesignSource struct {
 	File     string                 `yaml:"file"`
 	Revision contract.ContentDigest `yaml:"revision"`
 }
+
+// PipelineTools configures independent TySE, fontfind and optional qpdf invocations.
 type PipelineTools struct {
 	TySE     ToolSettings  `yaml:"tyse"`
 	Fontfind ToolSettings  `yaml:"fontfind"`
 	QPDF     *ToolSettings `yaml:"qpdf,omitempty"`
 }
+
+// ToolSettings defines an executable, positive duration spelling and explicit environment overrides.
 type ToolSettings struct {
 	Executable         string    `yaml:"executable"`
 	Timeout            string    `yaml:"timeout,omitempty"`
 	ProcessEnvironment Overrides `yaml:"processEnvironment,omitempty"`
 }
+
+// CatalogSettings selects a saved fontconfig or macos catalog without refreshing it.
 type CatalogSettings struct {
 	Provider string `yaml:"provider"`
 	Path     string `yaml:"path"`
 }
+
+// FontSettings supplies ordered saved catalogs and an explicitly named acceptance policy.
 type FontSettings struct {
 	Catalogs []CatalogSettings `yaml:"catalogs,omitempty"`
 	// Explicit named policy; fontset validates it at plan/apply time. No default.
 	AcceptancePolicy string `yaml:"acceptancePolicy,omitempty"`
 }
 
+// Validate checks pipeline structure and settings syntax without reading design/catalog files or tools.
 func (s PipelineSettings) Validate() error {
 	if s.SchemaVersion != 1 || s.ConsumerProfile != contract.PreProfileV1 || len(s.Designs) == 0 {
 		return fmt.Errorf("unsupported or incomplete pipeline settings")
@@ -89,12 +101,16 @@ func (d *Document) SetPipeline(s PipelineSettings) (*Document, error) {
 	return d.edited(func(n *yaml.Node) error { put(n, "pipeline", s); return nil })
 }
 
+// ResolvedTool carries a configured timeout and captured environment. Executable
+// may still be a bare name; invoking services must resolve it explicitly.
 type ResolvedTool struct {
 	Executable    string                 `json:"executable"`
 	Timeout       time.Duration          `json:"timeout_ns"`
 	EnvironmentID contract.EnvironmentID `json:"environment_id"`
 	Environment   Environment            `json:"-"`
 }
+
+// PipelineContext binds the active publication design, consumer profile, tools and font policy.
 type PipelineContext struct {
 	DesignName       string                 `json:"design_name"`
 	DesignFile       string                 `json:"design_file"`

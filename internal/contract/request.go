@@ -9,13 +9,18 @@ import (
 	"unicode/utf8"
 )
 
+// SchemaVersion is the supported adapter request and manifest wire version.
 const SchemaVersion = 1
 
+// Selection chooses all eligible members or a nonempty set of unique logical paths.
+// Include paths filter membership; Hugo supplies their rendering order.
 type Selection struct {
 	Mode  string   `json:"mode"`
 	Paths []string `json:"paths,omitempty"`
 }
 
+// Request is normalized assembly intent with an optional context-bound revision.
+// Use ValidateIntent before binding context and Validate before sending it to Hugo.
 type Request struct {
 	SchemaVersion      int            `json:"schema_version"`
 	ConfigRevision     ConfigRevision `json:"config_revision,omitempty"`
@@ -32,6 +37,7 @@ type Request struct {
 	OmittedReferences  string         `json:"omitted_references"`
 }
 
+// Diagnostic carries caller-visible advice. Callers must exclude secrets and raw tool output.
 type Diagnostic struct {
 	Code       string `json:"code"`
 	Phase      string `json:"phase"`
@@ -44,17 +50,26 @@ type Diagnostic struct {
 var namePattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
 var languagePattern = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9-]*$`)
 
-func Name(s string) bool     { return namePattern.MatchString(s) && s != "." && s != ".." }
+// Name reports whether s is a supported bounded identifier for named settings or artifacts.
+func Name(s string) bool { return namePattern.MatchString(s) && s != "." && s != ".." }
+
+// Language checks the adapter language-name syntax, not membership in a language registry.
 func Language(s string) bool { return languagePattern.MatchString(s) }
+
+// Text reports whether s is valid UTF-8 without Unicode control characters.
 func Text(s string) bool {
 	return utf8.ValidString(s) && !strings.ContainsFunc(s, unicode.IsControl)
 }
+
+// LogicalPath checks an absolute canonical Hugo page path, not a filesystem path or URL.
 func LogicalPath(s string) error {
 	if !Text(s) || !strings.HasPrefix(s, "/") || path.Clean(s) != s || strings.ContainsAny(s, `\?#`) {
 		return fmt.Errorf("expected a canonical Hugo logical path")
 	}
 	return nil
 }
+
+// Validate checks the selection mode and unique canonical paths; it does not check page existence.
 func (s Selection) Validate() error {
 	switch s.Mode {
 	case "all":
@@ -80,6 +95,8 @@ func (s Selection) Validate() error {
 	}
 	return nil
 }
+
+// ValidateIntent checks supported request policies and selection syntax without requiring a revision.
 func (r Request) ValidateIntent() error {
 	if r.SchemaVersion != SchemaVersion {
 		return fmt.Errorf("unsupported request schema_version")
@@ -101,6 +118,8 @@ func (r Request) ValidateIntent() error {
 	}
 	return r.Selection.Validate()
 }
+
+// Validate checks intent and requires a well-formed bound configuration revision.
 func (r Request) Validate() error {
 	if err := r.ValidateIntent(); err != nil {
 		return err

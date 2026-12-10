@@ -11,8 +11,10 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
 )
 
+// CurrentPipeline names the atomic selection of workflow, prepared input, render attempt and PDF.
 const CurrentPipeline = "current-pipeline"
 
+// ErrSuperseded means the expected pipeline request or state revision is no longer current.
 var ErrSuperseded = errors.New("pipeline request was superseded")
 
 // PipelineState selects immutable records in one atomic reference replacement.
@@ -30,14 +32,18 @@ type PipelineState struct {
 	PreviousPDFs []workspace.ArtifactRef `json:"previous_pdfs,omitempty"`
 	Operation    *workspace.ArtifactRef  `json:"operation,omitempty"`
 }
+
+// StageUpdate replaces supplied stage references atomically; nil fields preserve their selections.
 type StageUpdate struct {
 	Fonts, Prepared, Attempt, PDF, Operation *workspace.ArtifactRef
 }
 
-// Stages supplies storage transitions only. P9–P12 must qualify their inputs and
+// Stages supplies storage transitions only. Calling services must qualify inputs and
 // outcomes before constructing records; no subprocess or PDF validator runs here.
 type Stages struct{ Store *workspace.Store }
 
+// Current reads selected stage references and their revision. With no selection,
+// it returns schema version 1, empty stage references and an empty revision.
 func (s Stages) Current() (PipelineState, contract.FileRevision, error) {
 	ref, rev, err := s.Store.Reference(CurrentPipeline)
 	if err != nil || rev == "" {
@@ -123,6 +129,8 @@ func (s Stages) Advance(ctx context.Context, expected contract.FileRevision, req
 // and must call commit only after freshness checks. Never reacquire workspace.
 type CommitGuard func(commit func() error) error
 
+// AdvanceGuarded checks request/revision and invokes guard before selecting retained stages.
+// A nil guard adds no live-source checks; callers must supply any required freshness policy.
 func (s Stages) AdvanceGuarded(ctx context.Context, expected contract.FileRevision, request contract.GenerationID, u StageUpdate, guard CommitGuard) (PipelineState, contract.FileRevision, error) {
 	return s.changeGuarded(ctx, expected, guard, func(state *PipelineState) error {
 		if state.Request != request || !pipeline.RequestID(request) {

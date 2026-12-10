@@ -10,6 +10,7 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/contract"
 )
 
+// Overrides applies explicit assignments and removals to a caller-supplied environment.
 type Overrides struct {
 	Set   map[string]string `yaml:"set,omitempty"`
 	Unset []string          `yaml:"unset,omitempty"`
@@ -17,6 +18,7 @@ type Overrides struct {
 
 var envName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
+// Validate rejects invalid names, NUL values and duplicate or conflicting instructions.
 func (o Overrides) Validate() error {
 	seen := map[string]bool{}
 	for k, v := range o.Set {
@@ -36,9 +38,10 @@ func (o Overrides) Validate() error {
 
 // Environment holds captured execution values in memory only. JSON and fmt
 // deliberately expose names/redaction, never values. Entries explicitly opts
-// into the values needed for a future child process.
+// into the values needed for a child process.
 type Environment struct{ values map[string]string }
 
+// Entries returns sorted NAME=VALUE strings for a child process. The result contains secrets.
 func (e Environment) Entries() []string {
 	out := make([]string, 0, len(e.values))
 	for _, k := range sortedKeys(e.values) {
@@ -46,10 +49,14 @@ func (e Environment) Entries() []string {
 	}
 	return out
 }
+
+// Identity hashes all captured entries without exposing their values.
 func (e Environment) Identity() contract.EnvironmentID {
 	b, _ := json.Marshal(e.Entries())
 	return contract.EnvironmentHash(b)
 }
+
+// Redacted returns a new map containing names and redaction markers only.
 func (e Environment) Redacted() map[string]string {
 	out := map[string]string{}
 	for k := range e.values {
@@ -57,9 +64,18 @@ func (e Environment) Redacted() map[string]string {
 	}
 	return out
 }
+
+// MarshalJSON emits redacted environment names rather than values.
 func (e Environment) MarshalJSON() ([]byte, error) { return json.Marshal(e.Redacted()) }
-func (e Environment) String() string               { return fmt.Sprint(e.Redacted()) }
-func (e Environment) GoString() string             { return e.String() }
+
+// String formats redacted environment names rather than values.
+func (e Environment) String() string { return fmt.Sprint(e.Redacted()) }
+
+// GoString keeps Go-syntax formatting redacted as well.
+func (e Environment) GoString() string { return e.String() }
+
+// Apply validates and copies base, then removes Unset names and applies Set.
+// It never reads the ambient process environment; nil base starts empty.
 func (o Overrides) Apply(base []string) (Environment, error) {
 	if err := o.Validate(); err != nil {
 		return Environment{}, err
@@ -84,6 +100,8 @@ func (o Overrides) Apply(base []string) (Environment, error) {
 	return Environment{values}, nil
 }
 
+// EnvironmentChange is one set, unset or inherit edit. Inherit removes a saved
+// override so the caller-supplied base environment can provide that name.
 type EnvironmentChange struct{ Name, Action, Value string }
 
 func editEnvironment(o Overrides, changes []EnvironmentChange) (Overrides, error) {

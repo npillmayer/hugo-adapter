@@ -1,5 +1,13 @@
-// Package preparation produces portable TySE v1 projects from retained assembly,
-// print-design and accepted-font inputs. It does not invoke any external tool.
+// Package preparation produces portable TySE projects from retained assembly,
+// design and explicitly accepted fonts.
+//
+// Build validates the captured graph and applies the qualified stylesheet-link
+// transform without running tools. Retain stores the result without selecting it.
+// Materialize writes private copies into an empty absolute root; Load verifies a
+// relocated bundle using only its bytes and supplies relocated TySE arguments.
+//
+// Keep render output outside prepared inputs. Profile admission preserves chapter
+// content but does not guarantee glyph coverage, fitting or successful pagination.
 package preparation
 
 import (
@@ -18,7 +26,7 @@ import (
 	"golang.org/x/net/html"
 )
 
-// This transform deliberately replaces exactly the qualified structural sheet
+// Transform names the exact replacement of the qualified structural sheet
 // with the captured design's content stream. Unknown source CSS is never dropped.
 const Transform = "oink-print-design-v1"
 const assemblyStyle = contract.ContentDigest("2b84b47c2961840e283379bfec725a933b41efead81772a2a4f44c38dc18cc05")
@@ -113,7 +121,7 @@ func validLength(v string, positive, negative bool) bool {
 
 type cssRule struct{ selector, property, value string }
 
-// A deliberately small grammar, not a second CSS engine. P11 admits only
+// A deliberately small grammar, not a second CSS engine. Preparation admits only
 // resource-free rules used by this profile; even nonmatching declarations pass
 // the same property/value checks. More CSS requires a new qualified profile.
 func rules(data []byte) ([]cssRule, error) {
@@ -263,7 +271,7 @@ func validateDesign(d *printdesign.Snapshot, needsPre, needsTOC bool) error {
 	if needsTOC && !markerless {
 		return fmt.Errorf("print content CSS requires a markerless generated ToC")
 	}
-	// Geometry comes from P9's resolved settings; author template sheets may
+	// Geometry comes from resolved design settings; author template sheets may
 	// change page paint. Broader scaffold/flow behavior is not this milestone.
 	for _, n := range e.TemplateStyles {
 		if n == "geometry.css" {

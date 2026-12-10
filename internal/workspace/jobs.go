@@ -11,6 +11,7 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/contract"
 )
 
+// Job is the ownership token for a mutable downstream output directory, not a retained stage.
 type Job struct {
 	SchemaVersion int                   `json:"schema_version"`
 	Generation    contract.GenerationID `json:"generation"`
@@ -19,7 +20,7 @@ type Job struct {
 
 // AllocateJob creates isolated mutable output for downstream processes. It never
 // creates/selects a stage artifact; callers capture verified bytes with Put later.
-// Legacy builds/<id>/hugo markers and APIs remain unchanged.
+// Hugo builds use AllocateGeneration; downstream jobs have separate ownership markers.
 func (s *Store) AllocateJob(tool string) (Job, string, error) {
 	var job Job
 	var output string
@@ -75,6 +76,8 @@ func (s *Store) checkJob(job Job) error {
 	}
 	return nil
 }
+
+// OpenJobOutput checks the job ownership marker and opens its output root. The caller must close it.
 func (s *Store) OpenJobOutput(job Job) (*os.Root, error) {
 	if err := s.checkJob(job); err != nil {
 		return nil, err
@@ -89,6 +92,8 @@ func (s *Store) OpenJobOutput(job Job) (*os.Root, error) {
 	}
 	return s.root.OpenRoot(p)
 }
+
+// WriteJob writes a new diagnostic file beside job output; it never replaces an existing file.
 func (s *Store) WriteJob(job Job, name string, data []byte) error {
 	if err := s.checkJob(job); err != nil {
 		return err

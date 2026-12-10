@@ -1,3 +1,5 @@
+// Command tyse-hugo configures selective Hugo publications, builds validated PDFs
+// and serves committed previews. Run tyse-hugo --help for commands and flags.
 package main
 
 import (

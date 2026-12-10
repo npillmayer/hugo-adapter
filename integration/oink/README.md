@@ -1,58 +1,54 @@
-# TySE / OINK assembly package 0.1.0
+# Using the OINK assembly templates
 
-This local package adds the `tyse` HTML and `tysemanifest` JSON home outputs
-to the qualified Hugo 0.170.1 / OINK v1.7.0 setup. It is an input to the adapter,
-not an installed theme, a CLI, or a PDF renderer.
+Point the adapter at this external package; do not copy it into the site's theme
+or swap site templates. Use the qualified Hugo 0.170.1 / OINK v1.7.0 context and an
+explicitly resolved OINK directory.
 
-`package.json` records exact package file hashes, format definitions, physical
-artifact locations, profiles, and upstream compatibility requirements. Load it
-with `internal/integration.Load`; bind the actually resolved OINK directory with
-`BindUpstream`. The binding checks the three compatibility files and records the
-whole upstream tree digest. There is no implicit theme discovery or download.
-File hashes are SHA-256 over `tyse-hugo/file/v1` followed by a NUL and file bytes.
-The descriptor's own bytes contribute the package identity; it does not list
-itself in its file inventory. Intentional edits require updated inventory hashes.
+## Select the package and a proof
 
-The caller supplies a complete schema-v1 `params.tyse.request`. Both outputs use
-`tyse/resolve.html`, which asks OINK's `book/pages.html` for the canonical sequence,
-excludes `no_print` members, filters without reordering, and handles root content
-separately. Explicit selection of missing, hidden, draft-excluded, root, or
-`no_print` pages fails when those pages are absent from the eligible sequence.
-No selection-aware replacement of OINK's shared navigation partial is installed.
+After initial site configuration:
 
-Render scope is `tyse:<publication>:<language>:<config_revision>`, using Hugo's
-[named Markup scope](https://gohugo.io/methods/page/markup/). The code-block
-dispatcher emits escaped static code in that scope. The `book-toc` dispatcher
-suppresses the authored list because the assembly provides its selected list
-when requested. In ordinary scopes both dispatchers call the original OINK
-templates through the two declared alias file mounts. Project overrides or
-collisions with package/alias paths must be rejected before composing an overlay.
-`CheckProjectClaims` expects the planner's full list of project virtual file
-paths, including nonstandard mounts. `AdditionalMounts` returns additions only;
-preserving all existing mounts and verifying precedence remain P4 responsibilities.
+```sh
+tyse-hugo --adapter-config /scratch/adapter.yaml configure site \
+  --integration-dir /tools/hugo-adapter/integration/oink
+tyse-hugo --adapter-config /scratch/adapter.yaml configure proof chapter-2 \
+  --publication book --include /book/02-structure --root-content omit --toc=true
+tyse-hugo --adapter-config /scratch/adapter.yaml configure use chapter-2
+tyse-hugo --adapter-config /scratch/adapter.yaml inspect
+tyse-hugo --adapter-config /scratch/adapter.yaml hugo plan
+tyse-hugo --adapter-config /scratch/adapter.yaml hugo plan show PLAN_ID
+tyse-hugo --adapter-config /scratch/adapter.yaml hugo apply PLAN_ID
+tyse-hugo --adapter-config /scratch/adapter.yaml assemble
+```
 
-Raw HTML uses the contract's hex-encoded member anchors and checked source URL,
-file, role, and number metadata. After a successful Hugo exit, call
-`assembly.NormalizeMembers` once with the strict manifest and bound base URL.
-It uses the Go [HTML parser](https://pkg.go.dev/golang.org/x/net/html) to namespace
-member IDs and ID references, internalize selected-page links, resolve omitted
-links against their source website pages, and preserve code text. Raw and
-normalized bytes have separate digests. It never rewrites Markdown or raw output.
+Use the returned full plan ID after review. The planner preserves inspected site
+mounts and appends the package layouts/static files plus upstream compatibility
+aliases. Resolve conflicting project hooks, shortcodes or static paths before
+planning; they are not silently replaced. See the [complete setup](../../doc/PIPELINE-CLI.md)
+for creating the publication, external resource-cache input and tool context.
 
-The normalizer accepts explicitly balanced static HTML. Unsupported elements,
-inline styles/events, responsive-image syntax, duplicate IDs, unresolved local
-references, and wrapper/manifest disagreement fail. This is transformation
-coverage, not full `static-basic-v1` validation: P5 must still validate plan and
-request agreement, metadata, stylesheet/resource closure, files, and promotion.
-Page-template metadata does not establish font availability or pagination.
+## Consume the assembly
 
-Physical outputs are `_tyse/document.html`, `_tyse/manifest.json`, and
-`tyse/print.css`. Manifest URLs include the site's base-path prefix; the physical
-paths do not. Keep raw and normalized documents separate in a managed generation.
-The initial qualification covers the English starter book, ordinary headings,
-links, inline/fenced code, its root contents shortcode and final chapter callout.
-It does not qualify every OINK shortcode or dynamic embed.
+The package adds home outputs `tyse` and `tysemanifest`. Physical outputs are
+`_tyse/document.html`, `_tyse/manifest.json` and `tyse/print.css`; manifest URLs include
+the website base-path prefix. The publication root still comes from the request.
 
-Acceptance tests are in `internal/integration/assembly_test.go`; the plan records
-the opt-in disposable fixture command. All generated websites stay in temporary
-directories. No source-site edit or Git operation is part of this package.
+Selection filters OINK's canonical sequence without reordering or renumbering.
+Explicit missing/excluded members fail. Root body and generated ToC are controlled
+separately. Scoped code-block/ToC dispatch preserves ordinary website output.
+`pageTemplate` metadata does not select a downstream print design or fonts.
+
+Use the adapter's validated retained assembly, not arbitrary raw files from a
+partially written output directory. `assemble` normalizes member links/anchors,
+validates manifest agreement and captures resources. Use `build` for the separately
+configured design/font/PDF workflow.
+
+## Customize deliberately
+
+`package.json` inventories exact package bytes, including this README. An intentional
+edit requires refreshing its entry with `FileHash` (`SHA256("tyse-hugo/file/v1" + NUL
++ bytes)`, prefixed `file-`). It also invalidates existing plans; re-plan/review/apply.
+Stylesheet changes additionally require preparation-transform qualification.
+
+For Go callers, use [integration.Load and BindUpstream](../../internal/integration/README.md).
+For disposable real builds, use [qualification inputs](../../doc/qualification/README.md).

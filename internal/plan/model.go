@@ -1,5 +1,13 @@
-// Package plan constructs, verifies, retains and applies exact external Hugo
-// overlays. Application selects adapter state; it never edits a Hugo site.
+// Package plan creates, verifies and explicitly applies external Hugo overlays.
+//
+// Service.Create inspects saved settings and retains a candidate plus verification
+// evidence. Read presents that review without a freshness claim. Apply rechecks
+// an explicit verified ID and atomically selects it, leaving the site unchanged.
+//
+// WithCurrent supplies a freshly checked plan under workspace/settings locks.
+// Its callback must use the supplied transaction and must not reacquire those locks.
+// Callers using observations after the callback must repeat the documented freshness
+// guard before positive selection.
 package plan
 
 import (
@@ -16,25 +24,38 @@ import (
 	"github.com/npillmayer/hugo-adapter/internal/workspace"
 )
 
+// ErrBlocked means the input context cannot produce or use a qualified verified overlay.
 var ErrBlocked = errors.New("overlay plan blocked")
+
+// ErrStale means a retained plan no longer matches required inputs or active-state preconditions.
 var ErrStale = errors.New("overlay plan stale")
 
+// State describes overlay verification status, not whether the plan is currently applied.
 type State string
 
 const (
-	Draft    State = "draft"
-	Blocked  State = "blocked"
+	// Draft denotes a candidate whose verification has not completed.
+	Draft State = "draft"
+	// Blocked denotes a candidate rejected by capability, conflict or verification checks.
+	Blocked State = "blocked"
+	// Verified denotes a candidate whose recorded probes passed; Apply must still recheck freshness.
 	Verified State = "verified"
-	Stale    State = "stale"
+	// Stale denotes a plan whose required input observations no longer match.
+	Stale State = "stale"
 )
+
+// ActiveReference is the workspace selection name for the applied overlay plan.
 const ActiveReference = "active-plan"
 const overlayName = "hugo.tyse.json"
 
+// File binds a physical project file to a virtual path and exact bytes for collision/freshness checks.
 type File struct {
 	Source  string                `json:"source"`
 	Virtual string                `json:"virtual"`
 	Digest  contract.FileRevision `json:"digest"`
 }
+
+// Basis records the settings, inspection, tool, package and source observations used to verify a plan.
 type Basis struct {
 	SettingsFile  string                  `json:"settings_file"`
 	Desired       contract.ConfigRevision `json:"desired_revision"`
@@ -48,10 +69,14 @@ type Basis struct {
 	ProjectFiles  []File                  `json:"project_files"`
 	OverlayDigest contract.FileRevision   `json:"overlay_digest"`
 }
+
+// Precondition binds an observed active reference and its compare-and-swap revision.
 type Precondition struct {
 	Reference workspace.Reference   `json:"reference"`
 	Revision  contract.FileRevision `json:"revision"`
 }
+
+// Change presents an effective-config before/after pair and the condition used to verify it.
 type Change struct {
 	Target    string          `json:"target"`
 	Before    json.RawMessage `json:"before"`
@@ -59,19 +84,26 @@ type Change struct {
 	Reason    string          `json:"reason"`
 	Condition string          `json:"verification_condition"`
 }
+
+// Launch describes a reviewed Hugo invocation before assembly assigns an exclusive destination.
 type Launch struct {
 	Executable        string                 `json:"executable"`
 	Directory         string                 `json:"directory"`
-	Args              []string               `json:"args"` // no destination until P5 allocates a generation
+	Args              []string               `json:"args"` // destination is assigned only after allocating an assembly generation
 	Environment       contract.EnvironmentID `json:"environment_id"`
 	DestinationPolicy string                 `json:"destination_policy"`
 }
+
+// AssemblyContract binds physical output locations, website base URL and validation profiles.
 type AssemblyContract struct {
 	Locator       integration.Locator           `json:"locator"`
 	BaseURL       string                        `json:"base_url"`
 	Validation    contract.ValidationProfile    `json:"validation_profile"`
 	Normalization contract.NormalizationProfile `json:"normalization_profile"`
 }
+
+// Plan is a retained candidate and verification record. Use Service.Apply to
+// select it; reading a Verified state does not establish current input freshness.
 type Plan struct {
 	SchemaVersion       int                   `json:"schema_version"`
 	ID                  contract.PlanID       `json:"plan_id"`
@@ -89,11 +121,15 @@ type Plan struct {
 	Pending             []string              `json:"pending"`
 	Diagnostics         []contract.Diagnostic `json:"diagnostics"`
 }
+
+// Review combines retained plan data with application state and an explicit freshness qualification.
 type Review struct {
 	Plan      Plan   `json:"plan"`
 	Applied   bool   `json:"applied"`
 	Freshness string `json:"freshness"`
 }
+
+// Service creates, reviews and applies overlays using its Inspector. It never rewrites site source files.
 type Service struct{ Inspector hugo.Inspector }
 
 func raw(v any) json.RawMessage {
